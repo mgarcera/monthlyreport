@@ -20,6 +20,7 @@
 
 # RStudio files
 .Rproj.user/
+*.Rproj
 
 # produced vignettes
 vignettes/*.html
@@ -47,3 +48,20 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Bookdown outputs (don't commit generated files)
+outputs/
+_book/
+_bookdown_files/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data files (optional - discuss with colleague)
+# data/*.csv
+
+# Temporary files
+*.log
+*.aux
+*.out

@@ -1,0 +1,61 @@
+# Planned Improvements {#improvements}
+
+Based on lessons learned during `r report_period`, several process improvements and technology implementations are planned or already underway for February and beyond.
+
+## Data Quality and Documentation
+
+**Standard Operating Procedures** are being formalized to establish clear expectations for:
+
+- DAP note documentation standards
+- Activity outcome definitions
+- Shift handoff protocols
+
+**Ongoing staff training** focuses on accurate outcome coding and proper use of case status definitions to improve data quality and reporting accuracy.
+
+**Power Automate workflow** for DAP note creation will structure formatting automatically and route completed notes to Teams, supervision, and dispatch channels for real-time visibility. Implementation is planned for early February.
+
+## Outcome Classification Research
+
+The data team has partnered with **Northwestern University's Industrial Engineering and Management Sciences (IEMS)** program for a 10-week client project beginning in winter 2025.
+
+**Project Goals:**
+
+- Utilize topic modeling and clustering algorithms to analyze clinical notes
+- Identify patterns in how cases actually resolve
+- Determine whether current outcome categories align with real-world case trajectories
+- Inform recommendations for Salesforce outcome structure improvements
+
+The Northwestern team will present findings on the most common outcome patterns and key attributes from clinical notes that have high predictive importance.
+
+Additionally, the data team has begun meeting with **Reloshare's UX/UI design lead** to discuss activity outcome structures and ensure lessons learned from the Salesforce experience inform platform design prior to launch.
+
+## Shift Coordination and Workflow
+
+**Power Automate Kanban workflow** will replace spreadsheet-based shift handoff tracking in early February. Key features:
+
+- Automatically carries over open cases between shifts (11pm, 7am, 3pm)
+- Applies conditional formatting to indicate carryover count
+- Sends automated notifications to incoming teams
+- Provides unified visual system for case handoff
+
+This addresses coordination gaps identified during January when manual spreadsheet tracking created opportunities for cases to be missed or duplicated during shift changes.
+
+## Equipment and Field Operations
+
+**Completed improvements:**
+
+- Mobile phone GPS issues resolved, improving real-time location tracking
+- Tablets deployed to field staff for on-site intake assessments using Power Automate forms
+
+These changes reduce reliance on paper-based documentation and accelerate data entry, supporting more efficient field operations.
+
+---
+
+## Summary
+
+These improvements collectively address the operational bottlenecks, data quality gaps, and coordination challenges identified during the program's first month, positioning STAR for increased efficiency and scalability as operations stabilize.
+
+```{r improvement-timeline, eval=FALSE}
+# Future enhancement: Could create a timeline visualization
+# showing implementation dates for various improvements
+```

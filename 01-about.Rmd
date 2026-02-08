@@ -1,0 +1,42 @@
+# About {#about}
+
+## Snapshot
+
+Throughout January 2025, the STAR program managed a high and complex volume of requests during its initial month of operations. In mid-December, staff were rapidly onboarded and trained to support a seamless transition, and on January 1, A Safe Haven assumed responsibility for services previously operated by The Salvation Army without interruption to service delivery.
+
+Between January 19 and January 26, the program experienced a notable increase in senior wellbeing checks and crisis referrals driven by critically low temperatures, including subzero conditions with dangerous wind chills. During this period, teams responded quickly, completing assessments and coordinating referrals with appropriate City departments as needed.
+
+As expected in a program's first month, operational consistency is still being refined. Standard Operating Procedures are actively being developed, with input from frontline staff and supervisors, and are being formalized by the Site Director. This report summarizes how the program performed during its launch month, what the data reveals about early system pressures, and where operational adjustments are underway to support stabilization and ongoing improvement.
+
+## Data Sources
+
+Data for this report was drawn from the City of Chicago's Salesforce system and reflects activity during the reporting period of `r paste0(report_month, " 1-31, ", report_year)`.
+
+**Primary Data Sources:**
+
+```{r data-sources-table}
+data_sources <- tibble(
+  `Report Name` = c(
+    "Open SWB, Crisis, and Fires",
+    "Closed SWB Compliance",
+    "SHELTER Outcomes (WO Version)",
+    "SWB Outcomes (WO Version)",
+    "CRISIS Outcomes (WO Version)",
+    "MASTER for report"
+  ),
+  Purpose = c(
+    "Display open cases per request type",
+    "Display closed SWB cases based on time-based performance markers",
+    "Display shelter placement activity outcomes",
+    "Display senior well being check activity outcomes",
+    "Display crisis referral activity outcomes",
+    "Display total counts for TBC, TBG, TBA, TBH, TBE"
+  )
+)
+
+kable(data_sources, 
+      caption = "Salesforce reports monitored by the STAR Data Team") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"))
+```
+
+**Note:** Any limitations related to report structure, status usage, or data consistency are noted in relevant sections where needed.

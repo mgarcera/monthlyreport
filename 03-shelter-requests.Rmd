@@ -1,0 +1,96 @@
+# Shelter Requests {#shelter}
+
+## Overview
+
+```{r shelter-data}
+# Sample shelter outcome data
+shelter_outcomes <- tibble(
+  Outcome = c(
+    "Placed in Shelter",
+    "Completed",
+    "Canceled",
+    "Refused Service",
+    "Found Alternate Shelter",
+    "Gone on Arrival",
+    "Left SR Location",
+    "Unable to Reach",
+    "Already in Shelter",
+    "Other Closures"
+  ),
+  Count = c(491, 349, 419, 147, 93, 55, 51, 46, 15, 2)
+)
+
+total_shelter <- 4393
+open_shelter <- 2723
+closed_shelter <- 1668
+placement_rate <- scales::percent(491 / total_shelter, accuracy = 0.1)
+```
+
+Shelter placement requests accounted for **`r format(total_shelter, big.mark=",")`** cases during the reporting period, representing the largest share of overall program volume and the primary driver of operational demand. Of these requests, **`r format(open_shelter, big.mark=",")`** cases remained open at the time of reporting, **`r format(closed_shelter, big.mark=",")`** were closed, and **2** were canceled.
+
+The high number of open shelter requests reflects a combination of new requests, duplicate requests, and longitudinal repeat utilization, rather than unresolved intake activity alone. In other words, many open cases represent multiple 311 calls placed simultaneously for the same client or repeat requests over time associated with chronic homelessness, particularly when individuals exit and re-enter the shelter system. Active deduplication efforts are underway and are expected to result in an increase in canceled requests as duplicate records are identified, directed to the most recent SR number, and closed appropriately.
+
+## Outcomes Analysis
+
+```{r shelter-outcomes-table}
+kable(shelter_outcomes %>% arrange(desc(Count)),
+      caption = "Shelter Request Outcomes - Closed Cases",
+      format.args = list(big.mark = ","),
+      col.names = c("Outcome", "Count")) %>%
+  kable_styling(bootstrap_options = c("striped", "hover")) %>%
+  row_spec(1, bold = TRUE, background = "#e8f4f8")
+```
+
+**Key Findings:**
+
+- **Placement Rate:** `r placement_rate` of total shelter requests resulted in successful shelter placement
+- **Top Outcome:** "Placed in Shelter" with **491** placements
+- **Canceled Requests:** **419** cases canceled, primarily due to duplicate cleanup
+- **Completed:** **349** cases marked as completed following various resolution paths
+
+### Placement Success
+
+Closed shelter requests reflect a wide range of outcomes. **491** clients were successfully placed in shelter, while additional resolutions included:
+
+- Clients finding alternate shelter arrangements (**93**)
+- Requests denied due to client already being in shelter with no safety concerns (**15**)  
+- Clients leaving the service request location prior to placement (**51**)
+
+### Contact Challenges
+
+In other cases, placements could not be completed due to loss of contact:
+
+- **Gone on Arrival:** 55 cases where clients had left before teams arrived
+- **Unable to Reach Client:** 46 cases where contact could not be established
+
+### Administrative Closures
+
+A total of **419** requests were canceled, largely attributable to duplicate request cleanup rather than service withdrawal. An additional **349** requests were marked as "Completed" and **147** resulted in refused service outcomes.
+
+```{r shelter-outcomes-chart, fig.cap="Distribution of Shelter Request Outcomes", fig.height=6, fig.width=9}
+shelter_outcomes %>%
+  arrange(desc(Count)) %>%
+  mutate(Outcome = factor(Outcome, levels = rev(Outcome))) %>%
+  ggplot(aes(x = Outcome, y = Count, fill = Outcome)) +
+  geom_col() +
+  geom_text(aes(label = Count), hjust = -0.2, size = 3) +
+  coord_flip() +
+  scale_fill_viridis_d(option = "viridis") +
+  labs(
+    title = "Shelter Request Outcomes",
+    subtitle = paste("Closed cases -", report_period),
+    x = NULL,
+    y = "Number of Cases"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14),
+    axis.text = element_text(size = 10)
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15)))
+```
+
+---
+
+**Narrative Note:** *This section demonstrates how R code chunks generate tables and visualizations, while you would add interpretive text around them explaining operational context, staff challenges, and system-level constraints.*

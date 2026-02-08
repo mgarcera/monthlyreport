@@ -1,0 +1,72 @@
+--- 
+title: "STAR Monthly Report"
+subtitle: "Shelter, Transport, and Response Program"
+author: "A Safe Haven Foundation - STAR Data Team"
+date: "`r Sys.Date()`"
+site: bookdown::bookdown_site
+documentclass: book
+bibliography: [book.bib]
+biblio-style: apalike
+link-citations: yes
+description: "Monthly operational report for the City of Chicago STAR program, managed by A Safe Haven Foundation."
+---
+
+# Welcome {-}
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = 'center'
+)
+
+# Load libraries
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+# Set reporting period (you'll update this each month)
+report_month <- "January"
+report_year <- 2025
+report_period <- paste(report_month, report_year)
+```
+
+<div class="cover-page">
+<img src="https://via.placeholder.com/300x100/366092/FFFFFF?text=STAR+Program" alt="STAR Logo" style="width: 300px; margin: 20px auto; display: block;">
+
+<h1 style="text-align: center; color: #366092;">STAR Monthly Report</h1>
+<h2 style="text-align: center; color: #5a5a5a;">`r report_period`</h2>
+
+<p style="text-align: center; margin-top: 40px;">
+<strong>Prepared by:</strong><br>
+STAR Data Team<br>
+A Safe Haven Foundation
+</p>
+
+<p style="text-align: center; margin-top: 20px; font-size: 0.9em; color: #666;">
+Report Date: `r format(Sys.Date(), "%B %d, %Y")`
+</p>
+</div>
+
+---
+
+## About This Report {-}
+
+This monthly report provides operational analysis and performance metrics for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation on behalf of the City of Chicago.
+
+**Reporting Period:** `r report_period`
+
+**Data Sources:** City of Chicago Salesforce system, STAR operational databases
+
+**Report Sections:**
+
+- **Section 1:** About the STAR Program
+- **Section 2:** Month at a Glance - service request volume and outcomes
+- **Section 3:** Shelter Requests - detailed analysis
+- **Section 4:** Capacity Analysis - bed utilization and constraints
+- **Section 5:** Planned Improvements - operational adjustments
+
+---
+
+**Questions or feedback?** Contact the STAR Data Team.

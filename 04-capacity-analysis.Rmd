@@ -1,0 +1,86 @@
+# Capacity Analysis {#capacity}
+
+## Shelter Bed Utilization
+
+```{r bed-capacity-data}
+# Sample bed utilization data
+bed_utilization <- tibble(
+  Population = c("DV", "Families", "Single Men", "Men/Women", "Single Women", "Youth"),
+  `Total Beds` = c(156, 3394, 1368, 125, 569, 168),
+  `Avg Occupied` = c(148.2, 2150.4, 1353.5, 106.3, 553.5, 155.5),
+  `Avg Available` = c(7.8, 1243.6, 14.5, 18.7, 15.5, 12.5)
+) %>%
+  mutate(
+    `Utilization %` = round((`Avg Occupied` / `Total Beds`) * 100, 1),
+    `Min Available` = c(1, 1087, 2, 0, 6, 4),
+    `Max Available` = c(19, 1293, 64, 31, 43, 24)
+  )
+
+# Calculate system-wide
+system_total <- sum(bed_utilization$`Total Beds`)
+system_occupied <- sum(bed_utilization$`Avg Occupied`)
+system_util <- round((system_occupied / system_total) * 100, 1)
+```
+
+Throughout `r report_period`, the STAR program operated within a shelter system under significant capacity pressure, with system-wide utilization averaging **`r system_util`%** across all bed types. However, this aggregate figure masks critical disparities in bed availability across populations, with certain groups facing severe placement constraints that directly affected the program's ability to complete shelter requests within target timeframes.
+
+## Population-Specific Constraints
+
+```{r capacity-table}
+kable(bed_utilization %>% select(-`Avg Occupied`, -`Avg Available`),
+      caption = "Bed Utilization by Population - January 2025",
+      format.args = list(big.mark = ","),
+      digits = 1) %>%
+  kable_styling(bootstrap_options = c("striped", "hover")) %>%
+  column_spec(1, bold = TRUE) %>%
+  row_spec(which(bed_utilization$`Utilization %` > 95), 
+           background = "#fff3cd") %>%  # Highlight high utilization
+  add_header_above(c(" " = 2, "Daily Availability Range" = 2, " " = 1))
+```
+
+### Critical Capacity Pressures
+
+**Single Men** experienced the most acute capacity pressure, with beds occupied at an average rate of **`r bed_utilization$"Utilization %"[3]`%** throughout the month. On most days, fewer than 20 beds were available across the entire system for this population—and on the tightest day, availability dropped to just **`r bed_utilization$"Min Available"[3]`** beds.
+
+**Single Women** faced similarly constrained conditions, averaging **`r bed_utilization$"Utilization %"[5]`%** utilization with availability frequently in single digits (as low as **`r bed_utilization$"Min Available"[5]`** beds on the tightest day).
+
+**DV beds** operated at **`r bed_utilization$"Utilization %"[1]`%** utilization, averaging fewer than 8 beds available daily and dropping to just **1** bed available on the tightest day.
+
+```{r capacity-viz, fig.cap="Bed Utilization Rates by Population", fig.height=5, fig.width=8}
+bed_utilization %>%
+  ggplot(aes(x = reorder(Population, `Utilization %`), 
+             y = `Utilization %`, 
+             fill = `Utilization %`)) +
+  geom_col() +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "red", alpha = 0.5) +
+  geom_text(aes(label = paste0(`Utilization %`, "%")), 
+            hjust = -0.2, size = 3.5) +
+  coord_flip() +
+  scale_fill_gradient(low = "#e0f1f7", high = "#366092") +
+  labs(
+    title = "Average Bed Utilization by Population",
+    subtitle = paste(report_period, "• Red line indicates 90% threshold"),
+    x = NULL,
+    y = "Utilization %"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14)
+  ) +
+  scale_y_continuous(limits = c(0, 105), expand = c(0, 0))
+```
+
+### Adequate Capacity Populations
+
+In contrast, **Family beds** operated at **`r bed_utilization$"Utilization %"[2]`%** utilization, averaging over **`r format(round(bed_utilization$"Avg Available"[2]), big.mark=",")`** beds available daily. While this provided significantly more flexibility for family placements, it did not alleviate constraints for individuals in other population categories, as beds are designated by population type and cannot be reallocated across categories without policy-level intervention.
+
+## Operational Impact
+
+These capacity realities shaped virtually every aspect of STAR's operational performance during January. When Single Men or Single Women called 311 requesting shelter, field teams often had to manage expectations, conduct repeated outreach as beds opened, or coordinate with overflow options during extreme weather periods.
+
+The high number of open shelter requests (**`r format(open_shelter, big.mark=",")`** at month-end) reflects not only duplicate cases but also the longitudinal challenge of minimal bed turnover in high-demand populations.
+
+---
+
+**Note:** *This section shows how R can calculate and visualize utilization metrics, while your narrative would explain the operational constraints, staff adaptation strategies, and system-level barriers.*

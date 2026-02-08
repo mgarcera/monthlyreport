@@ -1,0 +1,82 @@
+# Month at a Glance {#month-overview}
+
+## Service Request Volume
+
+```{r load-sample-data}
+# In production, you'd load actual CSV files here:
+# shelter <- read_csv("data/january_2025/shelter_requests.csv")
+# swb <- read_csv("data/january_2025/swb_requests.csv")
+# etc.
+
+# For demo purposes, creating sample data matching January numbers
+service_summary <- tibble(
+  Type = c(
+    "Shelter Request (TBC)",
+    "Senior Well Being Check (TBH)",
+    "Crisis Referral (TBG)",
+    "Fire Assistance (TBA)",
+    "Relocation Request (TBE)"
+  ),
+  Total = c(4393, 443, 301, 11, 7),
+  Closed = c(1668, 441, 301, 11, 4),
+  Open = c(2723, 2, 0, 0, 3),
+  Cancelled = c(2, 0, 0, 0, 0)
+)
+
+# Calculate totals
+service_summary <- service_summary %>%
+  bind_rows(
+    tibble(
+      Type = "TOTALS",
+      Total = sum(service_summary$Total),
+      Closed = sum(service_summary$Closed),
+      Open = sum(service_summary$Open),
+      Cancelled = sum(service_summary$Cancelled)
+    )
+  )
+```
+
+During `r report_period`, the STAR program managed a total of **`r format(sum(service_summary$Total[1:5]), big.mark=",")`** requests across all service types. Shelter placement requests accounted for the majority of volume at `r format(service_summary$Total[1], big.mark=",")` cases, followed by Senior Well-Being Checks (`r service_summary$Total[2]` requests), Crisis Referrals (`r service_summary$Total[3]` requests), Fire Assistance (`r service_summary$Total[4]` requests), and Relocation Requests (`r service_summary$Total[5]` requests). 
+
+While non-shelter requests generally moved through the system efficiently, shelter-related requests continue to drive the majority of volume and operational demand, with **`r format(service_summary$Open[1], big.mark=",")`** cases remaining open at month-end reflecting both new intake activity and the longitudinal challenges of limited capacity in high-demand population categories.
+
+```{r service-summary-table}
+kable(service_summary,
+      caption = "Service Request Summary - January 2025",
+      format.args = list(big.mark = ","),
+      align = c('l', 'r', 'r', 'r', 'r')) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed")) %>%
+  row_spec(6, bold = TRUE, background = "#366092", color = "white") %>%
+  column_spec(1, bold = TRUE)
+```
+
+*Salesforce type codes monitored by the STAR Data Team.*
+
+## Volume Distribution
+
+```{r volume-chart, fig.cap="Service Request Distribution by Type", fig.height=5, fig.width=8}
+# Create a simple bar chart
+service_summary %>%
+  filter(Type != "TOTALS") %>%
+  ggplot(aes(x = reorder(Type, Total), y = Total, fill = Type)) +
+  geom_col() +
+  geom_text(aes(label = format(Total, big.mark = ",")), 
+            hjust = -0.2, size = 3.5) +
+  coord_flip() +
+  scale_fill_manual(values = c("#366092", "#5a9fd4", "#8cc4e8", "#b8dff0", "#e0f1f7")) +
+  labs(
+    title = "Total Requests by Service Type",
+    subtitle = paste(report_period),
+    x = NULL,
+    y = "Number of Requests"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14),
+    axis.text = element_text(size = 10)
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1)))
+```
+
+The distribution clearly shows shelter requests dominating operational capacity at **`r scales::percent(service_summary$Total[1] / sum(service_summary$Total[1:5]), accuracy = 0.1)`** of total volume.
