@@ -1,8 +1,4 @@
-# STAR Monthly Report - Bookdown Prototype
-
-STAR Program monthly report via R
-
-This is a prototype bookdown project for the STAR Monthly Report.
+# STAR Monthly Report - Bookdown
 
 ## What's Included
 
@@ -120,20 +116,20 @@ shelter_outcomes <- shelter %>%
 
 ### 4. Add Your Narratives
 
-Between the R code chunks, add your interpretive text:
+Between the R code chunks, add interpretive text:
 
 ```markdown
-## Your Section
+## How Quickly We Responded
 
 ```{r analysis}
 # R code generates tables/charts
 ```
 
-[ADD YOUR NARRATIVE HERE]
+[ADD NARRATIVE]
 
 The data shows that capacity constraints...
 Field teams reported...
-This represents a significant shift from...
+This shows a significant shift from...
 
 ```{r another-chart}
 # More R analysis
@@ -156,7 +152,7 @@ Edit `style.css` and update the CSS variables:
 
 ```css
 :root {
-  --star-blue: #366092;  /* Your brand color */
+  --star-blue: #366092;  /* brand color */
   --star-light-blue: #5a9fd4;
 }
 ```
@@ -186,43 +182,6 @@ Then create the corresponding `.Rmd` file.
 
 ## Collaboration Workflow
 
-**Option 1: File Exchange**
-- Colleague sends you R code chunks
-- You paste into appropriate .Rmd files
-- You add narratives
-- Render and review
-
-**Option 2: Git**
-- Use GitHub or similar
-- Colleague commits R code
-- You commit narratives
+**Git**
+- Commit contents
 - Merge and render
-
-## Troubleshooting
-
-**"Package not found" error:**
-```r
-install.packages("package_name")
-```
-
-**Rendering fails:**
-- Check for R syntax errors in chunks
-- Make sure all referenced data files exist
-- Look at error messages carefully
-
-**Output doesn't update:**
-- Delete `outputs/` folder and rebuild
-- Or add `clean = TRUE`: `render_book(..., clean = TRUE)`
-
-## Next Steps
-
-1. Install R and RStudio
-2. Run the setup commands
-3. Build this prototype to see the HTML output
-4. Experiment with changing numbers in the sample data
-5. Try adding your own narrative text
-6. Gradually replace sample data with real data
-
-## Questions?
-
-This is a learning prototype. Start simple, experiment, and gradually add complexity as you get comfortable with the workflow.
