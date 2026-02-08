@@ -186,10 +186,12 @@ Then create the corresponding `.Rmd` file.
 - Commit contents
 - Merge and render
 
-NOTE: HTML files are generated output from bookdown. They won't update automatically when editing the .Rmd files. The book needs to be re-rendered to regenerate them. In RStudio:
+NOTE: HTML files are generated output from bookdown. They won't update automatically when editing the `.Rmd` files. The book needs to be re-rendered to regenerate them. In RStudio:
 
 ```
 bookdown::render_book("index.Rmd","bookdown::gitbook")
 ```
+
+KEY TAKEWAY: The workflow is always Edit `.Rmd` -> Re-render -> push
 
 HTML files may be leftover after re-rendering. Make sure to delete stale files. 
