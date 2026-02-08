@@ -8,7 +8,7 @@ rmd_files: [
   "index.Rmd",
   "01-about.Rmd",
   "02-month-at-glance.Rmd",
-  "03-shelter-requests.Rmd",
-  "04-capacity-analysis.Rmd",
+  "03-what-the-data-is-telling-us.Rmd",
+  "04-operating-conditions.Rmd",
   "05-improvements.Rmd"
 ]

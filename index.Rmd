@@ -8,7 +8,7 @@ documentclass: book
 bibliography: [book.bib]
 biblio-style: apalike
 link-citations: yes
-description: "Monthly operational report for the City of Chicago STAR program, managed by A Safe Haven Foundation."
+description: "Monthly operational report for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation."
 ---
 
 # Welcome {-}
@@ -53,7 +53,7 @@ Report Date: `r format(Sys.Date(), "%B %d, %Y")`
 
 ## About This Report {-}
 
-This monthly report provides operational analysis and performance metrics for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation on behalf of the City of Chicago.
+This monthly report provides operational analysis and performance metrics for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation.
 
 **Reporting Period:** `r report_period`
 
@@ -62,10 +62,10 @@ This monthly report provides operational analysis and performance metrics for th
 **Report Sections:**
 
 - **Section 1:** About the STAR Program
-- **Section 2:** Month at a Glance - service request volume and outcomes
-- **Section 3:** Shelter Requests - detailed analysis
-- **Section 4:** Capacity Analysis - bed utilization and constraints
-- **Section 5:** Planned Improvements - operational adjustments
+- **Section 2:** Month at a Glance - Service Request Volume and Outcomes
+- **Section 3:** What the Data is Telling Us - Trends and Insights
+- **Section 4:** Operating Conditions This Month - Contextual Factors Affecting Service Delivery
+- **Section 5:** Planned Improvements 
 
 ---
 
