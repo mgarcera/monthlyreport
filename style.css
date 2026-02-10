@@ -1,11 +1,67 @@
 /* STAR Monthly Report Custom Styling */
 
+/* Custom Fonts */
+@font-face {
+  font-family: 'Graphik';
+  src: url('fonts/Graphik-300-Light.woff2') format('woff2'),
+       url('fonts/Graphik-Light.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Graphik';
+  src: url('fonts/Graphik-Regular.woff2') format('woff2'),
+       url('fonts/Graphik-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Graphik';
+  src: url('fonts/Graphik-Medium.woff2') format('woff2'),
+       url('fonts/Graphik-Medium.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Graphik';
+  src: url('fonts/Graphik-600-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Graphik';
+  src: url('fonts/Graphik-700-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+}
+
 /* Brand colors */
 :root {
   --star-blue: #366092;
   --star-light-blue: #5a9fd4;
   --star-lighter-blue: #8cc4e8;
   --star-gray: #5a5a5a;
+}
+
+/* Apply Graphik everywhere */
+body, p, li, td, th, a, span, div {
+  font-family: 'Graphik', sans-serif;
+  font-weight: 400;
+}
+
+h1, h2, h3 {
+  font-family: 'Graphik', sans-serif;
+  font-weight: 700;
+  color: #000000;
+}
+
+.book .book-summary ul.summary li a {
+  font-family: 'Graphik', sans-serif;
+  font-weight: 400;
 }
 
 /* Cover page styling */
@@ -19,7 +75,7 @@
 
 /* Headers */
 h1, h2, h3 {
-  color: var(--star-blue);
+  color: #000000;
 }
 
 h1 {

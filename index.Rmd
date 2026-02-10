@@ -11,8 +11,6 @@ link-citations: yes
 description: "Monthly operational report for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation."
 ---
 
-# Welcome {-}
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   echo = FALSE,
@@ -32,22 +30,9 @@ report_year <- 2025
 report_period <- paste(report_month, report_year)
 ```
 
-<div class="cover-page">
-<img src="https://via.placeholder.com/300x100/366092/FFFFFF?text=STAR+Program" alt="STAR Logo" style="width: 300px; margin: 20px auto; display: block;">
+# STAR Monthly Report {-}
 
-<h1 style="text-align: center; color: #366092;">STAR Monthly Report</h1>
-<h2 style="text-align: center; color: #5a5a5a;">`r report_period`</h2>
-
-<p style="text-align: center; margin-top: 40px;">
-<strong>Prepared by:</strong><br>
-STAR Data Team<br>
-A Safe Haven Foundation
-</p>
-
-<p style="text-align: center; margin-top: 20px; font-size: 0.9em; color: #666;">
-Report Date: `r format(Sys.Date(), "%B %d, %Y")`
-</p>
-</div>
+## Shelter, Transport, and Response Program {-}
 
 ---
 
@@ -61,10 +46,10 @@ This monthly report provides operational analysis and performance metrics for th
 
 **Report Sections:**
 
-- **Section 1:** About the STAR Program
-- **Section 2:** Month at a Glance - Service Request Volume and Outcomes
-- **Section 3:** What the Data is Telling Us - Trends and Insights
-- **Section 4:** Operating Conditions This Month - Contextual Factors Affecting Service Delivery
+- **Section 1:** About
+- **Section 2:** Month at a Glance
+- **Section 3:** What the Data is Telling Us
+- **Section 4:** Operating Conditions This Month
 - **Section 5:** Planned Improvements 
 
 ---

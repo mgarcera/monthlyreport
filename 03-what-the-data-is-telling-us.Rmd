@@ -1,4 +1,5 @@
-# What the Data is Telling Us - Trends and Insights {#data-insights}
+# What the Data is Telling Us {#data-insights}
+## Trends and Insights
 
 ## Overview
 

@@ -1,4 +1,5 @@
-# Month at a Glance - Service Request Volume and Outcomes {#month-overview}
+# Month at a Glance {#month-overview}
+## Service Request Volume and Outcomes
 
 ## Service Request Volume
 

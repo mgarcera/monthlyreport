@@ -1,4 +1,4 @@
-# About the STAR Program {#about}
+# About {#about}
 
 ## Snapshot
 
