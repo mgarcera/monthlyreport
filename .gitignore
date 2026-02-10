@@ -65,3 +65,9 @@ Thumbs.db
 *.log
 *.aux
 *.out
+
+# Generated LaTeX/PDF files
+*.tex
+*.pdf
+star-monthly-report_files/
+preamble.tex
