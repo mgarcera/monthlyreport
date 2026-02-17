@@ -49,7 +49,7 @@ This addresses coordination gaps identified during January when manual spreadshe
 
 These changes reduce reliance on paper-based documentation and accelerate data entry, supporting more efficient field operations.
 
----
+***
 
 ## Summary
 

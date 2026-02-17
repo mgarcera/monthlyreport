@@ -1,77 +1,80 @@
-# What the Data is Telling Us {#data-insights}
-## Trends and Insights
+# WHAT THE DATA IS TELLING US {#data-insights}
 
-## Overview
+## Duplicates
 
-```{r shelter-data}
-# Sample shelter outcome data
-shelter_outcomes <- tibble(
-  Outcome = c(
-    "Placed in Shelter",
-    "Completed",
-    "Canceled",
-    "Refused Service",
-    "Found Alternate Shelter",
-    "Gone on Arrival",
-    "Left SR Location",
-    "Unable to Reach",
-    "Already in Shelter",
-    "Other Closures"
-  ),
-  Count = c(491, 349, 419, 147, 93, 55, 51, 46, 15, 2)
-)
+```{r tbc-status-detail}
+tbc_demand <- report$overall$demand_by_type_status |>
+  as_tibble() |>
+  filter(wo_tc == "TBC")
 
-total_shelter <- 4393
-open_shelter <- 2723
-closed_shelter <- 1668
-placement_rate <- scales::percent(491 / total_shelter, accuracy = 0.1)
+total_shelter <- sum(tbc_demand$N)
+open_shelter <- tbc_demand |>
+  filter(str_detect(status, regex("open", ignore_case = TRUE))) |>
+  pull(N) |>
+  sum(na.rm = TRUE)
+closed_shelter <- tbc_demand |>
+  filter(str_detect(status, regex("clos", ignore_case = TRUE))) |>
+  pull(N) |>
+  sum(na.rm = TRUE)
 ```
 
-Shelter placement requests accounted for **`r format(total_shelter, big.mark=",")`** cases during the reporting period, representing the largest share of overall program volume and the primary driver of operational demand. Of these requests, **`r format(open_shelter, big.mark=",")`** cases remained open at the time of reporting, **`r format(closed_shelter, big.mark=",")`** were closed, and **2** were canceled.
+Shelter placement requests accounted for **`r format(total_shelter, big.mark = ",")`** cases during the reporting period, representing the largest share of overall program volume and the primary driver of operational demand. Of these requests, **`r format(open_shelter, big.mark = ",")`** cases remained open at the time of reporting and **`r format(closed_shelter, big.mark = ",")`** were closed.
 
 The high number of open shelter requests reflects a combination of new requests, duplicate requests, and longitudinal repeat utilization, rather than unresolved intake activity alone. In other words, many open cases represent multiple 311 calls placed simultaneously for the same client or repeat requests over time associated with chronic homelessness, particularly when individuals exit and re-enter the shelter system. Active deduplication efforts are underway and are expected to result in an increase in canceled requests as duplicate records are identified, directed to the most recent SR number, and closed appropriately.
 
-## Outcomes Analysis
+## Activity Outcome Inconsistencies
+
+```{r shelter-outcomes-data}
+tbc_outcomes <- report$by_type$TBC$activity_outcomes |>
+  as_tibble() |>
+  select(Outcome = activity_outcome, Count = N)
+
+placed_count <- tbc_outcomes |>
+  filter(
+    str_detect(Outcome, regex("placed|shelter", ignore_case = TRUE))
+  ) |>
+  pull(Count) |>
+  sum(na.rm = TRUE)
+
+placement_rate <- percent(placed_count / total_shelter, accuracy = 0.1)
+```
+
+## Why This is Happening
 
 ```{r shelter-outcomes-table}
-kable(shelter_outcomes %>% arrange(desc(Count)),
-      caption = "Shelter Request Outcomes - Closed Cases",
-      format.args = list(big.mark = ","),
-      col.names = c("Outcome", "Count")) %>%
-  kable_styling(bootstrap_options = c("striped", "hover")) %>%
+kable(
+  tbc_outcomes |> arrange(desc(Count)),
+  caption = paste("Shelter Request Outcomes - Closed Cases,", report_period),
+  format.args = list(big.mark = ","),
+  col.names = c("Outcome", "Count")
+) |>
+  kable_styling(bootstrap_options = c("striped", "hover")) |>
   row_spec(1, bold = TRUE, background = "#e8f4f8")
 ```
 
 **Key Findings:**
 
 - **Placement Rate:** `r placement_rate` of total shelter requests resulted in successful shelter placement
-- **Top Outcome:** "Placed in Shelter" with **491** placements
-- **Canceled Requests:** **419** cases canceled, primarily due to duplicate cleanup
-- **Completed:** **349** cases marked as completed following various resolution paths
+- **Top Outcome:** "Placed in Shelter" with **`r format(placed_count, big.mark = ",")`** placements
+- **Cancelled Requests:** primarily due to duplicate cleanup
+- **Completed:** cases marked as completed following various resolution paths
 
-### Placement Success
+### Path Forward
 
-Closed shelter requests reflect a wide range of outcomes. **491** clients were successfully placed in shelter, while additional resolutions included:
-
-- Clients finding alternate shelter arrangements (**93**)
-- Requests denied due to client already being in shelter with no safety concerns (**15**)  
-- Clients leaving the service request location prior to placement (**51**)
+Closed shelter requests reflect a wide range of outcomes. Clients successfully placed in shelter represent the primary positive outcome, while additional resolutions included clients finding alternate shelter arrangements, requests denied due to clients already being in shelter with no safety concerns, and clients leaving the service request location prior to placement.
 
 ### Contact Challenges
 
-In other cases, placements could not be completed due to loss of contact:
-
-- **Gone on Arrival:** 55 cases where clients had left before teams arrived
-- **Unable to Reach Client:** 46 cases where contact could not be established
+In some cases placements could not be completed due to loss of contact — clients had left before teams arrived (Gone on Arrival), or contact could not be established (Unable to Reach).
 
 ### Administrative Closures
 
-A total of **419** requests were canceled, largely attributable to duplicate request cleanup rather than service withdrawal. An additional **349** requests were marked as "Completed" and **147** resulted in refused service outcomes.
+A portion of requests were cancelled, largely attributable to duplicate request cleanup rather than service withdrawal. Additional requests were marked as "Completed" and some resulted in refused service outcomes.
 
 ```{r shelter-outcomes-chart, fig.cap="Distribution of Shelter Request Outcomes", fig.height=6, fig.width=9}
-shelter_outcomes %>%
-  arrange(desc(Count)) %>%
-  mutate(Outcome = factor(Outcome, levels = rev(Outcome))) %>%
+tbc_outcomes |>
+  arrange(desc(Count)) |>
+  mutate(Outcome = factor(Outcome, levels = rev(Outcome))) |>
   ggplot(aes(x = Outcome, y = Count, fill = Outcome)) +
   geom_col() +
   geom_text(aes(label = Count), hjust = -0.2, size = 3) +
@@ -92,6 +95,112 @@ shelter_outcomes %>%
   scale_y_continuous(expand = expansion(mult = c(0, 0.15)))
 ```
 
----
+***
 
-**Narrative Note:** *This section demonstrates how R code chunks generate tables and visualizations, while you would add interpretive text around them explaining operational context, staff challenges, and system-level constraints.*
+## Senior Well Being Outcomes (TBH)
+
+```{r tbh-outcomes}
+tbh_outcomes <- report$by_type$TBH$activity_outcomes |>
+  as_tibble() |>
+  select(Outcome = activity_outcome, Count = N)
+```
+
+```{r tbh-outcomes-chart, fig.cap="Senior Well Being Check Outcomes", fig.height=5, fig.width=8}
+tbh_outcomes |>
+  arrange(desc(Count)) |>
+  mutate(Outcome = factor(Outcome, levels = rev(Outcome))) |>
+  ggplot(aes(x = Outcome, y = Count, fill = Count)) +
+  geom_col() +
+  geom_text(aes(label = Count), hjust = -0.2, size = 3) +
+  coord_flip() +
+  scale_fill_gradient(low = "#8cc4e8", high = "#366092") +
+  labs(
+    title = "Senior Well Being Check Outcomes",
+    subtitle = report_period,
+    x = NULL,
+    y = "Number of Cases"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14),
+    axis.text = element_text(size = 10)
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15)))
+```
+
+***
+
+## Crisis Referral Outcomes (TBG)
+
+```{r tbg-outcomes}
+tbg_outcomes <- report$by_type$TBG$activity_outcomes |>
+  as_tibble() |>
+  select(Outcome = activity_outcome, Count = N)
+```
+
+```{r tbg-outcomes-chart, fig.cap="Crisis Referral Outcomes", fig.height=5, fig.width=8}
+tbg_outcomes |>
+  arrange(desc(Count)) |>
+  mutate(Outcome = factor(Outcome, levels = rev(Outcome))) |>
+  ggplot(aes(x = Outcome, y = Count, fill = Count)) +
+  geom_col() +
+  geom_text(aes(label = Count), hjust = -0.2, size = 3) +
+  coord_flip() +
+  scale_fill_gradient(low = "#8cc4e8", high = "#366092") +
+  labs(
+    title = "Crisis Referral Outcomes",
+    subtitle = report_period,
+    x = NULL,
+    y = "Number of Cases"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14),
+    axis.text = element_text(size = 10)
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15)))
+```
+
+***
+
+## Fire Assistance Outcomes (TBA)
+
+```{r tba-outcomes}
+tba_outcomes <- report$by_type$TBA$activity_outcomes |>
+  as_tibble() |>
+  select(Outcome = activity_outcome, Count = N)
+```
+
+```{r tba-outcomes-table}
+kable(
+  tba_outcomes |> arrange(desc(Count)),
+  caption = paste("Fire Assistance Outcomes -", report_period),
+  format.args = list(big.mark = ","),
+  col.names = c("Outcome", "Count")
+) |>
+  kable_styling(bootstrap_options = c("striped", "hover")) |>
+  row_spec(1, bold = TRUE, background = "#e8f4f8")
+```
+
+***
+
+## Relocation Request Outcomes (TBE)
+
+```{r tbe-outcomes}
+tbe_outcomes <- report$by_type$TBE$activity_outcomes |>
+  as_tibble() |>
+  select(Outcome = activity_outcome, Count = N)
+```
+
+```{r tbe-outcomes-table}
+kable(
+  tbe_outcomes |> arrange(desc(Count)),
+  caption = paste("Relocation Request Outcomes -", report_period),
+  format.args = list(big.mark = ","),
+  col.names = c("Outcome", "Count")
+) |>
+  kable_styling(bootstrap_options = c("striped", "hover")) |>
+  row_spec(1, bold = TRUE, background = "#e8f4f8")
+```

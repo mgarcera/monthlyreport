@@ -47,6 +47,11 @@
   --star-gray: #5a5a5a;
 }
 
+/* Hide title, subtitle, author, and date from YAML header */
+.title, .subtitle, .author, .date {
+  display: none;
+}
+
 /* Apply Graphik everywhere */
 body, p, li, td, th, a, span, div {
   font-family: 'Graphik', sans-serif;
@@ -79,13 +84,14 @@ h1, h2, h3 {
 }
 
 h1 {
-  border-bottom: 3px solid var(--star-blue);
   padding-bottom: 10px;
+  text-transform: uppercase;
+  font-size: 55pt;
 }
 
 h2 {
-  border-bottom: 1px solid var(--star-light-blue);
   padding-bottom: 8px;
+  font-size: 20pt;
 }
 
 /* Links */
@@ -103,7 +109,7 @@ table {
 }
 
 table thead {
-  background-color: var(--star-blue) !important;
+  background-color: #366092 !important;
   color: white !important;
 }
 

@@ -58,8 +58,12 @@ _bookdown_files/
 .DS_Store
 Thumbs.db
 
-# Data files (optional - discuss with colleague)
-# data/*.csv
+# Data files — never commit raw exports or processed report objects
+# data/mapping/ is tracked (contains only analysis logic, no PII)
+# data/processed/ is NOT tracked (contains aggregated report objects)
+data/*
+!data/mapping
+data/processed/
 
 # Temporary files
 *.log
