@@ -45,12 +45,6 @@ cancelled_shelter <- tbc_demand |>
   sum(na.rm = TRUE)
 ```
 
-During `r report_period`, the STAR program managed a total of **`r format(sum(service_summary$Total[service_summary$Type != "TOTALS"]), big.mark = ",")`** requests across all service types. Many requests were related to shelter placement, showing continued system-wide pressure driven by chronic homelessness and limited shelter capacity.
-
-While non-shelter requests generally moved through the system efficiently, shelter-related requests continue to drive the majority of volume and operational demand.
-
-<br>
-
 ```{r volume-chart, fig.cap="Service Request Distribution by Type", fig.height=5, fig.width=8}
 service_summary |>
   filter(Type != "TOTALS") |>
@@ -79,12 +73,6 @@ service_summary |>
   scale_y_continuous(expand = expansion(mult = c(0, 0.1)))
 ```
 
-<br>
-
-The distribution clearly shows shelter requests dominating operational capacity at **`r percent(total_shelter / sum(service_summary$Total[service_summary$Type != "TOTALS"]), accuracy = 0.1)`** of total volume.
-
-<br>
-
 ```{r service-summary-table}
 totals_row <- nrow(service_summary)
 
@@ -104,19 +92,7 @@ kable(
   column_spec(1, bold = TRUE)
 ```
 
-*Salesforce type codes monitored by the STAR Data Team.*
-
-<br>
-
 ## Shelter Requests (TBC)
-
-Shelter placement requests accounted for **`r format(total_shelter, big.mark = ",")`** cases during the reporting period, representing the largest share of overall program volume and the primary driver of operational demand. Of these requests, **`r format(open_shelter, big.mark = ",")`** cases remained open at the time of reporting. **`r format(closed_shelter, big.mark = ",")`** were closed, and **`r format(cancelled_shelter, big.mark = ",")`** were cancelled.
-
-The high number of **open** shelter requests reflects a combination of new requests, duplicate requests, and longitudinal repeat utilization, rather than unresolved intake activity alone. In other words, many open cases represent multiple 311 calls placed simultaneously for the same client, or repeat requests over time associated with chronic homelessness, particularly when individuals exit and re-enter the shelter system. Active deduplication efforts are underway and are expected to result in an increase in canceled requests as duplicate records are identified, directed to the most recent SR number, and closed appropriately.
-
-**Closed** shelter requests reflect a wide range of outcomes. See Section 3 for a full outcome breakdown by case type.
-
-<br>
 
 ## Senior Well Being Check Requests (TBH)
 
@@ -129,22 +105,12 @@ open_tbh <- tbh_demand |>
   sum(na.rm = TRUE)
 ```
 
-Senior Well Being Checks totaled **`r format(total_tbh, big.mark = ",")`** requests during the reporting period and moved through the system efficiently, with only **`r format(open_tbh, big.mark = ",")`** requests remaining open at the time of reporting. This reflects teams' strong responsiveness and timely case resolution, particularly during periods of elevated risk.
-
-<br>
-
 ## Crisis Referrals (TBG)
 
 ```{r tbg-metrics}
 tbg_demand <- raw_demand |> filter(wo_tc == "TBG")
 total_tbg <- sum(tbg_demand$N)
 ```
-
-Crisis Referrals are designed to support mobile, time-sensitive responses to urgent situations requiring rapid assessment, coordination, and immediate intervention. During the reporting period, the program managed **`r format(total_tbg, big.mark = ",")`** crisis-related requests.
-
-A substantial portion of crisis referrals resulted in Gone on Arrival outcomes. These cases primarily reflect high mobility and migration among individuals experiencing crisis, where individuals may relocate before contact can be made. This outcome quantifies the inherent challenges of responding to urgent situations involving unsheltered or transient individuals.
-
-<br>
 
 ## Fire Assistance (TBA)
 
@@ -157,17 +123,9 @@ closed_tba <- tba_demand |>
   sum(na.rm = TRUE)
 ```
 
-Fire Assistance requests provide emergency support to individuals and families displaced by residential fires. During the reporting period, the program managed **`r format(total_tba, big.mark = ",")`** fire assistance requests, **`r format(closed_tba, big.mark = ",")`** of which were resolved and closed.
-
-Fire Assistance requests require rapid coordination across multiple City departments, including the Chicago Fire Department, Department of Family and Support Services, and the American Red Cross, which often provides immediate emergency assistance at fire scenes. STAR's role in these cases typically involves follow-up coordination, shelter placement for those without immediate alternatives, and connection to longer-term housing or case management resources.
-
-<br>
-
 ## Relocation Requests (TBE)
 
 ```{r tbe-metrics}
 tbe_demand <- raw_demand |> filter(wo_tc == "TBE")
 total_tbe <- sum(tbe_demand$N)
 ```
-
-Relocation Requests totaled **`r format(total_tbe, big.mark = ",")`** during the reporting period. See Section 3 for outcome details.

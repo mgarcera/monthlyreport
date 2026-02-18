@@ -25,6 +25,12 @@ clean_encoding <- function(dt) {
 }
 
 display_table <- function(dt, caption = NULL, row_height = 35, min_height = 100, max_height = 400) {
+  if (is.null(dt) || nrow(dt) == 0) {
+    return(knitr::kable(
+      data.frame(Note = "No data available for this table."),
+      caption = caption
+    ))
+  }
   dt <- clean_encoding(dt)
 
   # Calculate height: header + rows, clamped between min and max

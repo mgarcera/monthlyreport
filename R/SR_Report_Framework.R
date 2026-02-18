@@ -84,8 +84,17 @@ parse_age <- function(dt) {
 #' Coerce created_date to Date safely
 parse_dates <- function(dt) {
   dt <- copy(dt)
-  dt[, created_date := as.Date(created_date, format = "%m/%d/%Y")]
-  if ("end_date" %in% names(dt)) dt[, end_date := as.Date(end_date, format = "%m/%d/%Y")]
+
+  parse_any <- function(x) {
+    if (inherits(x, "Date")) return(x)
+    out <- as.Date(x, format = "%m/%d/%Y")
+    if (all(is.na(out))) out <- as.Date(x, format = "%m/%d/%y")
+    if (all(is.na(out))) out <- as.Date(x)  # fallback
+    out
+  }
+
+  dt[, created_date := parse_any(created_date)]
+  if ("end_date" %in% names(dt)) dt[, end_date := parse_any(end_date)]
   return(dt)
 }
 
@@ -555,47 +564,100 @@ run_report <- function(df_wide) {
   ))
 }
 
+# =============================================================================
+# SECTION 6: PERIOD FILTER
+# =============================================================================
+# filter_period() slices the wide dataset to a specific time window before
+# passing to run_report(). Call this once per report type in build_data.R.
+#
+# period_type options:
+#   "monthly"   — period_value like "2026-01"
+#   "quarterly" — period_value like "2026-Q1"
+#   "weekly"    — period_value like "2026-W04"
+# -----------------------------------------------------------------------------
+
+#' Filter wide dataset to a specific reporting period
+#'
+#' @param df_wide      data.table — the full wide dataset (output of reshape_flex_data)
+#' @param period_type  character  — one of "monthly", "quarterly", "weekly"
+#' @param period_value character  — the period string (e.g. "2026-01", "2026-Q1", "2026-W04")
+#' @return A filtered data.table containing only records created in that period
+filter_period <- function(df_wide, period_type, period_value) {
+  dt <- parse_dates(copy(df_wide))
+
+  result <- switch(period_type,
+
+    monthly = {
+      dt[format(created_date, "%Y-%m") == period_value]
+    },
+
+    quarterly = {
+      yr  <- as.integer(substr(period_value, 1, 4))
+      qtr <- as.integer(substr(period_value, 7, 7))
+      dt[
+        as.integer(format(created_date, "%Y")) == yr &
+        ceiling(as.integer(format(created_date, "%m")) / 3) == qtr
+      ]
+    },
+
+    weekly = {
+      dt[format(created_date, "%Y-W%V") == period_value]
+    },
+
+    stop("period_type must be 'monthly', 'quarterly', or 'weekly'")
+  )
+
+  if (nrow(result) == 0) {
+    warning("filter_period: no records found for ", period_type, " = ", period_value)
+  }
+
+  return(result)
+}
+
 
 # =============================================================================
-# USAGE
+# USAGE (disabled; call from build_data.R)
 # =============================================================================
-setwd("C:/Users/sagea/Desktop/A Safe Haven/Code/FQ_Report")
-
-# --- Step 1: Reshape raw data ---
-source("SR_FQ_Reshape.R")
-df_wide <- reshape_flex_data(fq_raw_path, col_map_path)
-
-# --- Step 2: Assign compliance levels ---
-sla_map_path <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Mapping Docs/SLA_Compliance_Map.xlsx"
-df_wide <- assign_compliance(df_wide, sla_map_path)
-
-# --- Step 3: Filter to reporting period ---
-source("filter_period.R")
-validate_period_params(rpt_type, rpt_period, rpt_year)
-
-# Keep unfiltered copy for prior-period comparisons (optional)
-df_wide_full <- copy(df_wide)
-
-# Apply the filter
-df_wide <- filter_by_period(df_wide, rpt_type, rpt_period, rpt_year)
-
-# Store period metadata for Bookdown templates
-period_label     <- get_period_label(rpt_type, rpt_period, rpt_year)
-folder_name      <- get_folder_name(rpt_type, rpt_period, rpt_year)
-report_title     <- get_report_title(rpt_type, rpt_period, rpt_year)
-date_range_text  <- get_period_range_text(rpt_type, rpt_period, rpt_year)
-period_start     <- get_period_start(rpt_type, rpt_period, rpt_year)
-period_end       <- get_period_end(rpt_type, rpt_period, rpt_year)
-
-message("Reporting Period: ", date_range_text)
-message("Records in period: ", nrow(df_wide))
-
-# --- Step 4: Run the report on filtered data ---
-report <- run_report(df_wide)
-
-message("========================================")
-message("Report complete: ", report_title)
-message("========================================")
+# The following block was used in the original standalone workflow and is
+# intentionally disabled here to avoid running with stale paths.
+#
+# setwd("C:/Users/sagea/Desktop/A Safe Haven/Code/FQ_Report")
+#
+# # --- Step 1: Reshape raw data ---
+# source("SR_FQ_Reshape.R")
+# df_wide <- reshape_flex_data(fq_raw_path, col_map_path)
+#
+# # --- Step 2: Assign compliance levels ---
+# sla_map_path <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Mapping Docs/SLA_Compliance_Map.xlsx"
+# df_wide <- assign_compliance(df_wide, sla_map_path)
+#
+# # --- Step 3: Filter to reporting period ---
+# source("filter_period.R")
+# validate_period_params(rpt_type, rpt_period, rpt_year)
+#
+# # Keep unfiltered copy for prior-period comparisons (optional)
+# df_wide_full <- copy(df_wide)
+#
+# # Apply the filter
+# df_wide <- filter_by_period(df_wide, rpt_type, rpt_period, rpt_year)
+#
+# # Store period metadata for Bookdown templates
+# period_label     <- get_period_label(rpt_type, rpt_period, rpt_year)
+# folder_name      <- get_folder_name(rpt_type, rpt_period, rpt_year)
+# report_title     <- get_report_title(rpt_type, rpt_period, rpt_year)
+# date_range_text  <- get_period_range_text(rpt_type, rpt_period, rpt_year)
+# period_start     <- get_period_start(rpt_type, rpt_period, rpt_year)
+# period_end       <- get_period_end(rpt_type, rpt_period, rpt_year)
+#
+# message("Reporting Period: ", date_range_text)
+# message("Records in period: ", nrow(df_wide))
+#
+# # --- Step 4: Run the report on filtered data ---
+# report <- run_report(df_wide)
+#
+# message("========================================")
+# message("Report complete: ", report_title)
+# message("========================================")
 
 
 #
