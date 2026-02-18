@@ -10,7 +10,7 @@
 #
 # WHAT THE RAW DATA LOOKS LIKE:
 #   Each service request (identified by wo_number) has multiple rows — one per 
-#   question asked. For example, a plumbing request might have 10 rows for 
+#   question asked. For example, a shelter request might have 10 rows for 
 #   10 different questions. All requests of the same type (wo_tc) share the 
 #   same set of questions.
 #
@@ -163,7 +163,7 @@ reshape_flex_data <- function(report_path, col_map_path) {
 #
 # Returns:
 #   A named list of data.tables, keyed by wo_tc
-#     e.g. result_list$PLUMBING, result_list$ELECTRICAL
+#     e.g. result_list$TBH, result_list$TBC
 # -----------------------------------------------------------------------------
 
 split_by_type <- function(df_wide) {
@@ -189,7 +189,7 @@ split_by_type <- function(df_wide) {
 #   output_dir  - directory path where CSVs will be saved
 #
 # Output:
-#   One CSV per work order type, e.g. PLUMBING.csv, ELECTRICAL.csv
+#   One CSV per work order type, e.g. Shelter.csv, ELECTRICAL.csv
 # -----------------------------------------------------------------------------
 
 save_by_type <- function(result_list, output_dir) {
@@ -209,13 +209,13 @@ save_by_type <- function(result_list, output_dir) {
 
 
 # =============================================================================
-# USAGE (called by build_data.R — do not run this section directly)
+# RUN THE PIPELINE
 # =============================================================================
-#
-# result      <- reshape_flex_data(fq_raw_path, col_map_path)
-# result_list <- split_by_type(result)
-# save_by_type(result_list, output_dir)
+
+result <- reshape_flex_data(fq_raw_path, col_map_path)  # Step 1: Reshape
+result_list <- split_by_type(result)                     # Step 2: Split by type
+save_by_type(result_list, output_dir)                    # Step 3: Save to CSV
 
 # To inspect a specific type interactively:
 # names(result_list)        # See all available types
-# result_list$PLUMBING      # View a specific type
+# result_list$TBH      # View a specific type
