@@ -80,6 +80,9 @@ report_quarterly <- run_report(filter_period(df_wide, "quarterly", PERIOD_QUARTE
 message("Step 5: Building weekly report   (", PERIOD_WEEKLY, ")...")
 report_weekly <- run_report(filter_period(df_wide, "weekly", PERIOD_WEEKLY))
 
+message("Step 6: Building all-data report (no period filter)...")
+report_all <- run_report(df_wide)
+
 
 # -----------------------------------------------------------------------------
 # STEP 3: Bundle and save
@@ -89,12 +92,14 @@ reports <- list(
   monthly   = report_monthly,
   quarterly = report_quarterly,
   weekly    = report_weekly,
+  all       = report_all,
 
   # Store period labels so bookdown can display them in narrative text
   periods = list(
     monthly   = PERIOD_MONTHLY,
     quarterly = PERIOD_QUARTERLY,
-    weekly    = PERIOD_WEEKLY
+    weekly    = PERIOD_WEEKLY,
+    all       = "ALL"
   )
 )
 

@@ -24,9 +24,9 @@ compliance_all |>
   geom_col(position = "stack") +
   scale_fill_manual(
     values = c(
-      "On Time"   = "#548C2F",
-      "Late"      = "#FD5200",
-      "Very Late" = "#C5283D"
+      "STAR Compliant (< 3 hours)" = "#548C2F",
+      "City Compliant (< 20 hours)" = "#FD5200",
+      "Non-Compliant (20+ hours)" = "#C5283D"
     ),
     na.value = "#aaaaaa"
   ) +
@@ -84,9 +84,9 @@ tbc_compliance |>
   ) +
   scale_fill_manual(
     values = c(
-      "On Time"   = "#548C2F",
-      "Late"      = "#FD5200",
-      "Very Late" = "#C5283D"
+      "STAR Compliant (< 3 hours)" = "#548C2F",
+      "City Compliant (< 20 hours)" = "#FD5200",
+      "Non-Compliant (20+ hours)" = "#C5283D"
     ),
     na.value = "#aaaaaa"
   ) +
