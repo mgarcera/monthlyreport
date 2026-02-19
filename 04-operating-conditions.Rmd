@@ -3,18 +3,26 @@
 ## Factors Affecting Service Delivery
 
 ```{r compliance-data}
-compliance_all <- report$overall$compliance_summary |>
-  as_tibble()
+compliance_all <- report$overall$compliance_summary
+compliance_all <- if (is.null(compliance_all) || nrow(compliance_all) == 0) {
+  tibble()
+} else {
+  as_tibble(compliance_all)
+}
+has_compliance_all <- nrow(compliance_all) > 0 && "compliance_level" %in% names(compliance_all)
 
-tbc_compliance <- report$by_type$TBC$compliance |>
-  as_tibble()
+tbc_compliance <- report$by_type$TBC$compliance
+tbc_compliance <- if (is.null(tbc_compliance) || nrow(tbc_compliance) == 0) {
+  tibble()
+} else {
+  as_tibble(tbc_compliance)
+}
+has_tbc_compliance <- nrow(tbc_compliance) > 0 && "compliance_level" %in% names(tbc_compliance)
 ```
-
-Throughout `r report_period`, the STAR program operated under significant case volume pressure. SLA compliance performance — which measures whether cases are resolved within established time targets — provides a direct indicator of operational capacity and staffing adequacy.
 
 ## SLA Compliance by Case Type
 
-```{r compliance-chart, fig.cap="SLA Compliance Distribution by Case Type", fig.height=5, fig.width=8}
+```{r compliance-chart, fig.cap="SLA Compliance Distribution by Case Type", fig.height=5, fig.width=8, eval=has_compliance_all}
 compliance_all |>
   ggplot(aes(
     x = reorder(wo_tc, -pct),
@@ -24,9 +32,9 @@ compliance_all |>
   geom_col(position = "stack") +
   scale_fill_manual(
     values = c(
-      "On Time"   = "#548C2F",
-      "Late"      = "#FD5200",
-      "Very Late" = "#C5283D"
+      "STAR Compliant (< 3 hours)" = "#548C2F",
+      "City Compliant (< 20 hours)" = "#FD5200",
+      "Non-Compliant (20+ hours)" = "#C5283D"
     ),
     na.value = "#aaaaaa"
   ) +
@@ -48,7 +56,7 @@ compliance_all |>
   )
 ```
 
-```{r compliance-table}
+```{r compliance-table, eval=has_compliance_all}
 kable(
   compliance_all |>
     arrange(wo_tc, compliance_level) |>
@@ -70,7 +78,7 @@ kable(
 
 ## Shelter Request Compliance Detail (TBC)
 
-```{r tbc-compliance-chart, fig.cap="Shelter Request SLA Compliance", fig.height=4, fig.width=7}
+```{r tbc-compliance-chart, fig.cap="Shelter Request SLA Compliance", fig.height=4, fig.width=7, eval=has_tbc_compliance}
 tbc_compliance |>
   ggplot(aes(
     x = reorder(compliance_level, -N),
@@ -84,9 +92,9 @@ tbc_compliance |>
   ) +
   scale_fill_manual(
     values = c(
-      "On Time"   = "#548C2F",
-      "Late"      = "#FD5200",
-      "Very Late" = "#C5283D"
+      "STAR Compliant (< 3 hours)" = "#548C2F",
+      "City Compliant (< 20 hours)" = "#FD5200",
+      "Non-Compliant (20+ hours)" = "#C5283D"
     ),
     na.value = "#aaaaaa"
   ) +
@@ -105,17 +113,9 @@ tbc_compliance |>
   scale_y_continuous(expand = expansion(mult = c(0, 0.15)))
 ```
 
-These compliance figures reflect the operational constraints described in this report. When shelter beds are operating near full capacity, field teams must manage expectations, conduct repeated outreach as beds open, or coordinate overflow options — all of which extend resolution time and affect SLA performance.
-
-## Operational Impact
-
-The high number of open shelter requests (**`r format(open_shelter, big.mark = ",")`** at period-end) reflects not only duplicate cases but also the longitudinal challenge of minimal bed turnover in high-demand populations.
-
 ***
 
 ## Shelter Bed Utilization
-
-> **Note:** Bed utilization data comes from a separate tracker. Place your bed tracker CSV at `data/bed_tracker.csv` to activate this section. Expected columns: `Population`, `Total_Beds`, `Avg_Occupied`, `Avg_Available`, `Min_Available`, `Max_Available`.
 
 ```{r bed-utilization}
 bed_csv <- "data/bed_tracker.csv"

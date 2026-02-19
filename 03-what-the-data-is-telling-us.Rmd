@@ -18,16 +18,20 @@ closed_shelter <- tbc_demand |>
   sum(na.rm = TRUE)
 ```
 
-Shelter placement requests accounted for **`r format(total_shelter, big.mark = ",")`** cases during the reporting period, representing the largest share of overall program volume and the primary driver of operational demand. Of these requests, **`r format(open_shelter, big.mark = ",")`** cases remained open at the time of reporting and **`r format(closed_shelter, big.mark = ",")`** were closed.
-
-The high number of open shelter requests reflects a combination of new requests, duplicate requests, and longitudinal repeat utilization, rather than unresolved intake activity alone. In other words, many open cases represent multiple 311 calls placed simultaneously for the same client or repeat requests over time associated with chronic homelessness, particularly when individuals exit and re-enter the shelter system. Active deduplication efforts are underway and are expected to result in an increase in canceled requests as duplicate records are identified, directed to the most recent SR number, and closed appropriately.
 
 ## Activity Outcome Inconsistencies
 
 ```{r shelter-outcomes-data}
-tbc_outcomes <- report$by_type$TBC$activity_outcomes |>
-  as_tibble() |>
-  select(Outcome = activity_outcome, Count = N)
+safe_outcomes <- function(x) {
+  if (is.null(x) || nrow(x) == 0 || !"activity_outcome" %in% names(x)) {
+    return(tibble(Outcome = character(), Count = integer()))
+  }
+  x |>
+    as_tibble() |>
+    select(Outcome = activity_outcome, Count = N)
+}
+
+tbc_outcomes <- safe_outcomes(report$by_type$TBC$activity_outcomes)
 
 placed_count <- tbc_outcomes |>
   filter(
@@ -37,6 +41,7 @@ placed_count <- tbc_outcomes |>
   sum(na.rm = TRUE)
 
 placement_rate <- percent(placed_count / total_shelter, accuracy = 0.1)
+has_tbc_outcomes <- nrow(tbc_outcomes) > 0
 ```
 
 ## Why This is Happening
@@ -52,26 +57,7 @@ kable(
   row_spec(1, bold = TRUE, background = "#e8f4f8")
 ```
 
-**Key Findings:**
-
-- **Placement Rate:** `r placement_rate` of total shelter requests resulted in successful shelter placement
-- **Top Outcome:** "Placed in Shelter" with **`r format(placed_count, big.mark = ",")`** placements
-- **Cancelled Requests:** primarily due to duplicate cleanup
-- **Completed:** cases marked as completed following various resolution paths
-
-### Path Forward
-
-Closed shelter requests reflect a wide range of outcomes. Clients successfully placed in shelter represent the primary positive outcome, while additional resolutions included clients finding alternate shelter arrangements, requests denied due to clients already being in shelter with no safety concerns, and clients leaving the service request location prior to placement.
-
-### Contact Challenges
-
-In some cases placements could not be completed due to loss of contact — clients had left before teams arrived (Gone on Arrival), or contact could not be established (Unable to Reach).
-
-### Administrative Closures
-
-A portion of requests were cancelled, largely attributable to duplicate request cleanup rather than service withdrawal. Additional requests were marked as "Completed" and some resulted in refused service outcomes.
-
-```{r shelter-outcomes-chart, fig.cap="Distribution of Shelter Request Outcomes", fig.height=6, fig.width=9}
+```{r shelter-outcomes-chart, fig.cap="Distribution of Shelter Request Outcomes", fig.height=6, fig.width=9, eval=has_tbc_outcomes}
 tbc_outcomes |>
   arrange(desc(Count)) |>
   mutate(Outcome = factor(Outcome, levels = rev(Outcome))) |>
@@ -100,12 +86,11 @@ tbc_outcomes |>
 ## Senior Well Being Outcomes (TBH)
 
 ```{r tbh-outcomes}
-tbh_outcomes <- report$by_type$TBH$activity_outcomes |>
-  as_tibble() |>
-  select(Outcome = activity_outcome, Count = N)
+tbh_outcomes <- safe_outcomes(report$by_type$TBH$activity_outcomes)
+has_tbh_outcomes <- nrow(tbh_outcomes) > 0
 ```
 
-```{r tbh-outcomes-chart, fig.cap="Senior Well Being Check Outcomes", fig.height=5, fig.width=8}
+```{r tbh-outcomes-chart, fig.cap="Senior Well Being Check Outcomes", fig.height=5, fig.width=8, eval=has_tbh_outcomes}
 tbh_outcomes |>
   arrange(desc(Count)) |>
   mutate(Outcome = factor(Outcome, levels = rev(Outcome))) |>
@@ -134,12 +119,11 @@ tbh_outcomes |>
 ## Crisis Referral Outcomes (TBG)
 
 ```{r tbg-outcomes}
-tbg_outcomes <- report$by_type$TBG$activity_outcomes |>
-  as_tibble() |>
-  select(Outcome = activity_outcome, Count = N)
+tbg_outcomes <- safe_outcomes(report$by_type$TBG$activity_outcomes)
+has_tbg_outcomes <- nrow(tbg_outcomes) > 0
 ```
 
-```{r tbg-outcomes-chart, fig.cap="Crisis Referral Outcomes", fig.height=5, fig.width=8}
+```{r tbg-outcomes-chart, fig.cap="Crisis Referral Outcomes", fig.height=5, fig.width=8, eval=has_tbg_outcomes}
 tbg_outcomes |>
   arrange(desc(Count)) |>
   mutate(Outcome = factor(Outcome, levels = rev(Outcome))) |>
@@ -168,12 +152,11 @@ tbg_outcomes |>
 ## Fire Assistance Outcomes (TBA)
 
 ```{r tba-outcomes}
-tba_outcomes <- report$by_type$TBA$activity_outcomes |>
-  as_tibble() |>
-  select(Outcome = activity_outcome, Count = N)
+tba_outcomes <- safe_outcomes(report$by_type$TBA$activity_outcomes)
+has_tba_outcomes <- nrow(tba_outcomes) > 0
 ```
 
-```{r tba-outcomes-table}
+```{r tba-outcomes-table, eval=has_tba_outcomes}
 kable(
   tba_outcomes |> arrange(desc(Count)),
   caption = paste("Fire Assistance Outcomes -", report_period),
@@ -189,12 +172,11 @@ kable(
 ## Relocation Request Outcomes (TBE)
 
 ```{r tbe-outcomes}
-tbe_outcomes <- report$by_type$TBE$activity_outcomes |>
-  as_tibble() |>
-  select(Outcome = activity_outcome, Count = N)
+tbe_outcomes <- safe_outcomes(report$by_type$TBE$activity_outcomes)
+has_tbe_outcomes <- nrow(tbe_outcomes) > 0
 ```
 
-```{r tbe-outcomes-table}
+```{r tbe-outcomes-table, eval=has_tbe_outcomes}
 kable(
   tbe_outcomes |> arrange(desc(Count)),
   caption = paste("Relocation Request Outcomes -", report_period),

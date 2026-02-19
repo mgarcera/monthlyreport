@@ -209,13 +209,13 @@ save_by_type <- function(result_list, output_dir) {
 
 
 # =============================================================================
-# RUN THE PIPELINE
+# RUN THE PIPELINE (disabled; call from build_data.R)
 # =============================================================================
-
-result <- reshape_flex_data(fq_raw_path, col_map_path)  # Step 1: Reshape
-result_list <- split_by_type(result)                     # Step 2: Split by type
-save_by_type(result_list, output_dir)                    # Step 3: Save to CSV
-
+#
+# result <- reshape_flex_data(fq_raw_path, col_map_path)  # Step 1: Reshape
+# result_list <- split_by_type(result)                   # Step 2: Split by type
+# save_by_type(result_list, output_dir)                  # Step 3: Save to CSV
+#
 # To inspect a specific type interactively:
 # names(result_list)        # See all available types
-# result_list$TBH      # View a specific type
+# result_list$TBH           # View a specific type

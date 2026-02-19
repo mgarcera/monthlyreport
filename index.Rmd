@@ -15,7 +15,7 @@ header-includes:
   - "\\posttitle{\\par\\end{center}}"
 description: "Monthly operational report for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation."
 params:
-  report_type:  "monthly"   # one of: "monthly", "quarterly", "weekly"
+  report_type:  "monthly"   # one of: "monthly", "quarterly", "weekly", "all"
   period_value: "2026-01"   # monthly="YYYY-MM", quarterly="YYYY-Q#", weekly="YYYY-W##"
 ---
 
@@ -53,7 +53,8 @@ report_period <- switch(params$report_type,
   weekly = paste0(
     "Week ", substr(params$period_value, 7, 8),
     ", ",    substr(params$period_value, 1, 4)
-  )
+  ),
+  all = "All Data (No Period Filter)"
 )
 ```
 
