@@ -48,12 +48,12 @@ library(purrr)
 
 
 # -----------------------------------------------------------------------------
-# File Paths — UPDATE THESE AS NEEDED
+# Default File Paths — override these before calling the pipeline functions
 # -----------------------------------------------------------------------------
 
-col_map_path <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Mapping Docs/fq_col_map.csv"
-fq_raw_path  <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Raw Base Exports/SR_FQ_Y2026.csv"
-output_dir   <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Processed/FQ_By_Type"
+if (!exists("col_map_path")) col_map_path <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Mapping Docs/fq_col_map.csv"
+if (!exists("fq_raw_path"))  fq_raw_path  <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Raw Base Exports/SR_FQ_Y2026.csv"
+if (!exists("output_dir"))   output_dir   <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Processed/FQ_By_Type"
 
 
 # =============================================================================
