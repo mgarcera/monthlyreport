@@ -118,7 +118,7 @@ tbc_compliance |>
 ## Shelter Bed Utilization
 
 ```{r bed-utilization}
-bed_csv <- "data/bed_tracker.csv"
+bed_csv <- here::here("data", "bed_tracker.csv")
 
 if (file.exists(bed_csv)) {
   bed_utilization <- read_csv(bed_csv, show_col_types = FALSE) |>

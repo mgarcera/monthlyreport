@@ -51,9 +51,9 @@ library(purrr)
 # Default File Paths — override these before calling the pipeline functions
 # -----------------------------------------------------------------------------
 
-if (!exists("col_map_path")) col_map_path <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Mapping Docs/fq_col_map.csv"
-if (!exists("fq_raw_path"))  fq_raw_path  <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Raw Base Exports/SR_FQ_Y2026.csv"
-if (!exists("output_dir"))   output_dir   <- "C:/Users/sagea/Desktop/A Safe Haven/Data/Processed/FQ_By_Type"
+if (!exists("col_map_path")) col_map_path <- here::here("data", "mapping", "fq_col_map.csv")
+if (!exists("fq_raw_path"))  fq_raw_path  <- here::here("data", "raw", "SR_FQ_Y2026.csv")
+if (!exists("output_dir"))   output_dir   <- here::here("data", "processed", "FQ_By_Type")
 
 
 # =============================================================================

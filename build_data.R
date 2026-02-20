@@ -13,32 +13,11 @@
 #
 # USAGE:
 #   1. Export fresh CSV from Salesforce and note its path
-#   2. Update RAW_CSV_PATH below to point to it
-#   3. Update PERIOD_* values for the current reporting cycle
-#   4. Run: source("build_data.R")
-#   5. Then render: source("render_monthly.R") (or weekly / quarterly)
+#   2. Update R/config.R with the new path and period values
+#   3. Run: source("build_data.R")
+#   4. Then render: source("render_monthly.R") (or weekly / quarterly)
 #
 # =============================================================================
-
-
-# -----------------------------------------------------------------------------
-# CONFIGURE — update these each reporting cycle
-# -----------------------------------------------------------------------------
-
-# Path to the raw Salesforce flex question export (stays outside the project)
-RAW_CSV_PATH <- "/Users/masongarcera/Downloads/R Project/report1771445946364.csv"
-
-# Reporting periods to build — adjust as needed
-PERIOD_MONTHLY   <- "2026-01"   # format: YYYY-MM
-PERIOD_QUARTERLY <- "2026-Q1"   # format: YYYY-Q#
-PERIOD_WEEKLY    <- "2026-W04"  # format: YYYY-W##
-
-# Mapping file paths (inside the project, gitignored)
-COL_MAP_PATH <- "data/mapping/fq_col_map.csv"
-SLA_MAP_PATH <- "data/mapping/SLA_Compliance_Map.xlsx"
-
-# Output path for the pre-computed report object
-OUTPUT_RDS <- "data/processed/reports.rds"
 
 
 # -----------------------------------------------------------------------------
@@ -48,9 +27,12 @@ OUTPUT_RDS <- "data/processed/reports.rds"
 library(data.table)
 library(purrr)
 library(readxl)
+library(here)
 
-source("R/SR_FQ_Reshape.R")
-source("R/SR_Report_Framework.R")
+source(here("R", "config.R"))
+source(here("R", "SR_FQ_Reshape.R"))
+source(here("R", "filter_period.R"))
+source(here("R", "SR_Report_Framework.R"))
 
 
 # -----------------------------------------------------------------------------
@@ -71,14 +53,14 @@ message(sprintf("  Case types found:     %s", paste(sort(unique(df_wide$wo_tc)),
 # STEP 2: Build reports for each period type
 # -----------------------------------------------------------------------------
 
-message("Step 3: Building monthly report  (", PERIOD_MONTHLY, ")...")
-report_monthly <- run_report(filter_period(df_wide, "monthly", PERIOD_MONTHLY))
+message("Step 3: Building monthly report  (", get_period_label("monthly", REPORT_PERIOD_MONTHLY, REPORT_YEAR), ")...")
+report_monthly <- run_report(filter_by_period(df_wide, "monthly", REPORT_PERIOD_MONTHLY, REPORT_YEAR))
 
-message("Step 4: Building quarterly report (", PERIOD_QUARTERLY, ")...")
-report_quarterly <- run_report(filter_period(df_wide, "quarterly", PERIOD_QUARTERLY))
+message("Step 4: Building quarterly report (", get_period_label("quarterly", REPORT_PERIOD_QUARTERLY, REPORT_YEAR), ")...")
+report_quarterly <- run_report(filter_by_period(df_wide, "quarterly", REPORT_PERIOD_QUARTERLY, REPORT_YEAR))
 
-message("Step 5: Building weekly report   (", PERIOD_WEEKLY, ")...")
-report_weekly <- run_report(filter_period(df_wide, "weekly", PERIOD_WEEKLY))
+message("Step 5: Building weekly report   (", get_period_label("weekly", REPORT_PERIOD_WEEKLY, REPORT_YEAR), ")...")
+report_weekly <- run_report(filter_by_period(df_wide, "weekly", REPORT_PERIOD_WEEKLY, REPORT_YEAR))
 
 message("Step 6: Building all-data report (no period filter)...")
 report_all <- run_report(df_wide)
@@ -94,12 +76,12 @@ reports <- list(
   weekly    = report_weekly,
   all       = report_all,
 
-  # Store period labels so bookdown can display them in narrative text
+  # Store period metadata so bookdown can display labels in narrative text
   periods = list(
-    monthly   = PERIOD_MONTHLY,
-    quarterly = PERIOD_QUARTERLY,
-    weekly    = PERIOD_WEEKLY,
-    all       = "ALL"
+    monthly   = list(type = "monthly",   period = REPORT_PERIOD_MONTHLY,   year = REPORT_YEAR),
+    quarterly = list(type = "quarterly", period = REPORT_PERIOD_QUARTERLY, year = REPORT_YEAR),
+    weekly    = list(type = "weekly",    period = REPORT_PERIOD_WEEKLY,    year = REPORT_YEAR),
+    all       = list(type = "all")
   )
 )
 

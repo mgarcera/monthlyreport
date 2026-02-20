@@ -2,9 +2,11 @@
 
 # End-to-end render: build data, render review HTML, render all-data bookdown.
 
-source("build_data.R")
-source("render_review.R")
-source("render_all.R")
-source("render_monthly.R")
-source("render_weekly.R")
-source("render_quarterly.R")
+library(here)
+
+source(here("build_data.R"))
+source(here("render_review.R"))
+source(here("render_all.R"))
+source(here("render_monthly.R"))
+source(here("render_weekly.R"))
+source(here("render_quarterly.R"))

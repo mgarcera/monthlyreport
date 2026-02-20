@@ -12,7 +12,8 @@ library(DT)
 library(data.table)
 
 # Load precomputed report object
-reports <- readRDS("data/processed/reports.rds")
+library(here)
+reports <- readRDS(here("data", "processed", "reports.rds"))
 report <- reports$all
 
 clean_encoding <- function(dt) {
