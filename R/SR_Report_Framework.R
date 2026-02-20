@@ -93,9 +93,11 @@ parse_dates <- function(dt) {
 
 #' Demand volume by case type and status
 #' Answers: How many requests exist per type, and what status are they in?
+#' Percentages are calculated WITHIN each case type (not overall).
 default_demand_by_type_status <- function(df) {
   result <- count_by(df, c("wo_tc", "status"))
-  add_pct(result)
+  result[, pct := round(N / sum(N) * 100, 1), by = wo_tc]
+  result
 }
 
 #' Demand volume over time
@@ -170,7 +172,8 @@ default_veteran_summary <- function(df) {
 default_compliance_summary <- function(df) {
   if (!"compliance_level" %in% names(df)) return(NULL)
   result <- count_by(df, c("wo_tc", "compliance_level"))
-  add_pct(result)
+  result[, pct := round(N / sum(N) * 100, 1), by = wo_tc]
+  result
 }
 
 # =============================================================================

@@ -28,6 +28,7 @@ library(data.table)
 library(purrr)
 library(readxl)
 library(here)
+library(arrow)
 
 source(here("R", "config.R"))
 source(here("R", "SR_FQ_Reshape.R"))
@@ -47,6 +48,11 @@ df_wide <- assign_compliance(df_wide, SLA_MAP_PATH)
 
 message(sprintf("  Total records loaded: %s", format(nrow(df_wide), big.mark = ",")))
 message(sprintf("  Case types found:     %s", paste(sort(unique(df_wide$wo_tc)), collapse = ", ")))
+
+# Save wide dataset as parquet for downstream analysis (comparison, modeling)
+parquet_path <- here("data", "processed", "wide.parquet")
+arrow::write_parquet(df_wide, parquet_path)
+message("  Wide dataset saved to: ", parquet_path)
 
 
 # -----------------------------------------------------------------------------
@@ -87,6 +93,20 @@ reports <- list(
 
 if (!dir.exists(dirname(OUTPUT_RDS))) dir.create(dirname(OUTPUT_RDS), recursive = TRUE)
 saveRDS(reports, OUTPUT_RDS)
+
+
+# -----------------------------------------------------------------------------
+# STEP 4: Archive period reports for comparison layer
+# -----------------------------------------------------------------------------
+
+archive_dir <- here("data", "processed", "periods")
+if (!dir.exists(archive_dir)) dir.create(archive_dir, recursive = TRUE)
+
+saveRDS(report_monthly,   file.path(archive_dir, sprintf("monthly_%d_%02d.rds",   REPORT_YEAR, REPORT_PERIOD_MONTHLY)))
+saveRDS(report_quarterly,  file.path(archive_dir, sprintf("quarterly_%d_%d.rds",   REPORT_YEAR, REPORT_PERIOD_QUARTERLY)))
+saveRDS(report_weekly,     file.path(archive_dir, sprintf("weekly_%d_%02d.rds",    REPORT_YEAR, REPORT_PERIOD_WEEKLY)))
+
+message("  Period reports archived to: ", archive_dir)
 
 message("Done. Saved to: ", OUTPUT_RDS)
 message("Next: run render_monthly.R, render_weekly.R, or render_quarterly.R")

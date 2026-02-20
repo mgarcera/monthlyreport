@@ -28,7 +28,7 @@ REPORT_YEAR <- 2026
 # Quarterly:  1-4  (quarter number)
 # Weekly:     1-53 (ISO week number)
 # Yearly:     NULL (uses REPORT_YEAR only)
-REPORT_PERIOD_MONTHLY   <- 1
+REPORT_PERIOD_MONTHLY   <- 2
 REPORT_PERIOD_QUARTERLY <- 1
 REPORT_PERIOD_WEEKLY    <- 4
 

@@ -1,0 +1,158 @@
+---
+title: "Period-over-Period Comparison — Review Draft"
+subtitle: "S.T.A.R. Program"
+author: "A Safe Haven Foundation — STAR Data Team"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 10, fig.height = 6)
+
+library(data.table)
+library(DT)
+library(ggplot2)
+library(scales)
+library(here)
+
+comparison <- readRDS(here("data", "processed", "comparison.rds"))
+meta <- comparison$metadata
+```
+
+## Overview
+
+This document reviews period-over-period changes in key STAR program metrics. It is a **draft for internal review** — not a final report.
+
+- **Current period:** `r meta$current_period$type` — period `r meta$current_period$period`, `r meta$current_period$year`
+- **Trend periods available:** `r paste(meta$trend_periods, collapse = ", ")`
+- **Built:** `r format(meta$built_at, "%B %d, %Y at %I:%M %p")`
+
+---
+
+## Monthly Comparison: Current vs. Prior
+
+```{r check-comparison}
+has_comparison <- !is.null(comparison$monthly_comparison)
+```
+
+`r if (!has_comparison) "**No two-period comparison available.** Only one period exists in the archive. Run build_data.R for additional periods to enable this section."`
+
+### Demand Delta
+
+```{r demand-delta, eval=has_comparison}
+dt <- comparison$monthly_comparison$demand
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Demand Volume: Current vs. Prior Period",
+                options = list(dom = "t", pageLength = 20), rownames = FALSE)
+}
+```
+
+### SLA Compliance Delta
+
+```{r compliance-delta, eval=has_comparison}
+dt <- comparison$monthly_comparison$compliance
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "SLA Compliance: Current vs. Prior Period",
+                options = list(dom = "t", pageLength = 30), rownames = FALSE)
+}
+```
+
+### Aging Delta
+
+```{r aging-delta, eval=has_comparison}
+dt <- comparison$monthly_comparison$aging
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Case Aging: Current vs. Prior Period",
+                options = list(dom = "t", pageLength = 20), rownames = FALSE)
+}
+```
+
+### Activity Outcomes Delta
+
+```{r outcomes-delta, eval=has_comparison}
+dt <- comparison$monthly_comparison$outcomes
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Activity Outcomes: Current vs. Prior Period",
+                options = list(dom = "t", pageLength = 30), rownames = FALSE)
+}
+```
+
+### Status Distribution Delta
+
+```{r status-delta, eval=has_comparison}
+dt <- comparison$monthly_comparison$status
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Status Distribution: Current vs. Prior Period",
+                options = list(dom = "t", pageLength = 30), rownames = FALSE)
+}
+```
+
+---
+
+## Multi-Period Trends (Wide Format)
+
+Trend tables are pivoted wide: each column is a period (chronologically ordered), with a `pct_change` column comparing the most recent two periods.
+
+```{r check-trend}
+has_trend <- !is.null(comparison$monthly_trend)
+```
+
+`r if (!has_trend) "**Trend analysis requires 2+ periods.** Run build_data.R for additional months to enable this section."`
+
+### Demand Volume
+
+```{r demand-trend-table, eval=has_trend}
+dt <- comparison$monthly_trend$demand_trend
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Demand by Case Type (each column = period, value = request count)",
+                options = list(scrollX = TRUE, dom = "t", pageLength = 20), rownames = FALSE)
+}
+```
+
+### SLA Compliance (%)
+
+```{r compliance-trend-table, eval=has_trend}
+dt <- comparison$monthly_trend$compliance_trend
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Compliance % by Case Type and Level (each column = period)",
+                options = list(scrollX = TRUE, dom = "t", pageLength = 30), rownames = FALSE)
+}
+```
+
+### Case Aging (Avg Days)
+
+```{r aging-trend-table, eval=has_trend}
+dt <- comparison$monthly_trend$aging_trend
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Average Case Age by Type (each column = period)",
+                options = list(scrollX = TRUE, dom = "t", pageLength = 20), rownames = FALSE)
+}
+```
+
+### Activity Outcomes
+
+```{r outcomes-trend-table, eval=has_trend}
+dt <- comparison$monthly_trend$outcomes_trend
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Activity Outcomes (each column = period, value = count)",
+                options = list(scrollX = TRUE, dom = "ft", pageLength = 30), rownames = FALSE)
+}
+```
+
+### Status Distribution (%)
+
+```{r status-trend-table, eval=has_trend}
+dt <- comparison$monthly_trend$status_trend
+if (!is.null(dt)) {
+  DT::datatable(dt, caption = "Status % by Case Type (within-type %, each column = period)",
+                options = list(scrollX = TRUE, dom = "t", pageLength = 30), rownames = FALSE)
+}
+```
+
+---
+
+*This document was generated for internal review. Contact the STAR Data Team with questions or feedback.*
