@@ -31,9 +31,9 @@ library(here)
 library(arrow)
 
 source(here("R", "config.R"))
-source(here("R", "SR_FQ_Reshape.R"))
-source(here("R", "filter_period.R"))
-source(here("R", "SR_Report_Framework.R"))
+source(here("R", "reporting_scripts","data_cleaning", "SR_FQ_Reshape.R"))
+source(here("R","reporting_scripts","analysis", "filter_period.R"))
+source(here("R","reporting_scripts","analysis", "SR_Report_Framework.R"))
 
 
 # -----------------------------------------------------------------------------

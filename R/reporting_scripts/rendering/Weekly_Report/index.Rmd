@@ -40,7 +40,7 @@ library(scales)
 # Never reads raw CSV — only aggregated summary tables
 # ---------------------------------------------------------------------------
 library(here)
-source(here("R", "filter_period.R"))
+source(here("R","reporting_scripts","analysis", "filter_period.R"))
 
 reports <- readRDS(here("data", "processed", "reports.rds"))
 report  <- reports[[params$report_type]]

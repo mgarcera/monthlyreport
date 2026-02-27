@@ -4,8 +4,14 @@
 library(here)
 source(here("R", "config.R"))
 
+book_dir <- here("R","reporting_scripts","rendering","Weekly_Report")
+
+old <- getwd()
+setwd(book_dir)
+on.exit(setwd(old), add = TRUE)
+
 bookdown::render_book(
-  here("index.Rmd"),
+  input = "index.Rmd",
   output_format = "bookdown::gitbook",
   output_dir    = here("outputs", "weekly"),
   params        = list(
