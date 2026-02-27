@@ -1,0 +1,129 @@
+# Operating Conditions This Week {#operating-conditions}
+
+## Current Constraints and Conditions
+
+```{r compliance-data}
+compliance_all <- report$overall$compliance_summary
+compliance_all <- if (is.null(compliance_all) || nrow(compliance_all) == 0) {
+  tibble()
+} else {
+  as_tibble(compliance_all)
+}
+has_compliance_all <- nrow(compliance_all) > 0 && "compliance_level" %in% names(compliance_all)
+```
+
+_Add current operating conditions here._
+
+## Compliance This Week
+
+<div class="caption">SLA Compliance Distribution by Case Type</div>
+
+```{r compliance-chart, fig.height=5, fig.width=8, eval=has_compliance_all}
+compliance_all |>
+  ggplot(aes(
+    x = reorder(wo_tc, -pct),
+    y = pct,
+    fill = compliance_level
+  )) +
+  geom_col(position = "stack") +
+  scale_fill_manual(
+    values = c(
+      "STAR Compliant (< 3 hours)" = "#548C2F",
+      "City Compliant (< 20 hours)" = "#FD5200",
+      "Non-Compliant (20+ hours)" = "#C5283D"
+    ),
+    na.value = "#aaaaaa"
+  ) +
+  labs(
+    title = "SLA Compliance by Case Type",
+    subtitle = report_period,
+    x = "Case Type",
+    y = "Percentage of Cases",
+    fill = "Compliance Tier"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    axis.text = element_text(size = 10)
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(scale = 1),
+    expand = expansion(mult = c(0, 0.05))
+  )
+```
+
+<div class="caption">`r paste("SLA Compliance Summary -", report_period)`</div>
+
+```{r compliance-table, eval=has_compliance_all}
+kable(
+  compliance_all |>
+    arrange(wo_tc, compliance_level) |>
+    mutate(pct = paste0(pct, "%")) |>
+    select(
+      "Case Type"       = wo_tc,
+      "Compliance Tier" = compliance_level,
+      "Cases"           = N,
+      "% of Type"       = pct
+    ),
+  format.args = list(big.mark = ","),
+  caption = NULL
+) |>
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed")
+  ) |>
+  column_spec(1, bold = TRUE)
+```
+
+
+## Bed Utilization This Week
+
+```{r bed-utilization}
+bed_csv <- here::here("data", "bed_tracker.csv")
+
+if (file.exists(bed_csv)) {
+  bed_utilization <- read_csv(bed_csv, show_col_types = FALSE) |>
+    mutate(
+      Util_Pct = round((Avg_Occupied / Total_Beds) * 100, 1)
+    )
+  system_util <- round(
+    sum(bed_utilization$Avg_Occupied) /
+    sum(bed_utilization$Total_Beds) * 100, 1
+  )
+  has_bed_data <- TRUE
+} else {
+  has_bed_data <- FALSE
+}
+```
+
+<div class="caption">Average Bed Utilization by Population</div>
+
+```{r bed-chart, fig.height=5, fig.width=8, eval=has_bed_data}
+bed_utilization |>
+  ggplot(aes(
+    x = reorder(Population, Util_Pct),
+    y = Util_Pct,
+    fill = Util_Pct
+  )) +
+  geom_col() +
+  geom_hline(
+    yintercept = 90, linetype = "dashed", color = "red", alpha = 0.5
+  ) +
+  geom_text(
+    aes(label = paste0(Util_Pct, "%")),
+    hjust = -0.2, size = 3.5
+  ) +
+  coord_flip() +
+  scale_fill_gradient(low = "#e0f1f7", high = "#366092") +
+  labs(
+    title = "Average Bed Utilization by Population",
+    subtitle = paste(report_period, "- Red line = 90% threshold"),
+    x = NULL,
+    y = "Utilization %"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14)
+  ) +
+  scale_y_continuous(limits = c(0, 105), expand = c(0, 0))
+```

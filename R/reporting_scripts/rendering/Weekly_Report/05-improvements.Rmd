@@ -1,0 +1,23 @@
+# Actions Committed for Next Week {#improvements}
+
+Use this section to track near-term operational actions with clear ownership and deadlines.
+
+## Commitments for Next Week
+
+- Owner:
+- Action:
+- Deadline:
+- Expected impact:
+
+## In Progress (Rolling)
+
+- Owner:
+- Workstream:
+- Current status:
+- Blockers:
+
+## Completed This Week
+
+- Owner:
+- Change shipped:
+- Result observed:

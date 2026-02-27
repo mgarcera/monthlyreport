@@ -1,0 +1,17 @@
+# Insights, Risks, and Actions {#data-insights}
+
+## Actions Required Before Next Week
+
+_Add required actions here._
+
+## What Changed This Week
+
+_Add weekly change signals here._
+
+## Why It Matters
+
+_Add impact summary here._
+
+## Drivers of Drift
+
+_Add root-cause signals here._
