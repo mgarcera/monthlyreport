@@ -36,6 +36,7 @@ reshape_flex_data <- function(report_path, col_map_path) {
   if (!file.exists(col_map_path)) stop("Col map not found: ", col_map_path)
 
   # Read raw data — select only the columns used by the report
+  # Keep metadata for all work orders, even if they have no answered flex questions.
   df <- fread(report_path) %>%
     select(
       status       = 1,
@@ -48,16 +49,11 @@ reshape_flex_data <- function(report_path, col_map_path) {
       ycoord       = 9,
       fq           = 10,
       fa           = 11
-    ) %>%
-    filter(fa != "")
+    )
 
   col_map <- fread(col_map_path)
   setnames(df, tolower(trimws(names(df))))
   setnames(col_map, tolower(trimws(names(col_map))))
-
-  setkey(col_map, wo_tc, fq)
-  df[col_map, fq_short := i.fq_short, on = .(wo_tc, fq)]
-  df[is.na(fq_short), fq_short := make.names(fq)]
 
   # Extract metadata — one row per work order
   meta <- unique(df, by = "wo_number")[, .(
@@ -66,13 +62,20 @@ reshape_flex_data <- function(report_path, col_map_path) {
     xcoord, ycoord
   )]
 
+  # Only answered flex questions should become wide columns.
+  df_answers <- df[fa != ""]
+
+  setkey(col_map, wo_tc, fq)
+  df_answers[col_map, fq_short := i.fq_short, on = .(wo_tc, fq)]
+  df_answers[is.na(fq_short), fq_short := make.names(fq)]
+
   # Pivot to wide: one row per work order, one column per question
   df_wide <- suppressWarnings(
-    dcast(df, wo_number + wo_tc ~ fq_short,
+    dcast(df_answers, wo_number + wo_tc ~ fq_short,
           value.var = "fa",
           fun.aggregate = function(x) paste(x, collapse = " | "))
   )
 
-  df_wide <- meta[df_wide, on = .(wo_number, wo_tc)]
+  df_wide <- df_wide[meta, on = .(wo_number, wo_tc)]
   return(df_wide)
 }
