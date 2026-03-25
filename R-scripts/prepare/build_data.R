@@ -41,8 +41,7 @@ source(here("R-scripts", "utils", "SR_Report_Framework.R"))
 # -----------------------------------------------------------------------------
 
 message("Step 1: Reshaping raw data...")
-df_wide <- reshape_flex_data(RAW_CSV_PATH, COL_MAP_PATH)%>%
-  select(-contains(c("name","phonenumber","nature")))
+df_wide <- reshape_flex_data(RAW_CSV_PATH, COL_MAP_PATH)
 
 message("Step 2: Assigning compliance levels...")
 df_wide <- assign_compliance(df_wide, SLA_MAP_PATH)
