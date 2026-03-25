@@ -1,0 +1,113 @@
+# =============================================================================
+# build_data.R
+# =============================================================================
+#
+# PURPOSE:
+#   Run this script once each time raw Salesforce data is refreshed.
+#   It processes the raw CSV, runs all analyses for each period type,
+#   and saves a single reports.rds file that the bookdown chapters load.
+#
+#   Raw CSV files never need to enter the bookdown project — only reports.rds
+#   is used during rendering, and it contains only aggregated summaries
+#   (counts and percentages), not individual-level records.
+#
+# USAGE:
+#   1. Export fresh CSV from Salesforce and note its path
+#   2. Update R-scripts/utils/mainconfig.R with the new path and period values
+#   3. Run: source("R-scripts/prepare/build_data.R")
+#   4. Then render: source("R-scripts/cadence/render_monthly.R") (or weekly / quarterly)
+#
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# LOAD DEPENDENCIES
+# -----------------------------------------------------------------------------
+
+library(data.table)
+library(purrr)
+library(readxl)
+library(here)
+library(arrow)
+
+source(here("R-scripts", "utils", "mainconfig.R"))
+source(here("R-scripts", "utils", "SR_FQ_Reshape.R"))
+source(here("R-scripts", "utils", "filter_period.R"))
+source(here("R-scripts", "utils", "SR_Report_Framework.R"))
+
+
+# -----------------------------------------------------------------------------
+# STEP 1: Reshape and enrich the raw data
+# -----------------------------------------------------------------------------
+
+message("Step 1: Reshaping raw data...")
+df_wide <- reshape_flex_data(RAW_CSV_PATH, COL_MAP_PATH)%>%
+  select(-contains(c("name","phonenumber","nature")))
+
+message("Step 2: Assigning compliance levels...")
+df_wide <- assign_compliance(df_wide, SLA_MAP_PATH)
+
+message(sprintf("  Total records loaded: %s", format(nrow(df_wide), big.mark = ",")))
+message(sprintf("  Case types found:     %s", paste(sort(unique(df_wide$wo_tc)), collapse = ", ")))
+
+# Save wide dataset as parquet for downstream analysis (comparison, modeling)
+parquet_path <- here("data", "processed", "wide.parquet")
+arrow::write_parquet(df_wide, parquet_path)
+message("  Wide dataset saved to: ", parquet_path)
+
+
+# -----------------------------------------------------------------------------
+# STEP 2: Build reports for each period type
+# -----------------------------------------------------------------------------
+
+message("Step 3: Building monthly report  (", get_period_label("monthly", REPORT_PERIOD_MONTHLY, REPORT_YEAR), ")...")
+report_monthly <- run_report(filter_by_period(df_wide, "monthly", REPORT_PERIOD_MONTHLY, REPORT_YEAR))
+
+message("Step 4: Building quarterly report (", get_period_label("quarterly", REPORT_PERIOD_QUARTERLY, REPORT_YEAR), ")...")
+report_quarterly <- run_report(filter_by_period(df_wide, "quarterly", REPORT_PERIOD_QUARTERLY, REPORT_YEAR))
+
+message("Step 5: Building weekly report   (", get_period_label("weekly", REPORT_PERIOD_WEEKLY, REPORT_YEAR), ")...")
+report_weekly <- run_report(filter_by_period(df_wide, "weekly", REPORT_PERIOD_WEEKLY, REPORT_YEAR))
+
+message("Step 6: Building all-data report (no period filter)...")
+report_all <- run_report(df_wide)
+
+
+# -----------------------------------------------------------------------------
+# STEP 3: Bundle and save
+# -----------------------------------------------------------------------------
+
+reports <- list(
+  monthly   = report_monthly,
+  quarterly = report_quarterly,
+  weekly    = report_weekly,
+  all       = report_all,
+
+  # Store period metadata so bookdown can display labels in narrative text
+  periods = list(
+    monthly   = list(type = "monthly",   period = REPORT_PERIOD_MONTHLY,   year = REPORT_YEAR),
+    quarterly = list(type = "quarterly", period = REPORT_PERIOD_QUARTERLY, year = REPORT_YEAR),
+    weekly    = list(type = "weekly",    period = REPORT_PERIOD_WEEKLY,    year = REPORT_YEAR),
+    all       = list(type = "all")
+  )
+)
+
+if (!dir.exists(dirname(OUTPUT_RDS))) dir.create(dirname(OUTPUT_RDS), recursive = TRUE)
+saveRDS(reports, OUTPUT_RDS)
+
+
+# -----------------------------------------------------------------------------
+# STEP 4: Archive period reports for comparison layer
+# -----------------------------------------------------------------------------
+
+archive_dir <- here("data", "processed", "periods")
+if (!dir.exists(archive_dir)) dir.create(archive_dir, recursive = TRUE)
+
+saveRDS(report_monthly,   file.path(archive_dir, sprintf("monthly_%d_%02d.rds",   REPORT_YEAR, REPORT_PERIOD_MONTHLY)))
+saveRDS(report_quarterly,  file.path(archive_dir, sprintf("quarterly_%d_%d.rds",   REPORT_YEAR, REPORT_PERIOD_QUARTERLY)))
+saveRDS(report_weekly,     file.path(archive_dir, sprintf("weekly_%d_%02d.rds",    REPORT_YEAR, REPORT_PERIOD_WEEKLY)))
+
+message("  Period reports archived to: ", archive_dir)
+
+message("Done. Saved to: ", OUTPUT_RDS)
+message("Next: run R-scripts/cadence/render_monthly.R, R-scripts/cadence/render_weekly.R, or R-scripts/cadence/render_quarterly.R")

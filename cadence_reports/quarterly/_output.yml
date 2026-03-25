@@ -1,0 +1,29 @@
+bookdown::gitbook:
+  css:
+    - ../../assets-root/style-root.css
+    - ../../assets-root/style.stakeholder.shared.css
+  includes:
+    after_body: ../../assets-root/stakeholder-nav.include.html
+  config:
+    toc:
+      collapse: subsection
+      before: |
+        <li><a href="./">STAR Quarterly Report</a></li>
+      after: |
+        <li><a href="https://github.com/rstudio/bookdown" target="blank">Published with bookdown</a></li>
+    download: ["pdf"]
+    fontsettings:
+      theme: white
+      family: sans
+      size: 2
+    edit: null
+    sharing:
+      facebook: no
+      twitter: no
+      all: no
+bookdown::pdf_book:
+  includes:
+    in_header: ../../assets-root/preamble.pdf.tex
+  latex_engine: xelatex
+  citation_package: natbib
+  keep_tex: yes

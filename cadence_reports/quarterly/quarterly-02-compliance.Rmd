@@ -1,0 +1,116 @@
+# Compliance {#compliance}
+
+```{r compliance-data}
+compliance_all <- report$overall$compliance_summary
+compliance_all <- if (is.null(compliance_all) || nrow(compliance_all) == 0) {
+  tibble()
+} else {
+  as_tibble(compliance_all)
+}
+has_compliance_all <- nrow(compliance_all) > 0 && "compliance_level" %in% names(compliance_all)
+```
+
+```{r compliance-plot-data, eval=has_compliance_all}
+compliance_plot <- compliance_all |>
+  mutate(
+    Type = recode(wo_tc, !!!type_labels, .default = wo_tc),
+    Type = factor(Type, levels = type_order),
+    compliance_level = case_when(
+      str_detect(tolower(compliance_level), "city") ~ "City Compliant",
+      str_detect(tolower(compliance_level), "star") ~ "STAR Compliant",
+      str_detect(tolower(compliance_level), "non") ~ "Non-Compliant",
+      TRUE ~ compliance_level
+    )
+  ) |>
+  filter(Type %in% type_order[1:3])
+
+compliance_plot_pct <- compliance_plot |>
+  group_by(Type) |>
+  mutate(pct = N / sum(N)) |>
+  ungroup()
+```
+
+```{r viz-spacer-0-compliance, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-compliance-mix-title, results='asis', echo=FALSE}
+label <- paste("Compliance Mix (100%) for", report_period)
+if (knitr::is_latex_output()) {
+  label <- gsub("%", " percent", label, fixed = TRUE)
+}
+capsule(label, html_class = "figure-title")
+```
+
+```{r compliance-plot-100, eval=has_compliance_all, fig.width=7, fig.height=3.5, out.width="\\linewidth", fig.align="left"}
+ggplot(compliance_plot_pct, aes(x = Type, y = pct, fill = compliance_level)) +
+  geom_col() +
+  coord_flip() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(values = c(
+    "City Compliant" = "#008591",
+    "STAR Compliant" = "#05cda3",
+    "Non-Compliant" = "#dc8616"
+  ), labels = c(
+    "City Compliant" = "City Compliant (< 20 hours)",
+    "STAR Compliant" = "STAR Compliant (< 3 hours)",
+    "Non-Compliant" = "Non-Compliant (20+ hours)"
+  )) +
+  labs(x = NULL, y = NULL, fill = "Compliance Tier") +
+  theme_minimal()
+```
+
+```{r quarterly-compliance-mix-viz-note, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">Why We Use a Compliance Mix Chart</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p><strong>Decision:</strong> We show each case type at 100% to compare compliance composition directly across types without volume bias.</p>',
+      '<p><strong>Interpretation:</strong> Larger non-compliant segments signal process bottlenecks. City/STAR compliant shares indicate where response windows are being met.</p>',
+      '<p><strong>Limits:</strong> This chart shows proportional mix, not raw case counts. Use the compliance summary table below to evaluate magnitude.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+}
+```
+
+```{r viz-spacer-3, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-compliance-caption, results='asis', echo=FALSE}
+capsule("Compliance Summary", html_class = "caption")
+```
+
+```{r compliance-table, eval=has_compliance_all, results='asis'}
+table_data <- compliance_all |>
+  mutate(
+    Type = recode(wo_tc, !!!type_labels, .default = wo_tc)
+  ) |>
+  filter(Type %in% type_order[1:3]) |>
+  arrange(Type, compliance_level) |>
+  mutate(pct = paste0(pct, "%")) |>
+  select(
+    "Case Type"       = Type,
+    "Compliance Tier" = compliance_level,
+    "Cases"           = N,
+    "% of Type"       = pct
+  )
+
+group_counts <- table_data |>
+  count(`Case Type`, name = "n")
+
+table_compliance(table_data, group_counts)
+```

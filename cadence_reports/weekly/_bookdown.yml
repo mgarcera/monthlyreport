@@ -1,0 +1,13 @@
+book_filename: "star-weekly-report"
+language:
+  ui:
+    chapter_name: "Section "
+delete_merged_file: true
+output_dir: "_book"
+rmd_files: [
+  "weekly-index.Rmd",
+  "weekly-01-week-at-a-glance.Rmd",
+  "weekly-02-compliance.Rmd",
+  "weekly-03-shift-performance.Rmd",
+  "weekly-04-references.Rmd"
+]

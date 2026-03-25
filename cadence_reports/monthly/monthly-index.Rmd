@@ -1,0 +1,241 @@
+---
+title: "Shelter, Transport, and Response (STAR) Program"
+subtitle: "A Safe Haven Foundation"
+author: ""
+date: ""
+site: bookdown::bookdown_site
+documentclass: book
+bibliography: [../../assets-root/book.bib]
+biblio-style: apalike
+link-citations: yes
+header-includes:
+  - "\\usepackage{graphicx}"
+  - "\\usepackage{titling}"
+  - "\\definecolor{titlegradstart}{HTML}{008591}"
+  - "\\definecolor{titlegradend}{HTML}{011F5B}"
+  - "\\renewcommand{\\titlegradstart}{titlegradstart}"
+  - "\\renewcommand{\\titlegradend}{titlegradend}"
+  - "\\renewcommand{\\reportheadertext}{STAR Monthly Report}"
+  - "\\renewcommand{\\titlecapsuletext}{Monthly Report}"
+  - "\\renewcommand{\\titlebelowtext}{\\textbf{Reporting Period:} \\mdseries `r paste0('Month ', params$report_period, ', ', params$report_year)`\\\\[0.8em]\\textbf{Pulled By Data Team:} \\mdseries `r Sys.Date()`}"
+description: "Monthly performance brief for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation."
+params:
+  report_type:   "monthly"  # one of: "monthly", "quarterly", "weekly", "all"
+  report_period: 1          # numeric: 1-12 (monthly)
+  report_year:   2026       # reporting year
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center"
+)
+
+options(bookdown.table.numbering = FALSE)
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+library(scales)
+library(htmltools)
+
+library(here)
+source(here("R-scripts", "utils", "filter_period.R"))
+source(here("R-scripts", "utils", "report_helpers.R"))
+
+reports <- readRDS(here("data", "processed", "reports.rds"))
+report  <- reports[[params$report_type]]
+
+report_period <- get_period_label(params$report_type, params$report_period, params$report_year)
+
+latex_escape <- function(x) {
+  x <- gsub("\\\\", "\\\\textbackslash{}", x, perl = TRUE)
+  x <- gsub("([#$%&_{}])", "\\\\\\1", x, perl = TRUE)
+  x <- gsub("~", "\\\\textasciitilde{}", x, fixed = TRUE)
+  x <- gsub("\\^", "\\\\textasciicircum{}", x, perl = TRUE)
+  x
+}
+
+render_viz_note_fallback <- function(title, decision, interpretation, limits) {
+  capsule(title, html_class = "caption")
+
+  if (knitr::is_latex_output()) {
+    d <- latex_escape(decision)
+    i <- latex_escape(interpretation)
+    l <- latex_escape(limits)
+
+    cat("\\begin{tcolorbox}[sharp corners,boxrule=0pt,colback=gray!5,left=6pt,right=6pt,top=5pt,bottom=5pt]\n")
+    cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Decision}}}\\par\\smallskip\n")
+    cat(d, "\\par\\medskip\n", sep = "")
+    cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Interpretation}}}\\par\\smallskip\n")
+    cat(i, "\\par\\medskip\n", sep = "")
+    cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Limits}}}\\par\\smallskip\n")
+    cat(l, "\n", sep = "")
+    cat("\\end{tcolorbox}\n")
+  } else {
+    note_tbl <- tibble::tibble(
+      Lens = c("Decision", "Interpretation", "Limits"),
+      Explanation = c(decision, interpretation, limits)
+    )
+    print(knitr::kable(note_tbl))
+  }
+}
+
+render_article_rhythm_block_start <- function() {
+  if (knitr::is_html_output()) {
+    cat('<div class="article-rhythm-block">\n\n')
+  } else if (knitr::is_latex_output()) {
+    cat(
+      "\\begin{tcolorbox}[",
+      "sharp corners,",
+      "boxrule=0.6pt,",
+      "colback=gray!5,",
+      "colframe=gray!30,",
+      "left=8pt,right=8pt,top=7pt,bottom=7pt,",
+      "fontupper=\\small,",
+      "before upper={\\setstretch{1.18}\\setlength{\\parskip}{0.82em}}",
+      "]\n",
+      sep = ""
+    )
+  }
+}
+
+render_article_rhythm_block_end <- function() {
+  if (knitr::is_html_output()) {
+    cat("\n</div>\n")
+  } else if (knitr::is_latex_output()) {
+    cat("\\end{tcolorbox}\n")
+  }
+}
+
+render_article_rhythm_label <- function(label) {
+  if (knitr::is_html_output()) {
+    cat(sprintf('<p class="article-rhythm-label">%s</p>\n\n', label))
+  } else if (knitr::is_latex_output()) {
+    cat(
+      "\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{",
+      latex_escape(label),
+      "}}}\\par\\smallskip\n",
+      sep = ""
+    )
+  }
+}
+
+render_deliverables_list <- function(titles, descriptions) {
+  stopifnot(length(titles) == length(descriptions))
+
+  if (knitr::is_html_output()) {
+    cat("<ul>\n")
+    for (i in seq_along(titles)) {
+      cat(
+        "<li><strong>",
+        htmltools::htmlEscape(titles[[i]]),
+        "</strong><ul><li>",
+        htmltools::htmlEscape(descriptions[[i]]),
+        "</li></ul></li>\n",
+        sep = ""
+      )
+    }
+    cat("</ul>\n")
+  } else if (knitr::is_latex_output()) {
+    cat("\\begin{itemize}\n")
+    for (i in seq_along(titles)) {
+      cat("\\item \\textbf{", latex_escape(titles[[i]]), "}\n", sep = "")
+      cat("\\begin{itemize}\n")
+      cat("\\item ", latex_escape(descriptions[[i]]), "\n", sep = "")
+      cat("\\end{itemize}\n")
+    }
+    cat("\\end{itemize}\n")
+  } else {
+    tbl <- tibble::tibble(Deliverable = titles, Description = descriptions)
+    print(knitr::kable(tbl))
+  }
+}
+```
+
+```{r stakeholder_config, echo=FALSE, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    '<script>window.STAR_STAKEHOLDER_CONFIG = {"reportLabel":"Monthly Report","pdfFilename":"star-monthly-report.pdf","navAriaLabel":"Monthly report navigation","showPdfButton":false};</script>'
+  )
+}
+```
+
+# About {-}
+
+**Reporting Period:** `r report_period`
+
+**Pulled By Data Team:** `r Sys.Date()`
+
+**Questions or feedback?** Use the contact card below.
+
+<div class="about-callouts-grid">
+
+```{r about-contact-card, echo=FALSE, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note star-contact-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">Contact STAR Data Team</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p><strong>Daven Crump</strong><br>Site Director<br><a href="mailto:dcrump@asafehaven.org">dcrump@asafehaven.org</a></p>',
+      '<p><strong>Rashad Dixon</strong><br>Data Specialist<br><a href="mailto:rdixon@asafehaven.org">rdixon@asafehaven.org</a></p>',
+      '<p><strong>Mason Garcera</strong><br>Data Specialist<br><a href="mailto:mgarcera@asafehaven.org">mgarcera@asafehaven.org</a></p>',
+      '</div>',
+      '</details>'
+    )
+  )
+} else {
+  capsule("Contact STAR Data Team", html_class = "caption")
+  cat("\\begin{tcolorbox}[sharp corners,boxrule=0pt,colback=gray!5,left=6pt,right=6pt,top=5pt,bottom=5pt]\n")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Daven Crump}}}\\par\\smallskip\n")
+  cat("Site Director\\\\ dcrump@asafehaven.org\\par\\medskip\n")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Rashad Dixon}}}\\par\\smallskip\n")
+  cat("Data Specialist\\\\ rdixon@asafehaven.org\\par\\medskip\n")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Mason Garcera}}}\\par\\smallskip\n")
+  cat("Data Specialist\\\\ mgarcera@asafehaven.org\n")
+  cat("\\end{tcolorbox}\n")
+}
+```
+
+```{r about-navigation-note, echo=FALSE, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">How to Navigate This Report (Desktop)</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<ol>',
+      '<li>All sections are closed by default. Use the toggles to open and close them.</li>',
+      '<li>These callouts are interactive; data vizualiations are not.</li>',
+      '<li>Use the "Back to Top" button anytime.</li>',
+      '</ol>',
+      '<p><strong>Note:</strong> Javascript restrictions prevent interactive features on <strong>mobile</strong>. However, the entire report is still accessible for reading.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+}
+```
+
+</div>

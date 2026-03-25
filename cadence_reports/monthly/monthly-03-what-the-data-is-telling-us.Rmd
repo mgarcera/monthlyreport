@@ -1,0 +1,65 @@
+# What the Data is Telling Us
+
+## Demand Persistence {-}
+
+```{r s3-dup-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s3-dup-label-observations, echo=FALSE, results='asis'}
+render_article_rhythm_label("OBSERVATIONS")
+```
+
+In February, the STAR Data Team began formal report development in R/bookdown and analyzed activity by month, day, time, age, closure timing, and service type to establish a repeatable interpretation framework.
+
+At the same time, field observations highlighted a critical access pattern: some clients decline specific placements (for example, direct refusals of SPARC), even when they continue requesting support. This creates operational demand that can appear repetitive in system records while representing unresolved placement preferences and trust barriers in practice.
+
+These patterns reinforce that duplicate-looking demand is not only a data quality issue. It can also reflect persistent unmet need, incomplete service alignment, and repeated contact attempts by clients whose conditions or preferences have not yet been resolved.
+
+```{r s3-dup-label-significance, echo=FALSE, results='asis'}
+render_article_rhythm_label("SIGNIFICANCE")
+```
+
+Duplicate pressure should be interpreted as both an operational and analytic indicator. It reflects ongoing quality assurance work while also indicating that a subset of clients continue to circulate through contact points without reaching a stable service pathway.
+
+```{r s3-dup-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
+## Longitudinal Client Journey {-}
+
+```{r s3-activity-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s3-activity-label-observations, echo=FALSE, results='asis'}
+render_article_rhythm_label("OBSERVATIONS")
+```
+
+Behavioral-health-informed field work in February surfaced a recurring gap: some clients are not utilizing the full range of shelter services because they are not meeting with case managers or are not aware they should meet with case managers.
+
+Client movement through the shelter system is often non-linear. A person may engage, disengage, return, and re-engage depending on readiness, safety, trust, and access to support.
+
+Field observations indicate that this journey is shaped by more than intake and placement steps: clients need clearer navigation support, stronger connections to case managers, and continuity across contacts over time.
+
+```{r s3-activity-label-significance, echo=FALSE, results='asis'}
+render_article_rhythm_label("SIGNIFICANCE")
+```
+
+Without a clear view of the full client journey, month-over-month trends can appear cleaner than the underlying lived experience.
+
+```{r s3-activity-label-interpretation, echo=FALSE, results='asis'}
+render_article_rhythm_label("INTERPRETATION")
+```
+
+February observations suggest the core issue is continuity: how clients move from first contact to sustained support, and where that pathway breaks down.
+
+```{r s3-activity-label-actions, echo=FALSE, results='asis'}
+render_article_rhythm_label("ACTIONS")
+```
+
+Actions underway focus on protocol consistency and client-pathway visibility: client profile development to capture support networks, integration of field/behavioral observations into monthly reporting logic, and stronger handoffs between response teams and case-management follow-through.
+
+```{r s3-activity-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```

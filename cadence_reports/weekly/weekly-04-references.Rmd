@@ -1,0 +1,112 @@
+# References & Sources {#references}
+
+```{r viz-spacer-0-references, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r data-sources-table, results='asis'}
+data_sources <- tibble(
+  `Report Name` = c(
+    "Open SWB, Crisis, and Fires",
+    "Closed SWB Compliance",
+    "SHELTER Outcomes (WO Version)",
+    "SWB Outcomes (WO Version)",
+    "CRISIS Outcomes (WO Version)",
+    "MASTER for report"
+  ),
+  Purpose = c(
+    "Display open cases per request type",
+    "Display closed SWB cases based on time-based performance markers",
+    "Display shelter placement activity outcomes",
+    "Display senior well being check activity outcomes",
+    "Display crisis referral activity outcomes",
+    "Display total counts for TBC, TBG, TBA, TBH, TBE"
+  )
+)
+
+capsule("Salesforce reports monitored by the STAR Data Team", html_class = "caption")
+table_refs(data_sources)
+```
+
+```{r viz-spacer-refs-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r data-inputs-table, results='asis'}
+data_inputs <- tibble(
+  `Source` = c(
+    "Raw Salesforce Export",
+    "Column Map",
+    "SLA Compliance Map",
+    "Bed Tracker",
+    "NOAA Daily Weather (Chicago Northerly Island)"
+  ),
+  `File Name` = c(
+    "*.csv",
+    "fq_col_map.csv",
+    "SLA_Compliance_Map.xlsx",
+    "bed_tracker.csv",
+    "weather_daily.csv"
+  ),
+  Purpose = c(
+    "Primary rotating Salesforce export used for period builds",
+    "Maps FQ field names to reporting labels",
+    "SLA tiers for compliance calculations",
+    "Bed utilization inputs for weekly report",
+    "Daily temperature/precipitation context used for operating-condition interpretation"
+  )
+)
+
+capsule("Data Inputs for R", html_class = "caption")
+table_refs(data_inputs)
+```
+
+```{r viz-spacer-refs-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r generated-artifacts-table, results='asis'}
+generated_artifacts <- tibble(
+  `Output` = c(
+    "Aggregated Reports",
+    "Wide Dataset",
+    "Period Archives"
+  ),
+  `File Name` = c(
+    "reports.rds",
+    "wide.parquet",
+    "periods/*.rds"
+  ),
+  Purpose = c(
+    "Summary dataset used by bookdown",
+    "Cleaned, enriched dataset",
+    "Snapshots for monthly/quarterly/weekly"
+  )
+)
+
+capsule("Generated Artifacts in R", html_class = "caption")
+table_refs(generated_artifacts)
+```
+
+```{r viz-spacer-refs-3, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r geospatial-boundary-table, results='asis'}
+geospatial_source <- tibble(
+  `Source Name` = c(
+    "City Boundary",
+    "Chicago Data Portal: Ward Boundaries"
+  ),
+  `File Name` = c(
+    "cityboundary.shp",
+    "WARDS_2015.shp"
+  ),
+  `Notes` = c(
+    "Used for citywide point map overlays",
+    "Ward boundaries in Chicago from May 2015 to May 2023, corresponding to the dates when a new City Council is sworn in, based on the immediately preceding elections."
+  )
+)
+capsule("Geospatial Boundary Sources", html_class = "caption")
+table_refs(geospatial_source)
+```

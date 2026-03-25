@@ -1,0 +1,92 @@
+# Planned Improvements
+
+## Process Standards {-}
+
+```{r s6-process-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s6-process-label-deliverables, echo=FALSE, results='asis'}
+render_article_rhythm_label("DELIVERABLES")
+```
+
+```{r s6-process-deliverables-list, echo=FALSE, results='asis'}
+render_deliverables_list(
+  titles = c(
+    "Formalized Triage Protocols",
+    "Activity Outcome Definitions and Decision Rules",
+    "Shift Handoff Protocols",
+    "Workflow for DAP Creation and Routing",
+    "Client Profile Development Standards"
+  ),
+  descriptions = c(
+    "Refine point A to point B intervention protocols so fast-response decisions are consistent across teams and shifts.",
+    "Clarify closure definitions and usage rules so outcomes are coded consistently and reflect true operational states.",
+    "Formalize cross-shift transfer practices to reduce case drift, duplicate effort, and missed follow-up.",
+    "Define a clear end-to-end flow for who creates, reviews, routes, and closes DAP-linked work.",
+    "Standardize profile capture for client support networks, engagement barriers, and readiness indicators."
+  )
+)
+```
+
+```{r s6-process-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
+## Data Systems {-}
+
+```{r s6-data-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s6-data-label-deliverables, echo=FALSE, results='asis'}
+render_article_rhythm_label("DELIVERABLES")
+```
+
+```{r s6-data-deliverables-list, echo=FALSE, results='asis'}
+render_deliverables_list(
+  titles = c(
+    "R/Bookdown Reporting System Buildout",
+    "Northwestern and A Safe Haven Data Project",
+    "Behavioral Signal Tracking in Monthly Reporting"
+  ),
+  descriptions = c(
+    "Continue strengthening monthly reporting in R/bookdown across key variables: period, day/time patterns, age, closure time, and type.",
+    "This project is moving forward in late March.",
+    "Track behavioral-health-informed observations alongside quantitative trends so reporting reflects both demand and engagement context."
+  )
+)
+```
+
+```{r s6-data-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
+## Field Enablement {-}
+
+```{r s6-field-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s6-field-label-deliverables, echo=FALSE, results='asis'}
+render_article_rhythm_label("DELIVERABLES")
+```
+
+```{r s6-field-deliverables-list, echo=FALSE, results='asis'}
+render_deliverables_list(
+  titles = c(
+    "Client Resource Flyer Deployment",
+    "Case Manager Engagement Reinforcement",
+    "Tech Adoption Support for Field Teams"
+  ),
+  descriptions = c(
+    "Deploy field-ready resource flyers covering food pantries, legal aid, tenant law, domestic violence supports, child protective services, cleaning services, and related supports.",
+    "Increase client awareness of case manager pathways so clients can access the full scope of shelter and support services.",
+    "Provide practical workflow coaching to improve confidence with systems management and reduce documentation friction over time."
+  )
+)
+```
+
+```{r s6-field-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```

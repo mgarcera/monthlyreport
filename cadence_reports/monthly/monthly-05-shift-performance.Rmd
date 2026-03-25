@@ -1,0 +1,181 @@
+# Shift Performance
+
+```{r s5-shift-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s5-shift-label-observations, echo=FALSE, results='asis'}
+render_article_rhythm_label("OBSERVATIONS")
+```
+
+Using end-of-case timestamps, closure activity can be attributed to each operating shift and compared across service type, outcomes, and surge days.
+
+```{r s5-shift-label-significance, echo=FALSE, results='asis'}
+render_article_rhythm_label("SIGNIFICANCE")
+```
+
+This view helps distinguish throughput differences from coding mix and demand spikes, giving a clearer picture of how shifts perform under different operating conditions.
+
+```{r s5-shift-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
+<div class="article-full-span">
+
+```{r monthly-shift-performance-data, include=FALSE}
+shift_closed <- arrow::read_parquet(here("data", "processed", "wide.parquet")) |>
+  as_tibble() |>
+  filter_by_period(params$report_type, params$report_period, params$report_year) |>
+  mutate(
+    close_dt = suppressWarnings(
+      lubridate::parse_date_time(
+        end_date,
+        orders = c("mdY IMS p", "mdY HM", "mdY HMS", "mdY I:M p", "mdY")
+      )
+    ),
+    close_date = as.Date(close_dt),
+    close_hour = lubridate::hour(close_dt),
+    close_min = lubridate::minute(close_dt),
+    close_tod = close_hour + (close_min / 60),
+    shift = case_when(
+      is.na(close_dt) ~ NA_character_,
+      close_tod >= 7 & close_tod < 15.5 ~ "7:00am-3:29pm",
+      close_tod >= 15.5 & close_tod < 23.5 ~ "3:30pm-11:29pm",
+      TRUE ~ "11:30pm-6:59am"
+    ),
+    shift = factor(
+      shift,
+      levels = c("7:00am-3:29pm", "3:30pm-11:29pm", "11:30pm-6:59am")
+    )
+  ) |>
+  filter(status == "Closed", !is.na(shift), !is.na(close_date))
+```
+
+```{r month-capsule-shift-throughput, results='asis', echo=FALSE}
+capsule("Closures by Shift and Service Type", html_class = "figure-title")
+```
+
+```{r monthly-shift-throughput-chart, fig.width=9, fig.height=4.4, out.width="100%", fig.align="center"}
+shift_type <- shift_closed |>
+  filter(wo_tc %in% c("TBC", "TBH", "TBG")) |>
+  count(shift, wo_tc, name = "closures") |>
+  mutate(
+    service_type = recode(
+      wo_tc,
+      TBC = "Shelter Request (TBC)",
+      TBH = "Senior Well-Being (TBH)",
+      TBG = "Crisis Referral (TBG)"
+    )
+  )
+
+ggplot(shift_type, aes(x = shift, y = closures, fill = service_type)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.72) +
+  scale_fill_manual(
+    values = c(
+      "Shelter Request (TBC)" = "#008591",
+      "Senior Well-Being (TBH)" = "#15b6c3",
+      "Crisis Referral (TBG)" = "#DC8616"
+    ),
+    name = "Service type"
+  ) +
+  labs(x = NULL, y = "Closed cases") +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "right",
+    panel.grid.minor = element_blank()
+  )
+```
+
+```{r month-capsule-shift-outcome-mix, results='asis', echo=FALSE}
+capsule("Closure Outcome Mix by Shift", html_class = "figure-title")
+```
+
+```{r monthly-shift-outcome-mix-chart, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
+outcome_mix <- shift_closed |>
+  mutate(activity_outcome = if_else(
+    is.na(activity_outcome) | activity_outcome == "",
+    "(Missing)",
+    activity_outcome
+  ))
+
+top_outcomes <- outcome_mix |>
+  count(activity_outcome, sort = TRUE) |>
+  slice_head(n = 6) |>
+  pull(activity_outcome)
+
+outcome_mix <- outcome_mix |>
+  mutate(outcome_group = if_else(activity_outcome %in% top_outcomes, activity_outcome, "Other")) |>
+  count(shift, outcome_group, name = "n") |>
+  group_by(shift) |>
+  mutate(pct = n / sum(n)) |>
+  ungroup()
+
+brand_base_map <- c(
+  "Request Cancelled" = "#DC8616",
+  "Completed" = "#008591",
+  "Found Alternate Shelter" = "#05CDA3",
+  "Client(s) Placed in Shelter" = "#011F5B",
+  "Refused Service" = "#342987",
+  "Gone on Arrival" = "#763E96",
+  "Other" = "#C9D2E0"
+)
+
+present_groups <- unique(outcome_mix$outcome_group)
+unknown_groups <- setdiff(present_groups, names(brand_base_map))
+fallback_cycle <- c("#011F5B", "#008591", "#05CDA3", "#342987", "#763E96", "#DC8616")
+fallback_map <- stats::setNames(
+  rep(fallback_cycle, length.out = length(unknown_groups)),
+  unknown_groups
+)
+outcome_colors <- c(brand_base_map, fallback_map)
+outcome_colors <- outcome_colors[unique(c(top_outcomes, "Other"))]
+
+outcome_mix <- outcome_mix |>
+  mutate(outcome_group = factor(outcome_group, levels = names(outcome_colors)))
+
+ggplot(outcome_mix, aes(x = shift, y = pct, fill = outcome_group)) +
+  geom_col(width = 0.72) +
+  scale_fill_manual(values = outcome_colors, drop = FALSE) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+  labs(x = NULL, y = "Share of closed cases", fill = "Outcome") +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "right",
+    panel.grid.minor = element_blank()
+  )
+```
+
+```{r month-capsule-shift-heatmap, results='asis', echo=FALSE}
+capsule("Daily TBH + TBG Closures by Shift", html_class = "figure-title")
+```
+
+```{r monthly-shift-heatmap-chart, fig.width=9, fig.height=3.8, out.width="100%", fig.align="center"}
+heat <- shift_closed |>
+  filter(wo_tc %in% c("TBH", "TBG")) |>
+  count(close_date, shift, name = "closures")
+
+if (nrow(heat) > 0) {
+  heat <- tidyr::expand_grid(
+    close_date = seq(min(heat$close_date), max(heat$close_date), by = "day"),
+    shift = levels(shift_closed$shift)
+  ) |>
+    left_join(heat, by = c("close_date", "shift")) |>
+    mutate(closures = dplyr::coalesce(closures, 0L))
+
+  ggplot(heat, aes(x = close_date, y = shift, fill = closures)) +
+    geom_tile(color = "#ffffff", linewidth = 0.25) +
+    scale_fill_gradient(low = "#e7edf5", high = "#08306b", name = "Closures") +
+    scale_x_date(date_labels = "%m/%d", date_breaks = "3 day") +
+    labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(
+      legend.position = "right",
+      panel.grid = element_blank()
+    )
+} else {
+  plot.new()
+  text(0.5, 0.5, "No TBH/TBG closure data available for heatmap.")
+}
+```
+
+</div>

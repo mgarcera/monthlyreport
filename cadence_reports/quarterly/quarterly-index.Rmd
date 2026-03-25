@@ -1,0 +1,96 @@
+---
+title: "Shelter, Transport, and Response (STAR) Program"
+subtitle: "A Safe Haven Foundation"
+author: ""
+date: ""
+site: bookdown::bookdown_site
+documentclass: book
+bibliography: [../../assets-root/book.bib]
+biblio-style: apalike
+link-citations: yes
+header-includes:
+  - "\\usepackage{graphicx}"
+  - "\\usepackage{titling}"
+  - "\\definecolor{titlegradstart}{HTML}{008591}"
+  - "\\definecolor{titlegradend}{HTML}{011F5B}"
+  - "\\renewcommand{\\titlegradstart}{titlegradstart}"
+  - "\\renewcommand{\\titlegradend}{titlegradend}"
+  - "\\renewcommand{\\reportheadertext}{STAR Quarterly Report}"
+  - "\\renewcommand{\\titlecapsuletext}{Quarterly Report}"
+  - "\\renewcommand{\\titlebelowtext}{\\textbf{Reporting Period:} \\mdseries `r paste0('Quarter ', params$report_period, ', ', params$report_year)`\\\\[0.8em]\\textbf{Pulled By Data Team:} \\mdseries `r Sys.Date()`}"
+description: "Quarterly performance brief for the STAR (Shelter, Transport, and Response) program, managed by A Safe Haven Foundation."
+params:
+  report_type:   "quarterly" # one of: "monthly", "quarterly", "weekly", "all"
+  report_period: 1           # numeric: 1-4 (quarterly)
+  report_year:   2026        # reporting year
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center"
+)
+
+options(bookdown.table.numbering = FALSE)
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+library(scales)
+
+library(here)
+source(here("R-scripts", "utils", "filter_period.R"))
+source(here("R-scripts", "utils", "report_helpers.R"))
+
+reports <- readRDS(here("data", "processed", "reports.rds"))
+report  <- reports[[params$report_type]]
+
+report_period <- get_period_label(params$report_type, params$report_period, params$report_year)
+```
+
+```{r stakeholder_config, echo=FALSE, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    '<script>window.STAR_STAKEHOLDER_CONFIG = {"reportLabel":"Quarterly Report","pdfFilename":"star-quarterly-report.pdf","navAriaLabel":"Quarterly report navigation","showPdfButton":false};</script>'
+  )
+}
+```
+
+# About {-}
+
+**Reporting Period:** `r report_period`
+
+**Pulled By Data Team:** `r Sys.Date()`
+
+**Questions or feedback?** Contact the STAR Data Team.
+
+```{r about-navigation-note, echo=FALSE, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">How to Navigate This Report (Desktop)</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<ol>',
+      '<li>All sections are closed by default. Use the toggles to open and close them.</li>',
+      '<li>These callouts are interactive; data vizualiations are not.</li>',
+      '<li>Use the "Back to Top" button anytime.</li>',
+      '</ol>',
+      '<p><strong>Note:</strong> Javascript restrictions prevent interactive features on <strong>mobile</strong>. However, the entire report is still accessible for reading.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+}
+```

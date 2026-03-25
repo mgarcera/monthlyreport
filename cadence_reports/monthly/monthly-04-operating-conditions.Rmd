@@ -1,0 +1,27 @@
+# Operating Conditions This Month
+
+## Placement Capacity {-}
+
+```{r s4-capacity-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s4-capacity-label-observations, echo=FALSE, results='asis'}
+render_article_rhythm_label("OBSERVATIONS")
+```
+
+February operating conditions continued to reflect constrained placement pathways for part of the client population, including explicit refusal patterns tied to shelter preference.
+
+Teams reported that placement willingness and service readiness were not uniform, so progress often depended on repeated engagement and relationship-building rather than a single-response workflow.
+
+These realities meant that open demand had to be managed as both a bed-capacity issue and an engagement issue: not every request could move directly to placement even when a response was initiated.
+
+```{r s4-capacity-label-significance, echo=FALSE, results='asis'}
+render_article_rhythm_label("SIGNIFICANCE")
+```
+
+Open shelter demand should be interpreted as a combined indicator of supply pressure, client preference, and service-navigation readiness.
+
+```{r s4-capacity-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```

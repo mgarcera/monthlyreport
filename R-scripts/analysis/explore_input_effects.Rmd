@@ -1,0 +1,183 @@
+---
+title: "Input Effects Analysis — Exploratory Review"
+subtitle: "S.T.A.R. Program"
+author: "A Safe Haven Foundation — STAR Data Team"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 10, fig.height = 6)
+
+library(data.table)
+library(DT)
+library(ggplot2)
+library(scales)
+library(here)
+
+results <- readRDS(here("data", "processed", "input_effects.rds"))
+meta <- results$metadata
+model_dt <- results$model_dataset
+```
+
+## Overview
+
+This document explores the relationship between operational inputs (staffing, weather, bed availability) and STAR program outcomes (SLA compliance, demand, case aging).
+
+- **Months analyzed:** `r meta$n_months` (`r paste(meta$months, collapse = ", ")`)
+- **Input data available:** Staffing: `r meta$input_files$staffing`, Weather: `r meta$input_files$weather`, Beds: `r meta$input_files$beds`
+- **Built:** `r format(meta$built_at, "%B %d, %Y at %I:%M %p")`
+
+```{r data-warning}
+if (meta$n_months < 3) {
+  cat("**Note:** With only", meta$n_months, "month(s) of data, regression models",
+      "are not yet viable (minimum 3 months required). This report shows descriptive",
+      "statistics only. Models will activate automatically as more data accumulates.\n")
+}
+```
+
+---
+
+## Input Variable Summary
+
+```{r input-summary}
+dt <- results$input_summary
+if (!is.null(dt) && nrow(dt) > 0) {
+  DT::datatable(dt, caption = "Descriptive Statistics for Input Variables",
+                options = list(dom = "t", pageLength = 20), rownames = FALSE)
+} else {
+  cat("No input data available. Add data to data/inputs/ and re-run.")
+}
+```
+
+---
+
+## Model Dataset Preview
+
+```{r model-preview}
+if (nrow(model_dt) > 0) {
+  DT::datatable(model_dt, caption = "Joined Model Dataset (Monthly Grain, by Case Type)",
+                options = list(scrollX = TRUE, pageLength = 20, dom = "ftip"), rownames = FALSE)
+} else {
+  cat("Model dataset is empty. Ensure archived period reports exist and input data is populated.")
+}
+```
+
+---
+
+## Correlation Analysis
+
+```{r correlation-heatmap, fig.height=8}
+cor_mat <- results$correlation
+if (!is.null(cor_mat)) {
+  # Convert to long format for ggplot
+  cor_dt <- as.data.table(as.table(cor_mat))
+  setnames(cor_dt, c("Var1", "Var2", "value"))
+
+  ggplot(cor_dt, aes(x = Var1, y = Var2, fill = value)) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = sprintf("%.2f", value)), size = 3) +
+    scale_fill_gradient2(low = "#d73027", mid = "white", high = "#1a9850",
+                         midpoint = 0, limits = c(-1, 1)) +
+    labs(title = "Correlation Matrix: Inputs vs. Outcomes",
+         x = NULL, y = NULL, fill = "Correlation") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+} else {
+  cat("Insufficient data for correlation analysis (need 3+ months with 2+ numeric variables).")
+}
+```
+
+---
+
+## Scatter Plots: Inputs vs. Outcomes
+
+```{r scatter-plots, fig.height=5}
+if (nrow(model_dt) >= 2) {
+  # Define input and outcome columns present in the data
+  outcome_cols <- intersect(c("star_pct", "demand_N", "avg_age"), names(model_dt))
+  input_cols <- intersect(c("avg_daily_staff", "avg_temp", "cold_days", "total_snow",
+                            "system_util_pct", "avg_available_beds"), names(model_dt))
+
+  if (length(input_cols) > 0 && length(outcome_cols) > 0) {
+    # Build long-format for faceted scatter
+    for (outcome in outcome_cols) {
+      for (input_var in input_cols) {
+        plot_dt <- model_dt[!is.na(get(outcome)) & !is.na(get(input_var))]
+        if (nrow(plot_dt) >= 2) {
+          p <- ggplot(plot_dt, aes(x = get(input_var), y = get(outcome), color = wo_tc)) +
+            geom_point(size = 3) +
+            labs(title = paste(outcome, "vs.", input_var),
+                 x = input_var, y = outcome, color = "Case Type") +
+            theme_minimal()
+          print(p)
+        }
+      }
+    }
+  } else {
+    cat("No overlapping input and outcome variables found in the model dataset.")
+  }
+} else {
+  cat("Need at least 2 data points for scatter plots.")
+}
+```
+
+---
+
+## Regression Models
+
+### SLA Compliance Model
+
+```{r compliance-model}
+if (!is.null(results$compliance_coefs)) {
+  cat("**Model:** star_pct ~ ", paste(results$compliance_coefs$term[-1], collapse = " + "), "\n\n")
+  DT::datatable(results$compliance_coefs,
+                caption = "Compliance Model Coefficients",
+                options = list(dom = "t"), rownames = FALSE)
+} else {
+  cat("Compliance model not yet available (need 3+ months of data with predictor variables).")
+}
+```
+
+### Demand Model
+
+```{r demand-model}
+if (!is.null(results$demand_coefs)) {
+  cat("**Model:** demand_N ~ ", paste(results$demand_coefs$term[-1], collapse = " + "), " (Poisson GLM)\n\n")
+  DT::datatable(results$demand_coefs,
+                caption = "Demand Model Coefficients",
+                options = list(dom = "t"), rownames = FALSE)
+} else {
+  cat("Demand model not yet available (need 3+ months of data with predictor variables).")
+}
+```
+
+### Aging Model
+
+```{r aging-model}
+if (!is.null(results$aging_coefs)) {
+  cat("**Model:** avg_age ~ ", paste(results$aging_coefs$term[-1], collapse = " + "), "\n\n")
+  DT::datatable(results$aging_coefs,
+                caption = "Aging Model Coefficients",
+                options = list(dom = "t"), rownames = FALSE)
+} else {
+  cat("Aging model not yet available (need 3+ months of data with predictor variables).")
+}
+```
+
+---
+
+## Caveats and Next Steps
+
+1. **Small sample size:** With `r meta$n_months` month(s), statistical power is limited. Coefficients may be unstable.
+2. **Confounding:** Inputs are likely correlated (e.g., cold weather increases demand AND strains staffing). Multivariate models will help disentangle effects as N grows.
+3. **Data quality:** Template CSVs contain example data. Replace with actual operational records for meaningful analysis.
+4. **Future models:** As data accumulates (6+ months), consider interaction terms, time-series decomposition, and mixed-effects models by case type.
+
+---
+
+*This document was generated for internal review. Contact the STAR Data Team with questions or feedback.*

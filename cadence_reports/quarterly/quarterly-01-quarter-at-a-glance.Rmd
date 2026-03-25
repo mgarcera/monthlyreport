@@ -1,0 +1,324 @@
+# Quarter at a Glance
+
+```{r quarter-glance-data}
+raw_demand <- report$overall$demand_by_type_status |> as_tibble()
+expected_types <- c("TBC", "TBH", "TBG", "TBA", "TBE")
+raw_demand <- raw_demand |>
+  tidyr::complete(wo_tc = expected_types, status, fill = list(N = 0))
+
+status_wide <- raw_demand |>
+  select(wo_tc, status, N) |>
+  pivot_wider(names_from = status, values_from = N, values_fill = 0)
+
+type_labels <- c(
+  TBC = "Shelter Request (TBC)",
+  TBH = "Senior Well Being Check (TBH)",
+  TBG = "Crisis Referral (TBG)",
+  TBA = "Fire Assistance (TBA)",
+  TBE = "Relocation Request (TBE)"
+)
+type_order <- c(
+  "Shelter Request (TBC)",
+  "Senior Well Being Check (TBH)",
+  "Crisis Referral (TBG)",
+  "Fire Assistance (TBA)",
+  "Relocation Request (TBE)"
+)
+
+service_summary_base <- raw_demand |>
+  group_by(wo_tc) |>
+  summarise(Total = sum(N), .groups = "drop") |>
+  left_join(status_wide, by = "wo_tc") |>
+  mutate(Type = recode(wo_tc, !!!type_labels, .default = wo_tc)) |>
+  mutate(Type = factor(Type, levels = type_order)) |>
+  select(Type, Total, everything(), -wo_tc)
+
+service_totals <- service_summary_base |>
+  summarise(across(where(is.numeric), sum)) |>
+  mutate(Type = "TOTALS")
+
+service_summary <- service_summary_base |>
+  arrange(Type) |>
+  bind_rows(service_totals)
+```
+
+```{r viz-spacer-0, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarter-capsule-map, results='asis', echo=FALSE}
+capsule(paste("Citywide Points Map for", report_period), html_class = "figure-title")
+```
+
+```{r quarter-glance-map-static, fig.width=7, fig.height=4.5, out.width="\\linewidth", fig.align="left"}
+library(sf)
+library(arrow)
+
+map_df <- arrow::read_parquet(here("data", "processed", "wide.parquet")) |>
+  as_tibble()
+
+map_df <- filter_by_period(
+  map_df,
+  params$report_type,
+  params$report_period,
+  params$report_year
+)
+
+map_df <- map_df |>
+  filter(!is.na(xcoord), !is.na(ycoord))
+
+map_df <- map_df |>
+  mutate(Type = recode(wo_tc, !!!type_labels, .default = wo_tc))
+
+points_sf <- st_as_sf(
+  map_df,
+  coords = c("xcoord", "ycoord"),
+  crs = 3435,
+  remove = FALSE
+) |>
+  st_transform(4326)
+
+coords <- st_coordinates(points_sf)
+map_df <- map_df |>
+  mutate(lng = coords[, 1], lat = coords[, 2])
+
+type_palette <- c(
+  "Shelter Request (TBC)" = "#1b9e77",
+  "Senior Well Being Check (TBH)" = "#d95f02",
+  "Crisis Referral (TBG)" = "#DC8616",
+  "Fire Assistance (TBA)" = "#e7298a",
+  "Relocation Request (TBE)" = "#66a61e"
+)
+
+boundary_path <- here("data", "boundaries", "cityboundary", "cityboundary.shp")
+boundary_sf <- if (file.exists(boundary_path)) {
+  st_read(boundary_path, quiet = TRUE) |>
+    st_transform(4326)
+} else {
+  NULL
+}
+
+boundary_plot <- if (!is.null(boundary_sf)) {
+  geom_sf(data = boundary_sf, fill = NA, color = "#2b2b2b", linewidth = 0.4)
+} else {
+  NULL
+}
+
+star_base <- tibble(
+  name = "STAR Base",
+  lng = -87.7061,
+  lat = 41.880459
+)
+
+ggplot() +
+  boundary_plot +
+  geom_point(
+    data = map_df,
+    aes(x = lng, y = lat, color = Type),
+    alpha = 0.7,
+    size = 1.6
+  ) +
+  geom_point(
+    data = star_base,
+    aes(x = lng, y = lat),
+    shape = 8,
+    size = 5.5,
+    color = "#011f5b"
+  ) +
+  geom_label(
+    data = star_base,
+    aes(x = lng, y = lat, label = name),
+    nudge_y = 0.01,
+    size = 3,
+    fontface = "bold",
+    color = "#ffffff",
+    fill = "#011f5b",
+    label.size = 0,
+    label.r = unit(0.2, "cm")
+  ) +
+  scale_color_manual(values = type_palette) +
+  coord_sf() +
+  labs(
+    x = NULL, y = NULL, color = "Type Code"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    panel.grid = element_blank()
+  )
+```
+
+```{r quarter-map-viz-note, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">Why We Start with a Citywide Map</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p><strong>Decision:</strong> We use a city map to preserve spatial context for every request in the reporting period.</p>',
+      '<p><strong>Interpretation:</strong> Clusters indicate demand concentration, sparse areas can indicate either lower need or lower capture, and distribution by type helps explain operational pressures.</p>',
+      '<p><strong>Limits:</strong> This view does not show causality by itself, and aggregating all request types into one map can mask patterns that only appear when specific types are viewed separately.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+}
+```
+
+```{r quarter-capsule-ward-map, results='asis', echo=FALSE}
+capsule("Ward Heatmap", html_class = "figure-title")
+```
+
+```{r quarter-ward-map-static, fig.width=7, fig.height=5, out.width="\\linewidth", fig.align="left"}
+ward_boundary_path <- here("data", "boundaries", "wards_2015", "WARDS_2015.shp")
+
+ward_table <- tibble(
+  Ward = character(),
+  Requests = character(),
+  `Share of Requests` = character()
+)
+
+if (file.exists(ward_boundary_path)) {
+  wards_sf <- st_read(ward_boundary_path, quiet = TRUE) |>
+    st_transform(st_crs(points_sf)) |>
+    mutate(WARD = as.integer(WARD))
+
+  ward_points <- st_join(points_sf, wards_sf |>
+    select(WARD), left = TRUE)
+
+  ward_counts <- ward_points |>
+    st_drop_geometry() |>
+    filter(!is.na(WARD)) |>
+    mutate(WARD = as.integer(WARD)) |>
+    count(WARD, name = "Requests")
+
+  wards_plot_sf <- wards_sf |>
+    left_join(ward_counts, by = "WARD") |>
+    mutate(Requests = dplyr::coalesce(Requests, 0L))
+
+  total_requests <- sum(wards_plot_sf$Requests, na.rm = TRUE)
+  ward_share <- if (total_requests > 0) {
+    paste0(round((wards_plot_sf$Requests / total_requests) * 100, 1), "%")
+  } else {
+    rep("0%", nrow(wards_plot_sf))
+  }
+
+  ward_table <- wards_plot_sf |>
+    st_drop_geometry() |>
+    transmute(
+      Ward = paste0("Ward ", WARD),
+      Requests = Requests,
+      `Share of Requests` = ward_share
+    ) |>
+    arrange(desc(Requests), Ward) |>
+    mutate(Requests = scales::comma(Requests)) |>
+    slice_head(n = 12)
+
+  ggplot(wards_plot_sf) +
+    geom_sf(aes(fill = Requests), color = "#ffffff", linewidth = 0.35) +
+    scale_fill_gradient(
+      low = "#eaf2fb",
+      high = "#011f5b",
+      labels = scales::comma,
+      name = "Requests"
+    ) +
+    labs(x = NULL, y = NULL) +
+    theme_minimal() +
+    theme(
+      axis.text = element_blank(),
+      axis.ticks = element_blank(),
+      panel.grid = element_blank(),
+      legend.position = "right"
+    )
+} else {
+  plot.new()
+  text(0.5, 0.5, "Ward boundary file not found.")
+}
+```
+
+```{r quarter-ward-map-viz-note, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">What Changes When We View by Ward</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p><strong>Decision:</strong> We aggregate requests to ward boundaries so stakeholders can view demands in specific jurisdictions.</p>',
+      '<p><strong>Interpretation:</strong> Darker wards indicate higher request volume for the selected period. Compare this with citywide points to separate concentrated demand from diffuse activity.</p>',
+      '<p><strong>Limits:</strong> Ward totals show where requests were recorded, but they do not adjust for population, service capacity, or differences in reporting behavior. Use ward totals as directional signals.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+}
+```
+
+```{r quarter-capsule-ward-table, results='asis', echo=FALSE}
+capsule("Top 12 Wards by Request Volume", html_class = "caption")
+```
+
+```{r quarter-ward-summary-table, results='asis'}
+table_refs(ward_table)
+```
+
+```{r viz-spacer-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarter-capsule-requests, results='asis', echo=FALSE}
+capsule("Total Requests by Type", html_class = "caption")
+```
+
+```{r quarter-summary-table, results='asis'}
+totals_row <- nrow(service_summary)
+table_requests(service_summary, totals_row)
+```
+
+```{r viz-spacer-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarter-capsule-bar, results='asis', echo=FALSE}
+capsule("Bar Chart Breakdown by Type", html_class = "figure-title")
+```
+
+```{r quarter-glance-plot, fig.width=6.5, fig.height=3.5, out.width=if (knitr::is_latex_output()) "0.95\\linewidth" else "95%", fig.align="left"}
+plot_data <- service_summary_base |>
+  mutate(Type = factor(Type, levels = rev(type_order)))
+
+plot_data <- plot_data |>
+  mutate(
+    Closed = if ("Closed" %in% names(plot_data)) Closed else 0,
+    `In Progress` = if ("In Progress" %in% names(plot_data)) `In Progress` else
+      if ("Open" %in% names(plot_data)) Open else 0
+  ) |>
+  select(Type, Closed, `In Progress`) |>
+  pivot_longer(cols = c(Closed, `In Progress`), names_to = "Status", values_to = "Count")
+
+ggplot(plot_data, aes(x = Type, y = Count, fill = Status)) +
+  geom_col() +
+  coord_flip() +
+  scale_y_continuous(labels = scales::comma) +
+  scale_fill_manual(values = c("Closed" = "#008591", "In Progress" = "#dc8616")) +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  theme_minimal()
+```
