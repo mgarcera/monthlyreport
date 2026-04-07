@@ -1,0 +1,676 @@
+<style>
+.bcu-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  border: 1px solid #d9ddd9;
+  border-radius: 20px;
+  padding: 1.05rem 1.05rem 0.95rem;
+  background: #fcfcfa;
+  box-shadow: 0 12px 28px rgba(1, 31, 91, 0.06);
+}
+
+.bcu-intro {
+  margin: 0 0 1rem;
+  color: #3c4740;
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.bcu-metric-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  width: min(100%, 900px);
+  margin: 0 auto 1rem;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+
+.bcu-metric-btn {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  padding: 12px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+  border: 1px solid #d7dfe7;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+  color: #536170;
+  font-weight: 600;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+  white-space: normal;
+  text-align: center;
+}
+
+.bcu-metric-btn:hover {
+  color: #23352b;
+  border-color: #c6d3e2;
+}
+
+.bcu-metric-btn.active {
+  color: #ffffff;
+  border-color: #102a4d;
+  background: rgba(17, 31, 58, 0.92);
+  box-shadow: none;
+}
+
+.bcu-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0.9rem;
+  justify-content: center;
+}
+
+.bcu-toggle-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.bcu-date-header {
+  font-size: 14px;
+  color: #31453a;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 1.7rem;
+  margin-bottom: 0.8rem;
+  font-weight: 500;
+}
+
+.bcu-date-header__date {
+  font-weight: 700;
+}
+
+.bcu-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 0.95rem;
+}
+
+.bcu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.bcu-table th {
+  padding: 0 10px 8px;
+  border-bottom: 1px solid #d8dfd8;
+  color: #6f756f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bcu-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #ebebeb;
+  color: #1a1a1a;
+}
+
+.bcu-table tr.bcu-total-row td {
+  font-weight: 700;
+  color: #12253f;
+  border-top: 2px solid #d8dfd8;
+  background: #f8fafc;
+}
+
+.bcu-table tr:last-child td {
+  border-bottom: none;
+}
+
+.bcu-table .col-swatch {
+  width: 24px;
+  padding: 0;
+  min-width: 84px;
+  width: 84px;
+  background: #f7f8f5;
+}
+
+.bcu-table .col-group {
+  color: #444;
+}
+
+.bcu-table .col-val,
+.bcu-table .col-val-header {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bcu-table .col-group-header {
+  text-align: left;
+}
+
+.bcu-table tr.is-hidden .col-group,
+.bcu-table tr.is-hidden .col-val {
+  opacity: 0.52;
+}
+
+.bcu-table tr.is-hidden .bcu-toggle-wrap {
+  opacity: 0.85;
+}
+
+.bcu-table .col-swatch .weekly-collapse-slider {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: #c9d2e0;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.12);
+}
+
+.bcu-table .col-swatch .weekly-collapse-slider::before {
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.18);
+}
+
+.bcu-table .col-swatch .weekly-collapse-checkbox:checked + .weekly-collapse-slider {
+  background: var(--bcu-toggle-color, linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end)));
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.bcu-chart-shell {
+  border: 1px solid #e5e8e3;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff 0%, #f7f8f5 100%);
+  padding: 0.7rem 0.7rem 0.45rem;
+}
+
+.bcu-chart-meta {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.bcu-chart-title {
+  margin: 0;
+  color: #23352b;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.bcu-chart-subtitle {
+  margin: 0.14rem 0 0;
+  color: #6f756f;
+  font-size: 0.84rem;
+}
+
+.bcu-chart-date {
+  margin: 0;
+  color: #011F5B;
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bcu-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bcu-axis-label {
+  fill: #7a827b;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.bcu-gridline {
+  stroke: #e2e6e0;
+  stroke-width: 1;
+}
+
+.bcu-axis-line {
+  stroke: #cfd6cf;
+  stroke-width: 1.2;
+}
+
+.bcu-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.bcu-slider-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  border-radius: 999px;
+  background: #d7dde3;
+  border: 1px solid #d7dfe7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+.bcu-slider-row input[type=range]::-webkit-slider-runnable-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #d7dde3;
+}
+
+.bcu-slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 10px,
+      rgba(255, 255, 255, 0.92) 10px,
+      rgba(255, 255, 255, 0.92) 12px,
+      transparent 12px,
+      transparent 14px,
+      rgba(255, 255, 255, 0.92) 14px,
+      rgba(255, 255, 255, 0.92) 16px,
+      transparent 16px,
+      transparent 18px,
+      rgba(255, 255, 255, 0.92) 18px,
+      rgba(255, 255, 255, 0.92) 20px,
+      transparent 20px,
+      transparent 100%
+    ),
+    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
+  border: 2px solid #ffffff;
+  margin-top: -10px;
+  cursor: pointer;
+}
+
+.bcu-slider-row input[type=range]::-moz-range-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #d7dde3;
+  border: 1px solid #d7dfe7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.bcu-slider-row input[type=range]::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 10px,
+      rgba(255, 255, 255, 0.92) 10px,
+      rgba(255, 255, 255, 0.92) 12px,
+      transparent 12px,
+      transparent 14px,
+      rgba(255, 255, 255, 0.92) 14px,
+      rgba(255, 255, 255, 0.92) 16px,
+      transparent 16px,
+      transparent 18px,
+      rgba(255, 255, 255, 0.92) 18px,
+      rgba(255, 255, 255, 0.92) 20px,
+      transparent 20px,
+      transparent 100%
+    ),
+    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .bcu-wrap {
+    padding: 0.95rem;
+  }
+
+  .bcu-metric-bar {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bcu-metric-btn {
+    font-size: 11px;
+    padding: 10px 8px;
+  }
+
+  .bcu-chart-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+
+<div class="bcu-wrap" id="bedChartWidgetRoot"></div>
+
+<script>
+const PAYLOAD = __SERIES_JSON__;
+const DATES = __DATES_JSON__;
+const FULL_DATES = PAYLOAD.full_dates || DATES;
+const ALL_SERIES = PAYLOAD.series;
+
+const METRICS = [
+  { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
+  { key: "estimated_occupied_beds", label: "Occupied Beds*", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
+  { key: "total_capacity", label: "Total Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" }
+];
+
+const GROUPS = [
+  { name: "Men", color: "#378ADD" },
+  { name: "Women", color: "#1D9E75" },
+  { name: "Families", color: "#D85A30" },
+  { name: "Men/Women", color: "#7F77DD" },
+  { name: "Youth", color: "#BA7517" },
+  { name: "DV", color: "#D4537E" },
+  { name: "Low Barrier", color: "#888780" }
+];
+
+const n = DATES.length;
+let activeMetric = "total_available_beds";
+let activeDay = Math.max(0, n - 1);
+let hiddenGroups = new Set();
+
+const rootEl = document.getElementById("bedChartWidgetRoot");
+rootEl.innerHTML = `
+  <div class="bcu-metric-bar" id="metricBar"></div>
+  <div class="bcu-chart-shell">
+    <div class="bcu-chart-meta">
+      <div>
+        <p class="bcu-chart-title" id="chartTitle"></p>
+      </div>
+    </div>
+    <svg class="bcu-chart-svg" id="bedChartSvg" viewBox="0 0 940 360" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="bcu-slider-row">
+    <input type="range" id="daySlider" min="0" step="1" value="0">
+  </div>
+  <p class="bcu-date-header">Values for <span class="bcu-date-header__date" id="dateHeader"></span></p>
+  <div class="bcu-table-wrap">
+    <table class="bcu-table" id="dataTable">
+      <thead>
+        <tr>
+          <th class="col-swatch"></th>
+          <th class="col-group-header">Group</th>
+          <th class="col-val-header" id="metricHeader">Open Beds</th>
+          <th class="col-val-header" id="rateHeader">% Open</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+`;
+
+const sliderEl = document.getElementById("daySlider");
+const dateHeaderEl = document.getElementById("dateHeader");
+const chartTitleEl = document.getElementById("chartTitle");
+const svgEl = document.getElementById("bedChartSvg");
+const metricHeaderEl = document.getElementById("metricHeader");
+const rateHeaderEl = document.getElementById("rateHeader");
+
+sliderEl.max = Math.max(0, n - 1);
+sliderEl.value = String(activeDay);
+
+const metricBarEl = document.getElementById("metricBar");
+METRICS.forEach(metric => {
+  const btn = document.createElement("button");
+  btn.className = "bcu-metric-btn" + (metric.key === activeMetric ? " active" : "");
+  btn.textContent = metric.label;
+  btn.type = "button";
+  btn.addEventListener("click", () => {
+    activeMetric = metric.key;
+    document.querySelectorAll(".bcu-metric-btn").forEach(node => node.classList.remove("active"));
+    btn.classList.add("active");
+    renderChart();
+    updateSliderDay(activeDay);
+  });
+  metricBarEl.appendChild(btn);
+});
+
+const tbodyEl = document.querySelector("#dataTable tbody");
+const tableRowEls = {};
+const toggleBtnEls = {};
+
+GROUPS.forEach(group => {
+  const tr = document.createElement("tr");
+  const safeId = group.name.replace(/\//g, "-").replace(/ /g, "-");
+  tr.innerHTML =
+    '<td class="col-swatch" style="--bcu-toggle-color:' + group.color + ';"><div class="bcu-toggle-wrap"><input class="weekly-collapse-checkbox" id="tgl-' + safeId + '" type="checkbox" checked><label class="weekly-collapse-slider" for="tgl-' + safeId + '" aria-hidden="true"></label></div></td>' +
+    '<td class="col-group">' + group.name + '</td>' +
+    '<td class="col-val" id="tdv-' + safeId + '">—</td>' +
+    '<td class="col-val" id="tdp-' + safeId + '">—</td>';
+  tableRowEls[group.name] = tr;
+  tbodyEl.appendChild(tr);
+
+  const toggleBtn = tr.querySelector("#tgl-" + safeId);
+  toggleBtn.setAttribute("aria-label", "Hide " + group.name + " from chart");
+  toggleBtn.addEventListener("change", () => {
+    if (toggleBtn.checked) {
+      hiddenGroups.delete(group.name);
+    } else {
+      hiddenGroups.add(group.name);
+    }
+    updateRowVisibility();
+    renderChart();
+  });
+  toggleBtnEls[group.name] = toggleBtn;
+});
+
+const totalRowEl = document.createElement("tr");
+totalRowEl.className = "bcu-total-row";
+totalRowEl.innerHTML =
+  '<td class="col-swatch"></td>' +
+  '<td class="col-group">Total</td>' +
+  '<td class="col-val" id="tdv-total">—</td>' +
+  '<td class="col-val" id="tdp-total">—</td>';
+tbodyEl.appendChild(totalRowEl);
+
+function safeNumber(value) {
+  return typeof value === "number" && !Number.isNaN(value) ? value : null;
+}
+
+function currentMetricDef() {
+  return METRICS.find(metric => metric.key === activeMetric);
+}
+
+function currentMetricSeries(groupName) {
+  return (ALL_SERIES[activeMetric] && ALL_SERIES[activeMetric][groupName]) || [];
+}
+
+function totalCapacityFor(groupName, idx) {
+  const series = (ALL_SERIES.total_capacity && ALL_SERIES.total_capacity[groupName]) || [];
+  return safeNumber(series[idx]);
+}
+
+function systemTotalBeds(idx) {
+  return GROUPS.reduce((sum, group) => {
+    const value = totalCapacityFor(group.name, idx);
+    return sum + (value || 0);
+  }, 0);
+}
+
+function visibleGroups() {
+  return GROUPS.filter(group => !hiddenGroups.has(group.name));
+}
+
+function totalForVisibleGroups(idx) {
+  return visibleGroups().reduce((sum, group) => {
+    const value = safeNumber(currentMetricSeries(group.name)[idx]);
+    return sum + (value || 0);
+  }, 0);
+}
+
+function visibleCapacityTotal(idx) {
+  return visibleGroups().reduce((sum, group) => {
+    const value = totalCapacityFor(group.name, idx);
+    return sum + (value || 0);
+  }, 0);
+}
+
+function updateRowVisibility() {
+  GROUPS.forEach(group => {
+    const isHidden = hiddenGroups.has(group.name);
+    tableRowEls[group.name].classList.toggle("is-hidden", isHidden);
+    toggleBtnEls[group.name].checked = !isHidden;
+    toggleBtnEls[group.name].setAttribute(
+      "aria-label",
+      (isHidden ? "Show " : "Hide ") + group.name + " in chart"
+    );
+  });
+}
+
+function niceMax(rawMax) {
+  if (!(rawMax > 0)) return 1;
+  const power = Math.pow(10, Math.floor(Math.log10(rawMax)));
+  const scaled = rawMax / power;
+  const step = scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 5 ? 5 : 10;
+  return step * power;
+}
+
+function rateHeaderLabel() {
+  if (activeMetric === "total_available_beds") return "% Open";
+  if (activeMetric === "estimated_occupied_beds") return "% Occupied";
+  return "% of System Beds";
+}
+
+function rateValue(groupName, idx) {
+  const metricValue = safeNumber(currentMetricSeries(groupName)[idx]);
+
+  if (metricValue === null) return null;
+
+  if (activeMetric === "total_capacity") {
+    const systemBeds = systemTotalBeds(idx);
+    if (!(systemBeds > 0)) return null;
+    return metricValue / systemBeds * 100;
+  }
+
+  const capacityValue = totalCapacityFor(groupName, idx);
+  if (!(capacityValue > 0)) return null;
+  return metricValue / capacityValue * 100;
+}
+
+function linePath(values, xFor, yFor) {
+  let path = "";
+  let started = false;
+
+  values.forEach((value, idx) => {
+    const num = safeNumber(value);
+    if (num === null) {
+      started = false;
+      return;
+    }
+
+    const x = xFor(idx);
+    const y = yFor(num);
+    path += (started ? " L " : "M ") + x.toFixed(2) + " " + y.toFixed(2);
+    started = true;
+  });
+
+  return path;
+}
+
+function renderChart() {
+  const metric = currentMetricDef();
+  const chartW = 940;
+  const chartH = 360;
+  const margin = { top: 18, right: 20, bottom: 42, left: 58 };
+  const innerW = chartW - margin.left - margin.right;
+  const innerH = chartH - margin.top - margin.bottom;
+  const values = visibleGroups().flatMap(group =>
+    currentMetricSeries(group.name).map(safeNumber).filter(value => value !== null)
+  );
+  const maxValue = niceMax(Math.max.apply(null, values.length ? values : [1]));
+  const tickCount = 4;
+
+  const xFor = idx => margin.left + (n <= 1 ? innerW / 2 : (idx / (n - 1)) * innerW);
+  const yFor = value => margin.top + innerH - (value / maxValue) * innerH;
+  const parts = [];
+
+  for (let i = 0; i <= tickCount; i += 1) {
+    const val = (maxValue / tickCount) * i;
+    const y = yFor(val);
+    parts.push('<line class="bcu-gridline" x1="' + margin.left + '" y1="' + y.toFixed(2) + '" x2="' + (chartW - margin.right) + '" y2="' + y.toFixed(2) + '"></line>');
+    parts.push('<text class="bcu-axis-label" x="' + (margin.left - 10) + '" y="' + (y + 4).toFixed(2) + '" text-anchor="end">' + metric.fmt(val) + '</text>');
+  }
+
+  parts.push('<line class="bcu-axis-line" x1="' + margin.left + '" y1="' + (chartH - margin.bottom) + '" x2="' + (chartW - margin.right) + '" y2="' + (chartH - margin.bottom) + '"></line>');
+
+  [0, Math.floor((n - 1) / 2), Math.max(0, n - 1)]
+    .filter((value, idx, arr) => arr.indexOf(value) === idx)
+    .forEach(idx => {
+      const x = xFor(idx);
+      parts.push('<text class="bcu-axis-label" x="' + x.toFixed(2) + '" y="' + (chartH - 12) + '" text-anchor="middle">' + (DATES[idx] || "") + '</text>');
+    });
+
+  visibleGroups().forEach(group => {
+    const valuesForGroup = currentMetricSeries(group.name);
+    const path = linePath(valuesForGroup, xFor, yFor);
+    if (path) {
+      parts.push('<path d="' + path + '" fill="none" stroke="' + group.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>');
+    }
+
+    const activeValue = safeNumber(valuesForGroup[activeDay]);
+    if (activeValue !== null) {
+      parts.push('<circle cx="' + xFor(activeDay).toFixed(2) + '" cy="' + yFor(activeValue).toFixed(2) + '" r="5.5" fill="' + group.color + '" stroke="#ffffff" stroke-width="2"></circle>');
+    }
+  });
+
+  svgEl.innerHTML = parts.join("");
+  chartTitleEl.textContent = metric.label;
+}
+
+function updateSliderDay(idx) {
+  activeDay = idx;
+  const fullDateStr = FULL_DATES[idx] || DATES[idx] || "";
+  const metric = currentMetricDef();
+
+  dateHeaderEl.textContent = fullDateStr;
+  metricHeaderEl.textContent = metric.label;
+  rateHeaderEl.textContent = rateHeaderLabel();
+
+  GROUPS.forEach(group => {
+    const val = currentMetricSeries(group.name)[idx];
+    const safeId = group.name.replace(/\//g, "-").replace(/ /g, "-");
+    const valueCell = document.getElementById("tdv-" + safeId);
+    const pctCell = document.getElementById("tdp-" + safeId);
+    if (valueCell) {
+      valueCell.textContent = val != null ? metric.fmt(val) : "—";
+    }
+    if (pctCell) {
+      const pct = rateValue(group.name, idx);
+      pctCell.textContent = pct == null ? "—" : Number(pct).toFixed(1) + "%";
+    }
+  });
+
+  const totalValueCell = document.getElementById("tdv-total");
+  const totalPctCell = document.getElementById("tdp-total");
+  const totalValue = totalForVisibleGroups(idx);
+  const visibleCapacity = visibleCapacityTotal(idx);
+  let totalPct = null;
+
+  if (activeMetric === "total_capacity") {
+    totalPct = visibleCapacity > 0 ? 100 : null;
+  } else if (visibleCapacity > 0) {
+    totalPct = (totalValue / visibleCapacity) * 100;
+  }
+
+  if (totalValueCell) {
+    totalValueCell.textContent = metric.fmt(totalValue);
+  }
+  if (totalPctCell) {
+    totalPctCell.textContent = totalPct == null ? "—" : Number(totalPct).toFixed(1) + "%";
+  }
+
+  renderChart();
+}
+
+sliderEl.addEventListener("input", event => {
+  updateSliderDay(parseInt(event.target.value, 10));
+});
+
+updateRowVisibility();
+updateSliderDay(activeDay);
+</script>

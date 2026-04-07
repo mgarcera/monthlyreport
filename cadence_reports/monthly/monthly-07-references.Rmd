@@ -38,6 +38,7 @@ data_inputs <- tibble(
     "Raw Salesforce Export",
     "Column Map",
     "SLA Compliance Map",
+    "DFSS Shelter Bed Availability Export",
     "Bed Tracker",
     "NOAA Daily Weather (Chicago Northerly Island)"
   ),
@@ -45,6 +46,7 @@ data_inputs <- tibble(
     "*.csv",
     "fq_col_map.csv",
     "SLA_Compliance_Map.xlsx",
+    "DFSS_Shelter_Bed_Availability_*.csv",
     "bed_tracker.csv",
     "weather_daily.csv"
   ),
@@ -52,6 +54,7 @@ data_inputs <- tibble(
     "Primary rotating Salesforce export used for period builds",
     "Maps FQ field names to reporting labels",
     "SLA tiers for compliance calculations",
+    "Daily site-level shelter availability snapshots used for monthly bed-pressure summaries",
     "Bed utilization inputs for weekly report",
     "Daily temperature/precipitation context used for operating-condition interpretation"
   )
@@ -62,6 +65,46 @@ table_refs(data_inputs)
 ```
 
 ```{r viz-spacer-refs-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r bed-availability-information, results='asis'}
+bed_meta <- if (is.null(report$bed_availability)) NULL else report$bed_availability$meta
+
+capsule("Bed Availability Information", html_class = "caption")
+
+if (is.null(bed_meta)) {
+  cat("No DFSS bed-availability data was available for this reporting period.")
+} else {
+  bed_info_tbl <- tibble(
+    Metric = c("Source", "Availability metric", "Observed days", "Coverage"),
+    Value = c(
+      bed_meta$source,
+      bed_meta$shift_metric,
+      as.character(bed_meta$observed_days),
+      paste0(format(bed_meta$period_start), " to ", format(bed_meta$period_end))
+    )
+  )
+
+  if (isTRUE(bed_meta$partial_period)) {
+    bed_info_tbl <- bind_rows(
+      bed_info_tbl,
+      tibble(
+        Metric = "Coverage note",
+        Value = sprintf(
+          "Partial period observed (%s of %s days).",
+          bed_meta$observed_days,
+          bed_meta$days_in_period
+        )
+      )
+    )
+  }
+
+  table_refs(bed_info_tbl)
+}
+```
+
+```{r viz-spacer-refs-2a, results='asis', echo=FALSE}
 spacer("lg")
 ```
 

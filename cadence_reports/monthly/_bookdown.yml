@@ -8,9 +8,7 @@ rmd_files: [
   "monthly-index.Rmd",
   "monthly-01-at-a-glance.Rmd",
   "monthly-02-compliance.Rmd",
-  "monthly-03-what-the-data-is-telling-us.Rmd",
-  "monthly-04-operating-conditions.Rmd",
+  "monthly-04a-bed-availability.Rmd",
   "monthly-05-shift-performance.Rmd",
-  "monthly-06-improvements.Rmd",
   "monthly-07-references.Rmd"
 ]

@@ -33,6 +33,7 @@ library(arrow)
 source(here("R-scripts", "utils", "mainconfig.R"))
 source(here("R-scripts", "utils", "SR_FQ_Reshape.R"))
 source(here("R-scripts", "utils", "filter_period.R"))
+source(here("R-scripts", "utils", "bed_availability.R"))
 source(here("R-scripts", "utils", "SR_Report_Framework.R"))
 
 
@@ -49,6 +50,13 @@ df_wide <- assign_compliance(df_wide, SLA_MAP_PATH)
 message(sprintf("  Total records loaded: %s", format(nrow(df_wide), big.mark = ",")))
 message(sprintf("  Case types found:     %s", paste(sort(unique(df_wide$wo_tc)), collapse = ", ")))
 
+message("Step 2b: Loading DFSS bed availability data...")
+bed_availability_dt <- read_bed_availability_data(BED_AVAILABILITY_CSV_PATH)
+if (!is.null(bed_availability_dt)) {
+  message(sprintf("  Bed availability rows loaded: %s", format(nrow(bed_availability_dt), big.mark = ",")))
+  message(sprintf("  Bed availability date range: %s to %s", min(bed_availability_dt$date), max(bed_availability_dt$date)))
+}
+
 # Save wide dataset as parquet for downstream analysis (comparison, modeling)
 parquet_path <- here("data", "processed", "wide.parquet")
 arrow::write_parquet(df_wide, parquet_path)
@@ -61,15 +69,37 @@ message("  Wide dataset saved to: ", parquet_path)
 
 message("Step 3: Building monthly report  (", get_period_label("monthly", REPORT_PERIOD_MONTHLY, REPORT_YEAR), ")...")
 report_monthly <- run_report(filter_by_period(df_wide, "monthly", REPORT_PERIOD_MONTHLY, REPORT_YEAR))
+report_monthly$bed_availability <- summarize_bed_availability(
+  bed_availability_dt,
+  report_type = "monthly",
+  report_period = REPORT_PERIOD_MONTHLY,
+  report_year = REPORT_YEAR
+)
 
 message("Step 4: Building quarterly report (", get_period_label("quarterly", REPORT_PERIOD_QUARTERLY, REPORT_YEAR), ")...")
 report_quarterly <- run_report(filter_by_period(df_wide, "quarterly", REPORT_PERIOD_QUARTERLY, REPORT_YEAR))
+report_quarterly$bed_availability <- summarize_bed_availability(
+  bed_availability_dt,
+  report_type = "quarterly",
+  report_period = REPORT_PERIOD_QUARTERLY,
+  report_year = REPORT_YEAR
+)
 
 message("Step 5: Building weekly report   (", get_period_label("weekly", REPORT_PERIOD_WEEKLY, REPORT_YEAR), ")...")
 report_weekly <- run_report(filter_by_period(df_wide, "weekly", REPORT_PERIOD_WEEKLY, REPORT_YEAR))
+report_weekly$bed_availability <- summarize_bed_availability(
+  bed_availability_dt,
+  report_type = "weekly",
+  report_period = REPORT_PERIOD_WEEKLY,
+  report_year = REPORT_YEAR
+)
 
 message("Step 6: Building all-data report (no period filter)...")
 report_all <- run_report(df_wide)
+report_all$bed_availability <- summarize_bed_availability(
+  bed_availability_dt,
+  report_type = "all"
+)
 
 
 # -----------------------------------------------------------------------------

@@ -1,0 +1,579 @@
+<style>
+.bsu-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  border: 1px solid #d9ddd9;
+  border-radius: 20px;
+  padding: 1.05rem 1.05rem 0.95rem;
+  background: #fcfcfa;
+  box-shadow: 0 12px 28px rgba(1, 31, 91, 0.06);
+}
+
+.bsu-control-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 12px;
+  margin-bottom: 0.9rem;
+}
+
+.bsu-control label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #31453a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bsu-control select {
+  width: 100%;
+  padding: 0.78rem 0.9rem;
+  border: 1px solid #d7dfe7;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+  color: #23352b;
+  font-size: 0.96rem;
+}
+
+.bsu-context {
+  margin: 0 0 0.85rem;
+  color: #56635b;
+  font-size: 0.92rem;
+}
+
+.bsu-context strong {
+  color: #23352b;
+}
+
+.bsu-metric-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 auto 0.9rem;
+}
+
+.bsu-metric-btn {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  padding: 12px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+  border: 1px solid #d7dfe7;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+  color: #536170;
+  font-weight: 600;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  white-space: normal;
+  text-align: center;
+}
+
+.bsu-metric-btn.active {
+  color: #ffffff;
+  border-color: #102a4d;
+  background: rgba(17, 31, 58, 0.92);
+}
+
+.bsu-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 0.15rem;
+  margin-bottom: 1rem;
+}
+
+.bsu-slider-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  border-radius: 999px;
+  background: #d7dde3;
+  border: 1px solid #d7dfe7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+.bsu-slider-row input[type=range]::-webkit-slider-runnable-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #d7dde3;
+}
+
+.bsu-slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 10px,
+      rgba(255, 255, 255, 0.92) 10px,
+      rgba(255, 255, 255, 0.92) 12px,
+      transparent 12px,
+      transparent 14px,
+      rgba(255, 255, 255, 0.92) 14px,
+      rgba(255, 255, 255, 0.92) 16px,
+      transparent 16px,
+      transparent 18px,
+      rgba(255, 255, 255, 0.92) 18px,
+      rgba(255, 255, 255, 0.92) 20px,
+      transparent 20px,
+      transparent 100%
+    ),
+    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
+  border: 2px solid #ffffff;
+  margin-top: -10px;
+  cursor: pointer;
+}
+
+.bsu-slider-row input[type=range]::-moz-range-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #d7dde3;
+  border: 1px solid #d7dfe7;
+}
+
+.bsu-slider-row input[type=range]::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 10px,
+      rgba(255, 255, 255, 0.92) 10px,
+      rgba(255, 255, 255, 0.92) 12px,
+      transparent 12px,
+      transparent 14px,
+      rgba(255, 255, 255, 0.92) 14px,
+      rgba(255, 255, 255, 0.92) 16px,
+      transparent 16px,
+      transparent 18px,
+      rgba(255, 255, 255, 0.92) 18px,
+      rgba(255, 255, 255, 0.92) 20px,
+      transparent 20px,
+      transparent 100%
+    ),
+    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+.bsu-date-header {
+  font-size: 14px;
+  color: #31453a;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 0.7rem;
+  font-weight: 500;
+}
+
+.bsu-date-header__date {
+  font-weight: 700;
+}
+
+.bsu-summary-wrap {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.bsu-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.bsu-summary-table th {
+  padding: 0 10px 8px;
+  border-bottom: 1px solid #d8dfd8;
+  color: #6f756f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.bsu-summary-table th:first-child,
+.bsu-summary-table td:first-child {
+  text-align: left;
+}
+
+.bsu-summary-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #ebebeb;
+  color: #1a1a1a;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bsu-status-note {
+  margin: 0 0 1rem;
+  color: #5b655f;
+  font-size: 0.88rem;
+}
+
+.bsu-status-note strong {
+  color: #23352b;
+}
+
+.bsu-chart-shell {
+  border: 1px solid #e5e8e3;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff 0%, #f7f8f5 100%);
+  padding: 0.7rem 0.7rem 0.45rem;
+}
+
+.bsu-chart-title {
+  margin: 0 0 0.45rem;
+  color: #23352b;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.bsu-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bsu-axis-label {
+  fill: #7a827b;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.bsu-gridline {
+  stroke: #e2e6e0;
+  stroke-width: 1;
+}
+
+.bsu-axis-line {
+  stroke: #cfd6cf;
+  stroke-width: 1.2;
+}
+
+@media (max-width: 700px) {
+  .bsu-control-grid,
+  .bsu-metric-bar {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div class="bsu-wrap" id="bedSiteWidgetRoot"></div>
+
+<script>
+const SITE_PAYLOAD = __SITE_PAYLOAD_JSON__;
+const SITE_DATES = SITE_PAYLOAD.dates || [];
+const SITE_FULL_DATES = SITE_PAYLOAD.full_dates || SITE_DATES;
+const SITE_GROUPS = SITE_PAYLOAD.groups || [];
+
+const SITE_METRICS = [
+  { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
+  { key: "estimated_occupied_beds", label: "Occupied Beds*", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
+  { key: "total_capacity", label: "Total Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() }
+];
+
+const SITE_COLORS = {
+  "Men": "#378ADD",
+  "Women": "#1D9E75",
+  "Families": "#D85A30",
+  "Men/Women": "#7F77DD",
+  "Youth": "#BA7517",
+  "DV": "#D4537E",
+  "Low Barrier": "#888780"
+};
+
+let siteActiveMetric = "total_available_beds";
+let siteActiveDay = Math.max(0, SITE_DATES.length - 1);
+let activeGroupName = SITE_GROUPS[0] ? SITE_GROUPS[0].name : null;
+let activeSiteId = SITE_GROUPS[0] && SITE_GROUPS[0].sites[0] ? String(SITE_GROUPS[0].sites[0].id) : null;
+
+const root = document.getElementById("bedSiteWidgetRoot");
+root.innerHTML = `
+  <div class="bsu-control-grid">
+    <div class="bsu-control">
+      <label for="siteGroupSelect">Group</label>
+      <select id="siteGroupSelect"></select>
+    </div>
+    <div class="bsu-control">
+      <label for="siteSelect">Site</label>
+      <select id="siteSelect"></select>
+    </div>
+  </div>
+  <p class="bsu-context" id="siteContext"></p>
+  <div class="bsu-metric-bar" id="siteMetricBar"></div>
+  <div class="bsu-slider-row">
+    <input type="range" id="siteDaySlider" min="0" step="1" value="0">
+  </div>
+  <p class="bsu-date-header">Values for <span class="bsu-date-header__date" id="siteDateHeader"></span></p>
+  <div class="bsu-summary-wrap">
+    <table class="bsu-summary-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Selected Day</th>
+          <th>Prior Day</th>
+          <th>Change</th>
+        </tr>
+      </thead>
+      <tbody id="siteSummaryBody"></tbody>
+    </table>
+  </div>
+  <p class="bsu-status-note" id="siteStatusNote"></p>
+  <div class="bsu-chart-shell">
+    <p class="bsu-chart-title" id="siteChartTitle"></p>
+    <svg class="bsu-chart-svg" id="siteChartSvg" viewBox="0 0 940 360" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+`;
+
+const siteGroupSelect = document.getElementById("siteGroupSelect");
+const siteSelect = document.getElementById("siteSelect");
+const siteMetricBar = document.getElementById("siteMetricBar");
+const siteSlider = document.getElementById("siteDaySlider");
+const siteDateHeader = document.getElementById("siteDateHeader");
+const siteSummaryBody = document.getElementById("siteSummaryBody");
+const siteStatusNote = document.getElementById("siteStatusNote");
+const siteChartTitle = document.getElementById("siteChartTitle");
+const siteChartSvg = document.getElementById("siteChartSvg");
+const siteContext = document.getElementById("siteContext");
+
+function currentGroup() {
+  return SITE_GROUPS.find(group => group.name === activeGroupName) || SITE_GROUPS[0] || null;
+}
+
+function currentSite() {
+  const group = currentGroup();
+  if (!group) return null;
+  return group.sites.find(site => String(site.id) === String(activeSiteId)) || group.sites[0] || null;
+}
+
+function safeNumber(value) {
+  return typeof value === "number" && !Number.isNaN(value) ? value : null;
+}
+
+function siteMetricDef() {
+  return SITE_METRICS.find(metric => metric.key === siteActiveMetric);
+}
+
+function siteSeries(metricKey) {
+  const site = currentSite();
+  return site && site.series && site.series[metricKey] ? site.series[metricKey] : [];
+}
+
+function formatChange(value) {
+  if (value == null) return "—";
+  const rounded = Math.round(value);
+  if (rounded > 0) return "+" + rounded.toLocaleString();
+  return rounded.toLocaleString();
+}
+
+function niceMax(rawMax) {
+  if (!(rawMax > 0)) return 1;
+  const power = Math.pow(10, Math.floor(Math.log10(rawMax)));
+  const scaled = rawMax / power;
+  const step = scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 5 ? 5 : 10;
+  return step * power;
+}
+
+function linePath(values, xFor, yFor) {
+  let path = "";
+  let started = false;
+
+  values.forEach((value, idx) => {
+    const num = safeNumber(value);
+    if (num === null) {
+      started = false;
+      return;
+    }
+    const x = xFor(idx);
+    const y = yFor(num);
+    path += (started ? " L " : "M ") + x.toFixed(2) + " " + y.toFixed(2);
+    started = true;
+  });
+
+  return path;
+}
+
+function refreshGroupOptions() {
+  siteGroupSelect.innerHTML = "";
+  SITE_GROUPS.forEach(group => {
+    const option = document.createElement("option");
+    option.value = group.name;
+    option.textContent = group.name;
+    option.selected = group.name === activeGroupName;
+    siteGroupSelect.appendChild(option);
+  });
+}
+
+function refreshSiteOptions() {
+  const group = currentGroup();
+  siteSelect.innerHTML = "";
+  if (!group) return;
+
+  group.sites.forEach(site => {
+    const option = document.createElement("option");
+    option.value = String(site.id);
+    option.textContent = site.label;
+    option.selected = String(site.id) === String(activeSiteId);
+    siteSelect.appendChild(option);
+  });
+
+  if (!group.sites.some(site => String(site.id) === String(activeSiteId))) {
+    activeSiteId = group.sites[0] ? String(group.sites[0].id) : null;
+    siteSelect.value = activeSiteId;
+  }
+}
+
+function refreshContext() {
+  const site = currentSite();
+  const group = currentGroup();
+  if (!site || !group) {
+    siteContext.textContent = "";
+    return;
+  }
+
+  const contextBits = [
+    "<strong>" + site.label + "</strong>",
+    group.name + " group"
+  ];
+
+  if (site.shelter_type) contextBits.push(site.shelter_type);
+  if (site.beds != null) contextBits.push(Math.round(site.beds).toLocaleString() + " total beds");
+
+  siteContext.innerHTML = "Showing daily values for " + contextBits.join(" · ");
+}
+
+function refreshMetricButtons() {
+  siteMetricBar.innerHTML = "";
+  SITE_METRICS.forEach(metric => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bsu-metric-btn" + (metric.key === siteActiveMetric ? " active" : "");
+    btn.textContent = metric.label;
+    btn.addEventListener("click", () => {
+      siteActiveMetric = metric.key;
+      refreshMetricButtons();
+      renderSiteChart();
+    });
+    siteMetricBar.appendChild(btn);
+  });
+}
+
+function refreshSummary() {
+  const site = currentSite();
+  const idx = siteActiveDay;
+  const prevIdx = idx > 0 ? idx - 1 : null;
+
+  siteDateHeader.textContent = SITE_FULL_DATES[idx] || SITE_DATES[idx] || "";
+  siteSummaryBody.innerHTML = "";
+
+  SITE_METRICS.forEach(metric => {
+    const currentVal = site ? safeNumber(site.series[metric.key][idx]) : null;
+    const prevVal = site && prevIdx != null ? safeNumber(site.series[metric.key][prevIdx]) : null;
+    const changeVal = currentVal != null && prevVal != null ? currentVal - prevVal : null;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>" + metric.label + "</td>" +
+      "<td>" + metric.fmt(currentVal) + "</td>" +
+      "<td>" + metric.fmt(prevVal) + "</td>" +
+      "<td>" + formatChange(changeVal) + "</td>";
+    siteSummaryBody.appendChild(tr);
+  });
+
+  if (site && site.series.latest_missing && site.series.latest_missing[idx]) {
+    siteStatusNote.innerHTML = "<strong>Latest count missing on this day.</strong> Open beds default to 0 in the source file when Shift Latest Count is missing for this site-date.";
+  } else {
+    siteStatusNote.textContent = "Selected-day values reflect the latest reported bed count for this site on that observed day.";
+  }
+}
+
+function renderSiteChart() {
+  const site = currentSite();
+  const metric = siteMetricDef();
+  const values = site ? site.series[metric.key] : [];
+  const chartW = 940;
+  const chartH = 360;
+  const margin = { top: 18, right: 20, bottom: 42, left: 58 };
+  const innerW = chartW - margin.left - margin.right;
+  const innerH = chartH - margin.top - margin.bottom;
+  const cleanValues = values.map(safeNumber).filter(value => value !== null);
+  const maxValue = niceMax(Math.max.apply(null, cleanValues.length ? cleanValues : [1]));
+  const tickCount = 4;
+  const xFor = idx => margin.left + (SITE_DATES.length <= 1 ? innerW / 2 : (idx / (SITE_DATES.length - 1)) * innerW);
+  const yFor = value => margin.top + innerH - (value / maxValue) * innerH;
+  const parts = [];
+
+  for (let i = 0; i <= tickCount; i += 1) {
+    const val = (maxValue / tickCount) * i;
+    const y = yFor(val);
+    parts.push('<line class="bsu-gridline" x1="' + margin.left + '" y1="' + y.toFixed(2) + '" x2="' + (chartW - margin.right) + '" y2="' + y.toFixed(2) + '"></line>');
+    parts.push('<text class="bsu-axis-label" x="' + (margin.left - 10) + '" y="' + (y + 4).toFixed(2) + '" text-anchor="end">' + metric.fmt(val) + '</text>');
+  }
+
+  parts.push('<line class="bsu-axis-line" x1="' + margin.left + '" y1="' + (chartH - margin.bottom) + '" x2="' + (chartW - margin.right) + '" y2="' + (chartH - margin.bottom) + '"></line>');
+
+  [0, Math.floor((SITE_DATES.length - 1) / 2), Math.max(0, SITE_DATES.length - 1)]
+    .filter((value, idx, arr) => arr.indexOf(value) === idx)
+    .forEach(idx => {
+      const x = xFor(idx);
+      parts.push('<text class="bsu-axis-label" x="' + x.toFixed(2) + '" y="' + (chartH - 12) + '" text-anchor="middle">' + (SITE_DATES[idx] || "") + '</text>');
+    });
+
+  const lineColor = SITE_COLORS[activeGroupName] || "#102a4d";
+  const path = linePath(values, xFor, yFor);
+  if (path) {
+    parts.push('<path d="' + path + '" fill="none" stroke="' + lineColor + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>');
+  }
+
+  const activeValue = safeNumber(site && site.series[metric.key] ? site.series[metric.key][siteActiveDay] : null);
+  if (activeValue !== null) {
+    parts.push('<circle cx="' + xFor(siteActiveDay).toFixed(2) + '" cy="' + yFor(activeValue).toFixed(2) + '" r="5.5" fill="' + lineColor + '" stroke="#ffffff" stroke-width="2"></circle>');
+  }
+
+  siteChartSvg.innerHTML = parts.join("");
+  siteChartTitle.textContent = metric.label + " for " + (site ? site.label : "selected site");
+}
+
+function refreshSiteWidget() {
+  refreshContext();
+  refreshSummary();
+  renderSiteChart();
+}
+
+siteSlider.max = Math.max(0, SITE_DATES.length - 1);
+siteSlider.value = String(siteActiveDay);
+siteSlider.addEventListener("input", event => {
+  siteActiveDay = parseInt(event.target.value, 10);
+  refreshSiteWidget();
+});
+
+siteGroupSelect.addEventListener("change", event => {
+  activeGroupName = event.target.value;
+  const group = currentGroup();
+  activeSiteId = group && group.sites[0] ? String(group.sites[0].id) : null;
+  refreshSiteOptions();
+  refreshSiteWidget();
+});
+
+siteSelect.addEventListener("change", event => {
+  activeSiteId = event.target.value;
+  refreshSiteWidget();
+});
+
+refreshGroupOptions();
+refreshSiteOptions();
+refreshMetricButtons();
+refreshSiteWidget();
+</script>

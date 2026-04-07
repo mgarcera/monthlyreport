@@ -40,25 +40,25 @@ Behavioral-health-informed field work in February surfaced a recurring gap: some
 
 Client movement through the shelter system is often non-linear. A person may engage, disengage, return, and re-engage depending on readiness, safety, trust, and access to support.
 
-Field observations indicate that this journey is shaped by more than intake and placement steps: clients need clearer navigation support, stronger connections to case managers, and continuity across contacts over time.
+Field observations indicate that this journey is shaped by more than intake and placement steps: clients need clearer navigation support, stronger connections to case managers, and better continuity after STAR contact.
 
 ```{r s3-activity-label-significance, echo=FALSE, results='asis'}
 render_article_rhythm_label("SIGNIFICANCE")
 ```
 
-Without a clear view of the full client journey, month-over-month trends can appear cleaner than the underlying lived experience.
+STAR is not the long-term case-management holder for most clients, so this section is meant to highlight where clients may need clearer connection after the immediate response period.
 
 ```{r s3-activity-label-interpretation, echo=FALSE, results='asis'}
 render_article_rhythm_label("INTERPRETATION")
 ```
 
-February observations suggest the core issue is continuity: how clients move from first contact to sustained support, and where that pathway breaks down.
+February observations suggest the core issue is continuity: how clients move from first contact to the next layer of support, and where that handoff breaks down.
 
 ```{r s3-activity-label-actions, echo=FALSE, results='asis'}
 render_article_rhythm_label("ACTIONS")
 ```
 
-Actions underway focus on protocol consistency and client-pathway visibility: client profile development to capture support networks, integration of field/behavioral observations into monthly reporting logic, and stronger handoffs between response teams and case-management follow-through.
+Actions underway focus on protocol consistency and client-pathway visibility: client profile development to capture support networks, integration of field and behavioral observations into monthly reporting logic, and stronger handoffs from response teams into follow-up support.
 
 ```{r s3-activity-block-end, echo=FALSE, results='asis'}
 render_article_rhythm_block_end()

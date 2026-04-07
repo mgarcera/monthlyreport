@@ -1,0 +1,662 @@
+# Bed Availability
+
+<div class="article-full-span">
+
+```{r monthly-bed-availability-data, include=FALSE}
+bed_availability <- report$bed_availability
+
+bed_meta <- if (is.null(bed_availability)) NULL else bed_availability$meta
+population_order <- c("Men", "Women", "Families", "Men/Women", "Youth", "DV", "Low Barrier")
+
+bed_missing_site_summary <- if (is.null(bed_availability) || is.null(bed_availability$missing_site_summary)) {
+  tibble()
+} else {
+  bed_availability$missing_site_summary |>
+    as_tibble() |>
+    mutate(
+      site_label = forcats::fct_reorder(site_label, missing_latest_days)
+    )
+}
+
+bed_site_capacity_summary <- if (is.null(bed_availability) || is.null(bed_availability$site_capacity_summary)) {
+  tibble()
+} else {
+  bed_availability$site_capacity_summary |>
+    as_tibble() |>
+    mutate(
+      population_group = factor(population_group, levels = population_order),
+      shelter_type = as.character(shelter_type),
+      beds = round(beds)
+    ) |>
+    arrange(population_group, desc(beds), agency, site_name)
+}
+
+bed_population_summary <- if (is.null(bed_availability)) {
+  tibble()
+} else {
+  bed_availability$population_summary |>
+    as_tibble() |>
+    mutate(
+      population_group = factor(population_group, levels = population_order),
+      avg_capacity = round(avg_capacity, 1),
+      avg_available_beds = round(avg_available_beds, 1),
+      avg_occupied_proxy = round(avg_occupied_proxy, 1),
+      avg_utilization_pct = round(avg_utilization_pct, 1),
+      min_available_beds = round(min_available_beds, 1),
+      max_available_beds = round(max_available_beds, 1)
+    ) |>
+    arrange(population_group)
+}
+
+bed_overall_summary <- if (is.null(bed_availability)) {
+  tibble()
+} else {
+  bed_availability$overall_summary |>
+    as_tibble() |>
+    mutate(
+      avg_capacity = round(avg_capacity, 1),
+      avg_available_beds = round(avg_available_beds, 1),
+      avg_occupied_proxy = round(avg_occupied_proxy, 1),
+      avg_utilization_pct = round(avg_utilization_pct, 1),
+      min_available_beds = round(min_available_beds, 1),
+      max_available_beds = round(max_available_beds, 1)
+    )
+}
+
+bed_overall_daily <- if (is.null(bed_availability) || is.null(bed_availability$overall_daily)) {
+  tibble()
+} else {
+  bed_availability$overall_daily |>
+    as_tibble() |>
+    arrange(date)
+}
+```
+
+```{r viz-spacer-bed-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r monthly-bed-group-sites-note, results='asis'}
+if (nrow(bed_site_capacity_summary) == 0) {
+  cat("No site-level bed roster is available for this period.")
+} else if (knitr::is_html_output()) {
+  group_tables <- lapply(
+    population_order,
+    function(group_name) {
+      group_tbl <- bed_site_capacity_summary |>
+        filter(population_group == group_name) |>
+        transmute(
+          Agency = agency,
+          Site = site_name,
+          `Shelter Type` = shelter_type,
+          Beds = beds
+        )
+
+      if (nrow(group_tbl) == 0) {
+        return(NULL)
+      }
+
+      table_html <- kable(
+        group_tbl,
+        format = "html",
+        format.args = list(big.mark = ",")
+      ) |>
+        kable_styling(
+          bootstrap_options = c("striped", "hover", "condensed"),
+          full_width = TRUE,
+          position = "left"
+        )
+
+      paste0(
+        '<p><strong>', htmltools::htmlEscape(group_name), '</strong></p>',
+        as.character(table_html)
+      )
+    }
+  )
+
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">What Sites Are Included in Each Bed Group?</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      paste(Filter(Negate(is.null), group_tables), collapse = ""),
+      '</div>',
+      '</details>'
+    )
+  )
+} else {
+  capsule("What Sites Are Included in Each Bed Group?", html_class = "caption")
+
+  for (group_name in population_order) {
+    group_tbl <- bed_site_capacity_summary |>
+      filter(population_group == group_name) |>
+      transmute(
+        Agency = agency,
+        Site = site_name,
+        `Shelter Type` = shelter_type,
+        Beds = beds
+      )
+
+    if (nrow(group_tbl) == 0) {
+      next
+    }
+
+    cat("\n\n")
+    cat("**", group_name, "**\n\n", sep = "")
+
+    if (knitr::is_latex_output()) {
+      print(
+        kable(
+          group_tbl,
+          format = "latex",
+          booktabs = TRUE,
+          format.args = list(big.mark = ",")
+        )
+      )
+    } else {
+      print(kable(group_tbl))
+    }
+  }
+}
+```
+
+```{r viz-spacer-bed-1b, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r viz-spacer-bed-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r month-capsule-bed-widget, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  cat(as.character(capsule(paste0("Daily Bed Activity by Group for ", report_period), html_class = "figure-title")))
+  cat('<p style="margin:0.35rem auto 0; max-width:900px; font-size:0.86rem; color:#5b655f;">Can&apos;t see the interactive chart? Open this report in your desktop browser.</p>')
+}
+```
+
+```{r monthly-bed-activity-widget-data, include=FALSE}
+bed_widget_groups <- population_order
+
+bed_widget_daily <- if (is.null(bed_availability) || is.null(bed_availability$population_daily)) {
+  tibble()
+} else {
+  bed_availability$population_daily |>
+    as_tibble() |>
+    mutate(population_group = as.character(population_group)) |>
+    filter(population_group %in% bed_widget_groups)
+}
+
+bed_widget_dates <- sort(unique(bed_widget_daily$date))
+
+bed_widget_payload <- if (length(bed_widget_dates) == 0) {
+  NULL
+} else {
+  completed_daily <- tidyr::expand_grid(
+    date = bed_widget_dates,
+    population_group = bed_widget_groups
+  ) |>
+    left_join(
+      bed_widget_daily |>
+        transmute(
+          date,
+          population_group,
+          total_capacity = round(capacity),
+          total_available_beds = round(available_beds),
+          estimated_occupied_beds = round(occupied_proxy),
+          utilization_pct = round(if_else(capacity > 0, occupied_proxy / capacity * 100, NA_real_), 1)
+        ),
+      by = c("date", "population_group")
+    ) |>
+    arrange(date, factor(population_group, levels = bed_widget_groups))
+
+  build_widget_series <- function(column) {
+    setNames(
+      lapply(
+        bed_widget_groups,
+        function(group_name) {
+          completed_daily |>
+            filter(population_group == group_name) |>
+            pull({{ column }}) |>
+            unname()
+        }
+      ),
+      bed_widget_groups
+    )
+  }
+
+  list(
+    dates = format(bed_widget_dates, "%b %d"),
+    full_dates = format(bed_widget_dates, "%b %d, %Y"),
+    groups = bed_widget_groups,
+    series = list(
+      estimated_occupied_beds = build_widget_series(estimated_occupied_beds),
+      total_available_beds = build_widget_series(total_available_beds),
+      total_capacity = build_widget_series(total_capacity),
+      utilization_pct = build_widget_series(utilization_pct)
+    )
+  )
+}
+
+bed_widget_dates_json <- if (is.null(bed_widget_payload)) NULL else {
+  jsonlite::toJSON(bed_widget_payload$dates, auto_unbox = TRUE, na = "null", null = "null")
+}
+
+bed_widget_series_json <- if (is.null(bed_widget_payload)) NULL else {
+  jsonlite::toJSON(bed_widget_payload, auto_unbox = TRUE, na = "null", null = "null")
+}
+
+bed_group_colors <- c(
+  "Men" = "#378ADD",
+  "Women" = "#1D9E75",
+  "Families" = "#D85A30",
+  "Men/Women" = "#7F77DD",
+  "Youth" = "#BA7517",
+  "DV" = "#D4537E",
+  "Low Barrier" = "#888780"
+)
+```
+
+```{r monthly-bed-activity-widget, results='asis'}
+if (is.null(bed_widget_payload)) {
+  cat("No daily bed-activity data is available for this period.")
+} else if (!knitr::is_html_output()) {
+  render_article_rhythm_block_start()
+  render_article_rhythm_label("PDF NOTE")
+  cat("The interactive daily bed-activity chart is available in the HTML version of this report.")
+  render_article_rhythm_block_end()
+} else {
+  invisible(NULL)
+}
+```
+
+```{r monthly-bed-activity-widget-html, results='asis'}
+if (is.null(bed_widget_payload) || !knitr::is_html_output()) {
+  invisible(NULL)
+} else {
+  widget_template <- readLines(here::here("assets-root", "bed_chart_widget.html"), warn = FALSE)
+  widget_html <- paste(widget_template, collapse = "\n")
+  widget_html <- gsub("__DATES_JSON__", bed_widget_dates_json, widget_html, fixed = TRUE)
+  widget_html <- gsub("__SERIES_JSON__", bed_widget_series_json, widget_html, fixed = TRUE)
+  cat(widget_html)
+}
+```
+
+```{r viz-spacer-bed-site-widget, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r month-capsule-bed-site-widget, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  cat(as.character(capsule(paste0("Daily Bed Activity by Site for ", report_period), html_class = "figure-title")))
+}
+```
+
+```{r monthly-bed-site-widget-data, include=FALSE}
+bed_site_widget_daily <- if (is.null(bed_availability) || is.null(bed_availability$site_daily)) {
+  tibble()
+} else {
+  bed_availability$site_daily |>
+    as_tibble() |>
+    mutate(
+      population_group = as.character(population_group),
+      shelter_type = as.character(shelter_type)
+    ) |>
+    filter(population_group %in% population_order)
+}
+
+bed_site_widget_dates <- sort(unique(bed_site_widget_daily$date))
+
+bed_site_widget_payload <- if (length(bed_site_widget_dates) == 0) {
+  NULL
+} else {
+  site_groups <- lapply(
+    population_order,
+    function(group_name) {
+      group_sites <- bed_site_widget_daily |>
+        filter(population_group == group_name) |>
+        group_by(site_id, agency, site_name, shelter_type) |>
+        summarize(
+          beds = max(capacity, na.rm = TRUE),
+          .groups = "drop"
+        ) |>
+        mutate(
+          beds = if_else(is.infinite(beds), NA_real_, beds),
+          label = paste0(agency, ", ", site_name)
+        ) |>
+        arrange(desc(beds), agency, site_name)
+
+      if (nrow(group_sites) == 0) {
+        return(NULL)
+      }
+
+      sites <- lapply(
+        seq_len(nrow(group_sites)),
+        function(i) {
+          site_row <- group_sites[i, ]
+
+          site_series <- tidyr::tibble(date = bed_site_widget_dates) |>
+            left_join(
+              bed_site_widget_daily |>
+                filter(
+                  population_group == group_name,
+                  site_id == site_row$site_id
+                ) |>
+                transmute(
+                  date,
+                  total_capacity = round(capacity),
+                  total_available_beds = round(available_beds),
+                  estimated_occupied_beds = round(occupied_proxy),
+                  latest_missing = latest_missing
+                ),
+              by = "date"
+            )
+
+          list(
+            id = as.character(site_row$site_id),
+            label = site_row$label,
+            agency = site_row$agency,
+            site_name = site_row$site_name,
+            shelter_type = site_row$shelter_type,
+            beds = if (is.na(site_row$beds)) NULL else round(site_row$beds),
+            series = list(
+              total_capacity = site_series$total_capacity,
+              total_available_beds = site_series$total_available_beds,
+              estimated_occupied_beds = site_series$estimated_occupied_beds,
+              latest_missing = site_series$latest_missing
+            )
+          )
+        }
+      )
+
+      list(
+        name = group_name,
+        sites = sites
+      )
+    }
+  )
+
+  list(
+    dates = format(bed_site_widget_dates, "%b %d"),
+    full_dates = format(bed_site_widget_dates, "%b %d, %Y"),
+    groups = Filter(Negate(is.null), site_groups)
+  )
+}
+
+bed_site_widget_payload_json <- if (is.null(bed_site_widget_payload)) NULL else {
+  jsonlite::toJSON(bed_site_widget_payload, auto_unbox = TRUE, na = "null", null = "null")
+}
+```
+
+```{r monthly-bed-site-widget, results='asis'}
+if (nrow(bed_site_widget_daily) == 0 || is.null(bed_site_widget_payload_json)) {
+  cat("No site-level daily bed data is available for this period.")
+} else if (!knitr::is_html_output()) {
+  render_article_rhythm_block_start()
+  render_article_rhythm_label("PDF NOTE")
+  cat("The interactive daily site-level bed drilldown is available in the HTML version of this report.")
+  render_article_rhythm_block_end()
+} else {
+  widget_template <- readLines(here::here("assets-root", "bed_site_widget.html"), warn = FALSE)
+  widget_html <- paste(widget_template, collapse = "\n")
+  widget_html <- gsub("__SITE_PAYLOAD_JSON__", bed_site_widget_payload_json, widget_html, fixed = TRUE)
+  cat(widget_html)
+}
+```
+
+```{r monthly-bed-activity-pdf-open-title, results='asis'}
+if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
+  capsule(paste0("Open Beds by Group for ", report_period), html_class = "caption")
+}
+```
+
+```{r monthly-bed-activity-pdf-open-all, fig.width=9, fig.height=4.8, out.width="100%", fig.align="center"}
+if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
+  open_beds_all <- bed_widget_daily |>
+    mutate(population_group = factor(population_group, levels = population_order))
+
+  ggplot(
+    open_beds_all,
+    aes(x = date, y = available_beds, color = population_group, group = population_group)
+  ) +
+    geom_line(linewidth = 0.8) +
+    scale_color_manual(values = bed_group_colors, drop = FALSE) +
+    scale_x_date(date_breaks = "1 week", date_labels = "%b %d") +
+    labs(x = NULL, y = "Open beds", color = "Group") +
+    theme_minimal(base_size = 10.5) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
+```
+
+```{r monthly-bed-activity-pdf-open-no-families-title, results='asis'}
+if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
+  render_article_rhythm_block_start()
+  render_article_rhythm_label("WHY FAMILIES ARE FILTERED OUT")
+  cat("Families have a much larger bed count than the other groups, which compresses the scale and makes day-to-day changes harder to see. This second view removes Families so the remaining groups are easier to compare.")
+  render_article_rhythm_block_end()
+
+  capsule(paste0("Open Beds by Group for ", report_period, " (Excluding Families)"), html_class = "caption")
+}
+```
+
+```{r monthly-bed-activity-pdf-open-no-families, fig.width=9, fig.height=4.8, out.width="100%", fig.align="center"}
+if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
+  open_beds_no_families <- bed_widget_daily |>
+    filter(population_group != "Families") |>
+    mutate(population_group = factor(population_group, levels = setdiff(population_order, "Families")))
+
+  ggplot(
+    open_beds_no_families,
+    aes(x = date, y = available_beds, color = population_group, group = population_group)
+  ) +
+    geom_line(linewidth = 0.8) +
+    scale_color_manual(values = bed_group_colors[setdiff(names(bed_group_colors), "Families")], drop = FALSE) +
+    scale_x_date(date_breaks = "1 week", date_labels = "%b %d") +
+    labs(x = NULL, y = "Open beds", color = "Group") +
+    theme_minimal(base_size = 10.5) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
+```
+
+```{r viz-spacer-bed-widget-note, results='asis', echo=FALSE}
+spacer("md")
+```
+
+```{r monthly-bed-overall-note, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">How Occupied Beds are Estimated</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p>We are not reading an explicit occupied-beds field from the DFSS CSV itself.</p>',
+      '<p>Instead, the report estimates <strong>Occupied Beds*</strong> as <strong>Total Capacity minus Open Beds</strong>, where <strong>Open Beds</strong> comes from the latest reported open-bed count (<strong>Shift Latest Count</strong>) for each site on each observed day.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+} else {
+  render_viz_note_fallback(
+    "How Occupied Beds are Estimated",
+    "We are not reading an explicit occupied-beds field from the DFSS CSV itself.",
+    "Instead, the report estimates Occupied Beds* as Total Capacity minus Open Beds, where Open Beds comes from the latest reported open-bed count (Shift Latest Count) for each site on each observed day.",
+    "This calculation relies on reported total capacity and open-bed counts from the DFSS CSV."
+  )
+}
+```
+
+```{r viz-spacer-bed-5, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r month-capsule-bed-table, results='asis', echo=FALSE}
+capsule(paste0("Averages by Group for ", report_period), html_class = "figure-title")
+```
+
+```{r monthly-bed-population-table, results='asis'}
+if (nrow(bed_population_summary) == 0) {
+  cat("No group bed-availability summary is available for this period.")
+} else {
+  display_tbl <- bed_population_summary |>
+    transmute(
+      population_group,
+      capacity = round(avg_capacity),
+      available_beds = round(avg_available_beds),
+      occupied_proxy = round(avg_occupied_proxy),
+      utilization_pct = round(avg_utilization_pct, 1)
+    ) |>
+    mutate(population_group = factor(population_group, levels = population_order)) |>
+    arrange(population_group) |>
+    transmute(
+      Group = population_group,
+      `Avg. Open Beds` = available_beds,
+      `Avg. Occupied Beds*` = occupied_proxy,
+      `Avg. Total Capacity` = capacity,
+      `Utilization %` = utilization_pct
+    )
+
+  if (knitr::is_latex_output()) {
+    print(
+      kable(
+        display_tbl,
+        format = "latex",
+        booktabs = TRUE,
+        format.args = list(big.mark = ",")
+      )
+    )
+  } else {
+    print(
+      kable(
+        display_tbl,
+        format = "html",
+        format.args = list(big.mark = ",")
+      ) |>
+        kable_styling(
+          bootstrap_options = c("striped", "hover", "condensed"),
+          full_width = TRUE,
+          position = "left"
+        )
+    )
+  }
+}
+```
+
+```{r viz-spacer-bed-3, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r month-capsule-bed-overall, results='asis', echo=FALSE}
+capsule(paste0("Highest and Lowest Availability for ", report_period), html_class = "figure-title")
+```
+
+```{r monthly-bed-overall-table, results='asis'}
+if (nrow(bed_overall_daily) == 0) {
+  cat("No overall bed-availability snapshot is available for this period.")
+} else {
+  highest_snapshot <- bed_overall_daily |>
+    filter(available_beds == max(available_beds, na.rm = TRUE)) |>
+    slice_head(n = 1) |>
+    mutate(snapshot = "Highest-availability day")
+
+  lowest_snapshot <- bed_overall_daily |>
+    filter(available_beds == min(available_beds, na.rm = TRUE)) |>
+    slice_head(n = 1) |>
+    mutate(snapshot = "Lowest-availability day")
+
+  overall_tbl <- bind_rows(highest_snapshot, lowest_snapshot) |>
+    distinct(snapshot, .keep_all = TRUE) |>
+    transmute(
+      Metric = snapshot,
+      Date = format(date, "%B %d, %Y"),
+      `Open Beds` = round(available_beds),
+      `Occupied Beds*` = round(occupied_proxy),
+      `Total Capacity` = round(capacity),
+      `Utilization %` = round(if_else(capacity > 0, occupied_proxy / capacity * 100, NA_real_), 1)
+    )
+
+  if (knitr::is_latex_output()) {
+    print(
+      kable(
+        overall_tbl,
+        format = "latex",
+        booktabs = TRUE,
+        format.args = list(big.mark = ",")
+      )
+    )
+  } else {
+    print(
+      kable(
+        overall_tbl,
+        format = "html",
+        format.args = list(big.mark = ",")
+      ) |>
+        kable_styling(
+          bootstrap_options = c("striped", "hover", "condensed"),
+          full_width = TRUE,
+          position = "left"
+        )
+    )
+  }
+}
+```
+
+```{r viz-spacer-bed-4, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r month-capsule-bed-missing, results='asis', echo=FALSE}
+capsule(paste0("Sites That Missed Bed Counts for ", report_period), html_class = "figure-title")
+```
+
+```{r monthly-bed-missing-chart, fig.width=9, fig.height=5.8, out.width="100%", fig.align="center"}
+if (nrow(bed_missing_site_summary) == 0) {
+  plot.new()
+  text(0.5, 0.5, "No sites were missing latest counts in this period.")
+} else {
+  ggplot(
+    bed_missing_site_summary,
+    aes(x = missing_latest_days, y = forcats::fct_rev(site_label))
+  ) +
+    geom_col(width = 0.72, fill = "#DC8616") +
+    scale_x_continuous(
+      breaks = scales::breaks_width(1),
+      labels = scales::comma
+    ) +
+    labs(
+      x = "Days with missing latest counts",
+      y = NULL
+    ) +
+    theme_minimal(base_size = 11) +
+    theme(
+      panel.grid.minor = element_blank()
+    )
+}
+```
+
+</div>

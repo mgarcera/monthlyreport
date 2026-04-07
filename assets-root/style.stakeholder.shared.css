@@ -1066,12 +1066,18 @@
   font-style: italic;
 }
 
-/* Article-style readability enhancements for monthly section 5 */
+/* Article-style readability enhancements for monthly sections 1, 2, and 5 */
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance > .article-rhythm-block,
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance > .section-readtime,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance > .article-rhythm-block,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance > .section-readtime,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance > .article-rhythm-block,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance > .section-readtime {
   margin-left: 0;
 }
 
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance .section-readtime,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance .section-readtime,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance .section-readtime {
   margin: 0.15rem 0 0.75rem;
   color: #607289;
@@ -1079,6 +1085,8 @@
   font-style: italic;
 }
 
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance .article-rhythm-block,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance .article-rhythm-block,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance .article-rhythm-block {
   margin-bottom: 1.4rem;
   background: #f3f5f8;
@@ -1087,6 +1095,8 @@
   padding: 0.85rem 0.95rem 0.9rem;
 }
 
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance .article-rhythm-label,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance .article-rhythm-label,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance .article-rhythm-label {
   margin: 1rem 0 0.35rem;
   color: #16324c;
@@ -1096,16 +1106,69 @@
   text-transform: uppercase;
 }
 
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance .article-rhythm-block > .article-rhythm-label:first-child,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance .article-rhythm-block > .article-rhythm-label:first-child,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance .article-rhythm-block > .article-rhythm-label:first-child {
   margin-top: 0;
 }
 
+.book .book-body .page-wrapper .page-inner .section.level1#month-at-a-glance p,
+.book .book-body .page-wrapper .page-inner .section.level1#compliance p,
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance p {
   line-height: 1.72;
 }
 
 .book .book-body .page-wrapper .page-inner .section.level1#shift-performance .article-full-span {
   margin: 0.2rem 0 1.35rem;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance .shift-outcome-table-wrap {
+  margin: 0.2rem 0 1.35rem;
+  overflow-x: auto;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table {
+  width: 100% !important;
+  table-layout: auto !important;
+  border-collapse: collapse;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th,
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td {
+  padding: 0.65rem 0.85rem;
+  vertical-align: top;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th {
+  white-space: nowrap !important;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th:first-child,
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td:first-child {
+  width: 38%;
+  min-width: 11rem;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td:first-child {
+  white-space: normal !important;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th:nth-child(2),
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th:nth-child(3),
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th:nth-child(4),
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td:nth-child(2),
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td:nth-child(3),
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td:nth-child(4) {
+  width: 16%;
+}
+
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table th:last-child,
+.book .book-body .page-wrapper .page-inner .section.level1#shift-performance table.shift-outcome-table td:last-child {
+  width: 6%;
+  min-width: 3.75rem;
+  white-space: nowrap !important;
 }
 
 /* Article-style readability enhancements for monthly section 6 */
