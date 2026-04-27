@@ -123,6 +123,97 @@ render_article_rhythm_label <- function(label) {
   }
 }
 
+render_plain_intro <- function(title, body) {
+  if (knitr::is_html_output()) {
+    cat(
+      paste0(
+        '<div class="plain-intro-block">',
+        '<p class="plain-intro-title"><strong>', htmltools::htmlEscape(title), '</strong></p>',
+        '<p class="plain-intro-body">', htmltools::htmlEscape(body), '</p>',
+        '</div>'
+      )
+    )
+  } else if (knitr::is_latex_output()) {
+    cat(
+      "\\par\\noindent\\textbf{", latex_escape(title), "}\\par\n",
+      latex_escape(body), "\n",
+      sep = ""
+    )
+  } else {
+    cat("**", title, "**\n\n", body, "\n", sep = "")
+  }
+}
+
+render_guided_nav <- function(tabs, aria_label) {
+  if (!knitr::is_html_output()) {
+    return(invisible(NULL))
+  }
+
+  button_html <- vapply(
+    seq_along(tabs),
+    function(i) {
+      tab <- tabs[[i]]
+      classes <- c("guided-nav__btn")
+      if (i == 1) {
+        classes <- c(classes, "is-active")
+      }
+
+      sprintf(
+        '<button type="button" class="%s" data-guided-target="%s" aria-pressed="%s">%s</button>',
+        paste(classes, collapse = " "),
+        htmltools::htmlEscape(tab$target),
+        if (i == 1) "true" else "false",
+        htmltools::htmlEscape(tab$label)
+      )
+    },
+    character(1)
+  )
+
+  cat(
+    sprintf(
+      '<div class="guided-nav" role="tablist" aria-label="%s">%s</div>',
+      htmltools::htmlEscape(aria_label),
+      paste(button_html, collapse = "")
+    )
+  )
+}
+
+render_guided_module_start <- function(step, label, extra_classes = NULL) {
+  if (!knitr::is_html_output()) {
+    return(invisible(NULL))
+  }
+
+  classes <- c("guided-module", extra_classes)
+  cat(
+    sprintf(
+      '<div class="%s" data-guided-step="%s" data-guided-label="%s">',
+      paste(classes, collapse = " "),
+      htmltools::htmlEscape(step),
+      htmltools::htmlEscape(label)
+    )
+  )
+}
+
+render_guided_module_end <- function() {
+  if (knitr::is_html_output()) {
+    cat('</div>')
+  }
+}
+
+render_guided_section_script <- function(section_id, initial_step) {
+  if (!knitr::is_html_output()) {
+    return(invisible(NULL))
+  }
+
+  cat(
+    sprintf(
+      '<script>(function(){if(!window.initGuidedSection){window.initGuidedSection=function(sectionSelector,initialStep){const section=document.querySelector(sectionSelector);if(!section||section.dataset.guidedInitialized==="true")return;const nav=section.querySelector(".guided-nav");const modules=Array.from(section.querySelectorAll(".guided-module[data-guided-step]"));if(!nav||modules.length===0)return;section.classList.add("guided-enabled");section.dataset.guidedInitialized="true";function setActive(step){modules.forEach((module)=>{const active=module.dataset.guidedStep===step;module.classList.toggle("is-active",active);module.classList.toggle("is-collapsed",!active);});nav.querySelectorAll(".guided-nav__btn").forEach((btn)=>{const active=btn.dataset.guidedTarget===step;btn.classList.toggle("is-active",active);btn.setAttribute("aria-pressed",active?"true":"false");});}nav.addEventListener("click",(event)=>{const btn=event.target.closest(".guided-nav__btn");if(!btn)return;setActive(btn.dataset.guidedTarget);});setActive(initialStep||modules[0].dataset.guidedStep);};}window.initGuidedSection(".section.level1#%s","%s");})();</script>',
+      htmltools::htmlEscape(section_id),
+      htmltools::htmlEscape(initial_step)
+    )
+  )
+}
+
 render_deliverables_list <- function(titles, descriptions) {
   stopifnot(length(titles) == length(descriptions))
 

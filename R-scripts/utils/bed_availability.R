@@ -35,6 +35,387 @@ parse_bed_numeric <- function(x) {
   as.numeric(out)
 }
 
+clean_bed_note_text <- function(x) {
+  out <- ifelse(is.na(x), "", x)
+  out <- trimws(out)
+  out[out == ""] <- NA_character_
+  out
+}
+
+normalize_bed_hours_note <- function(x) {
+  out <- ifelse(is.na(x), "", x)
+  out <- gsub("[\r\n\t]+", " ", out)
+  out <- gsub("\\s+", " ", out)
+  out <- trimws(out)
+  out[out == ""] <- NA_character_
+  out
+}
+
+extract_bed_time_range <- function(note_text) {
+  if (is.na(note_text) || !nzchar(note_text)) {
+    return(list(open_time = NA_character_, close_time = NA_character_))
+  }
+
+  pattern <- "([0-9]{1,2}(?::[0-9]{2})?\\s*[AaPp][Mm])\\s*-\\s*([0-9]{1,2}(?::[0-9]{2})?\\s*[AaPp][Mm])"
+  match <- regexec(pattern, note_text, perl = TRUE)
+  pieces <- regmatches(note_text, match)[[1]]
+
+  if (length(pieces) < 3) {
+    return(list(open_time = NA_character_, close_time = NA_character_))
+  }
+
+  list(
+    open_time = toupper(gsub("\\s+", "", pieces[2])),
+    close_time = toupper(gsub("\\s+", "", pieces[3]))
+  )
+}
+
+classify_bed_operating_pattern <- function(note_text) {
+  note_lower <- tolower(note_text)
+
+  has_overnight_only <- grepl("overnight\\s*only", note_lower)
+  has_open_close <- grepl("open\\s*[0-9]", note_lower) ||
+    grepl("[0-9]{1,2}(?::[0-9]{2})?\\s*[ap]m\\s*-\\s*[0-9]{1,2}(?::[0-9]{2})?\\s*[ap]m", note_lower, perl = TRUE)
+  has_weekday_weekend <- grepl("weekdays", note_lower) && grepl("weekends", note_lower)
+  has_24_7 <- grepl("24/7|24\\s*/\\s*7|24 hour|24hr", note_lower)
+
+  operating_pattern <- if (has_weekday_weekend && has_24_7) {
+    "weekday_weekend_split"
+  } else if (has_overnight_only && has_open_close) {
+    "overnight_only_window"
+  } else if (has_open_close) {
+    "open_close_window"
+  } else if (has_overnight_only) {
+    "overnight_only"
+  } else {
+    "unparsed_limited_hours"
+  }
+
+  weekend_pattern <- if (has_weekday_weekend && has_24_7) "24/7 on weekends" else NA_character_
+
+  list(
+    operating_pattern = operating_pattern,
+    weekend_pattern = weekend_pattern
+  )
+}
+
+derive_bed_operating_hours_display <- function(hours_note_raw, operating_pattern, open_time, close_time, weekend_pattern) {
+  if (!is.na(open_time) && !is.na(close_time) && !is.na(weekend_pattern) && operating_pattern == "weekday_weekend_split") {
+    return(paste0(open_time, " to ", close_time, " on weekdays; ", weekend_pattern))
+  }
+
+  if (!is.na(open_time) && !is.na(close_time)) {
+    return(paste0(open_time, " to ", close_time))
+  }
+
+  if (!is.na(operating_pattern) && operating_pattern == "overnight_only") {
+    return("Overnight only")
+  }
+
+  if (!is.na(hours_note_raw) && nzchar(hours_note_raw)) {
+    return(hours_note_raw)
+  }
+
+  NA_character_
+}
+
+BED_FOLLOW_UP_NOTE_TAG_ORDER <- c(
+  "Bed count unavailable",
+  "Agency did not answer",
+  "No answer",
+  "Contact attempted",
+  "Voicemail / phone issue",
+  "Prior count unknown",
+  "Opens later"
+)
+
+derive_bed_follow_up_tags <- function(note_text_lower) {
+  if (is.na(note_text_lower) || !nzchar(note_text_lower)) {
+    return(character(0))
+  }
+
+  tags <- character(0)
+
+  if (grepl("bed count not available|not available till|not available until|delayed", note_text_lower)) {
+    tags <- c(tags, "Bed count unavailable")
+  }
+
+  if (grepl("agency did not answer|shelter did not answer", note_text_lower)) {
+    tags <- c(tags, "Agency did not answer")
+  }
+
+  if (grepl("(^|[^a-z])no answer([^a-z]|$)|no answers from shelter|no answer from shelter|called no answer", note_text_lower, perl = TRUE)) {
+    tags <- c(tags, "No answer")
+  }
+
+  if (grepl("attempted to contact|attempted to call|attempted to make contact|attempt made by ash", note_text_lower)) {
+    tags <- c(tags, "Contact attempted")
+  }
+
+  if (grepl("voicemail|vm left|no ring|phone not in service|phone out of service|unable to reach", note_text_lower)) {
+    tags <- c(tags, "Voicemail / phone issue")
+  }
+
+  if (grepl("unaware of prior bed count|unaware of prior bed counts|unaware of bed count prior to shift|reporting last bed count per star dispatcher", note_text_lower)) {
+    tags <- c(tags, "Prior count unknown")
+  }
+
+  if (grepl("opens tonight|opens at|shelter opens at", note_text_lower)) {
+    tags <- c(tags, "Opens later")
+  }
+
+  tags <- unique(tags)
+  tags[order(match(tags, BED_FOLLOW_UP_NOTE_TAG_ORDER))]
+}
+
+format_bed_follow_up_tags <- function(tags) {
+  tags <- unique(stats::na.omit(tags))
+  tags <- tags[nzchar(tags)]
+
+  if (length(tags) == 0) {
+    return(NA_character_)
+  }
+
+  ordered <- tags[order(match(tags, BED_FOLLOW_UP_NOTE_TAG_ORDER))]
+  paste(ordered, collapse = " || ")
+}
+
+format_bed_follow_up_summary <- function(tag_string) {
+  if (is.na(tag_string) || !nzchar(tag_string)) {
+    return(NA_character_)
+  }
+
+  tags <- trimws(unlist(strsplit(tag_string, "\\|\\|", perl = TRUE)))
+  tags <- tags[nzchar(tags)]
+
+  if (length(tags) == 0) {
+    return(NA_character_)
+  }
+
+  paste0("DFSS notes mention: ", paste(tags, collapse = "; "), ".")
+}
+
+infer_bed_site_exceptions <- function(filtered_dt) {
+  if (is.null(filtered_dt) || nrow(filtered_dt) == 0) {
+    return(data.table::data.table())
+  }
+
+  notes_by_site <- filtered_dt[, .(
+    shelter_type = as.character(first(shelter_type)),
+    site_note_text = paste(unique(stats::na.omit(site_notes)), collapse = " || "),
+    note_blob = paste(
+      unique(stats::na.omit(c(site_notes, shift_1_notes, shift_2_notes, shift_3_notes))),
+      collapse = " || "
+    )
+  ), by = .(site_id, agency, site_name, population_group)]
+
+  if (nrow(notes_by_site) == 0) {
+    return(notes_by_site)
+  }
+
+  notes_by_site[, note_blob_lower := tolower(note_blob)]
+  notes_by_site[, has_limited_hours_note := grepl("overnight\\s*only|open\\s*[0-9].*only", note_blob_lower)]
+  notes_by_site[, has_delay_note := grepl("bed count not available|not available till|not available until|delayed", note_blob_lower)]
+  notes_by_site[, has_no_answer_note := grepl("did not answer|no answer", note_blob_lower)]
+  notes_by_site[, has_seasonal_context := shelter_type == "Seasonal Shelter" | grepl("available until", note_blob_lower)]
+  notes_by_site[, has_decompression_note := grepl("decompress", note_blob_lower)]
+  notes_by_site[, note_tags := vapply(note_blob_lower, function(x) {
+    format_bed_follow_up_tags(derive_bed_follow_up_tags(x))
+  }, character(1))]
+  notes_by_site[, has_follow_up_note := !is.na(note_tags) & nzchar(note_tags)]
+  notes_by_site[, note_summary := vapply(note_tags, format_bed_follow_up_summary, character(1))]
+  notes_by_site[, hours_note_raw := fifelse(
+    !is.na(site_note_text) & nzchar(site_note_text),
+    normalize_bed_hours_note(site_note_text),
+    normalize_bed_hours_note(note_blob)
+  )]
+
+  parsed_hours <- lapply(notes_by_site$hours_note_raw, extract_bed_time_range)
+  pattern_info <- lapply(notes_by_site$hours_note_raw, classify_bed_operating_pattern)
+  notes_by_site[, open_time := vapply(parsed_hours, function(x) x$open_time, character(1))]
+  notes_by_site[, close_time := vapply(parsed_hours, function(x) x$close_time, character(1))]
+  notes_by_site[, operating_pattern := vapply(pattern_info, function(x) x$operating_pattern, character(1))]
+  notes_by_site[, weekend_pattern := vapply(pattern_info, function(x) {
+    if (is.null(x$weekend_pattern) || length(x$weekend_pattern) == 0) NA_character_ else x$weekend_pattern
+  }, character(1))]
+  notes_by_site[, operating_hours_display := mapply(
+    derive_bed_operating_hours_display,
+    hours_note_raw,
+    operating_pattern,
+    open_time,
+    close_time,
+    weekend_pattern,
+    USE.NAMES = FALSE
+  )]
+
+  notes_by_site[, exception_type := fifelse(
+    has_decompression_note,
+    "Decompression",
+    fifelse(
+      has_limited_hours_note,
+      "Limited-hours reporting",
+      fifelse(
+        has_follow_up_note,
+        "Note-based review",
+        fifelse(
+          has_seasonal_context,
+          "Seasonal context",
+          NA_character_
+        )
+      )
+    )
+  )]
+
+  notes_by_site[, affects := fifelse(
+    has_decompression_note,
+    "Open-bed interpretation; Occupied Beds*",
+    fifelse(
+      has_limited_hours_note,
+      "Blank-count review",
+      fifelse(
+        has_follow_up_note,
+        "Blank-count review",
+        fifelse(
+          has_seasonal_context,
+          "Interpretation",
+          "Blank-count review"
+        )
+      )
+    )
+  )]
+
+  notes_by_site[, blank_latest_count_treatment := fifelse(
+    has_limited_hours_note,
+    "exclude_for_limited_hours_site",
+    "requires_review"
+  )]
+
+  notes_by_site[, occupied_calc_valid := !has_decompression_note]
+  notes_by_site[, special_condition_type := fifelse(has_decompression_note, "decompression", fifelse(has_seasonal_context, "seasonal", NA_character_))]
+  notes_by_site[, rule_label := fifelse(
+    has_limited_hours_note,
+    "Exclude outside limited operating hours",
+    fifelse(
+      has_follow_up_note,
+      "Review portal notes",
+      "Requires manual review"
+    )
+  )]
+
+  notes_by_site[, comments := fifelse(
+    has_decompression_note,
+    "Portal notes indicate decompression or a special operating change, so Occupied Beds* may not match the true census.",
+    fifelse(
+      has_limited_hours_note,
+      "Blanks outside these operating hours are excluded from review.",
+      fifelse(
+        has_follow_up_note,
+        note_summary,
+        fifelse(
+          has_seasonal_context,
+          "Seasonal shelter context was identified in the DFSS source and may affect how blanks are interpreted.",
+          "Blank latest counts remain after automated rules are applied and may require follow-up."
+        )
+      )
+    )
+  )]
+
+  notes_by_site[, .(
+    site_id,
+    agency,
+    site_name,
+    population_group,
+    exception_type,
+    affects,
+    blank_latest_count_treatment,
+    occupied_calc_valid,
+    special_condition_type,
+    rule_label,
+    comments,
+    note_tags,
+    hours_note_raw,
+    operating_pattern,
+    open_time,
+    close_time,
+    weekend_pattern,
+    operating_hours_display
+  )]
+}
+
+summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
+  if (is.null(site_daily_dt) || nrow(site_daily_dt) == 0) {
+    return(data.table::data.table())
+  }
+
+  anomalies <- data.table::copy(site_daily_dt)
+  data.table::setorder(anomalies, site_id, population_group, date)
+
+  anomalies[, `:=`(
+    prior_date = shift(date),
+    prior_available_beds = shift(available_beds)
+  ), by = .(site_id, population_group)]
+
+  anomalies[, `:=`(
+    day_gap = as.integer(date - prior_date),
+    open_bed_change = available_beds - prior_available_beds
+  )]
+
+  anomalies[, open_bed_change_abs := abs(open_bed_change)]
+  anomalies[, open_bed_change_pct := fifelse(
+    !is.na(prior_available_beds) & prior_available_beds > 0,
+    (open_bed_change / prior_available_beds) * 100,
+    NA_real_
+  )]
+  anomalies[, open_bed_change_pct_abs := abs(open_bed_change_pct)]
+
+  anomalies <- anomalies[
+    !is.na(prior_date) &
+      day_gap == 1L &
+      (
+        open_bed_change_abs >= 100 |
+          (open_bed_change_abs >= 50 & open_bed_change_pct_abs >= 50)
+      )
+  ]
+
+  if (nrow(anomalies) == 0) {
+    return(anomalies)
+  }
+
+  anomalies[, anomaly_type := fifelse(
+    open_bed_change < 0,
+    "Large drop in open beds",
+    "Large increase in open beds"
+  )]
+
+  anomalies[, review_note := fifelse(
+    !is.na(special_condition_type) & special_condition_type == "decompression",
+    "Special site context may affect interpretation of this change.",
+    "Large day-over-day open-bed changes may reflect operational changes, reporting shifts, or source-data anomalies and should be reviewed."
+  )]
+
+  anomalies[, site_label := paste0(agency, ", ", site_name, " (", population_group, ")")]
+  data.table::setorder(anomalies, -open_bed_change_abs, date, site_name)
+
+  anomalies[, .(
+    site_id,
+    agency,
+    site_name,
+    population_group,
+    site_label,
+    prior_date,
+    date,
+    prior_available_beds,
+    available_beds,
+    open_bed_change,
+    open_bed_change_abs,
+    open_bed_change_pct,
+    anomaly_type,
+    occupied_calc_valid,
+    special_condition_type,
+    review_note
+  )]
+}
+
 read_bed_availability_data <- function(csv_path) {
   if (is.null(csv_path) || !nzchar(csv_path) || !file.exists(csv_path)) {
     warning("Bed availability CSV not found: ", csv_path)
@@ -52,7 +433,11 @@ read_bed_availability_data <- function(csv_path) {
       "Site ID",
       "Site Name",
       "Agency",
-      "Address"
+      "Address",
+      "Site Notes",
+      "Shift 1 Notes",
+      "Shift 2 Notes",
+      "Shift 3 Notes"
     ),
     na.strings = c("", "NA")
   )
@@ -68,7 +453,11 @@ read_bed_availability_data <- function(csv_path) {
       "Site ID",
       "Site Name",
       "Agency",
-      "Address"
+      "Address",
+      "Site Notes",
+      "Shift 1 Notes",
+      "Shift 2 Notes",
+      "Shift 3 Notes"
     ),
     new = c(
       "date",
@@ -79,11 +468,22 @@ read_bed_availability_data <- function(csv_path) {
       "site_id",
       "site_name",
       "agency",
-      "address"
+      "address",
+      "site_notes",
+      "shift_1_notes",
+      "shift_2_notes",
+      "shift_3_notes"
     )
   )
 
   dt[, date := as.Date(date, format = "%m/%d/%Y")]
+  dt[, site_id := as.character(site_id)]
+  dt[, agency := trimws(as.character(agency))]
+  dt[, site_name := trimws(as.character(site_name))]
+  dt[, site_notes := clean_bed_note_text(site_notes)]
+  dt[, shift_1_notes := clean_bed_note_text(shift_1_notes)]
+  dt[, shift_2_notes := clean_bed_note_text(shift_2_notes)]
+  dt[, shift_3_notes := clean_bed_note_text(shift_3_notes)]
   dt[, capacity := parse_bed_numeric(capacity)]
   dt[, shift_latest_count := parse_bed_numeric(shift_latest_count)]
   dt[, population_group := normalize_bed_population(population_raw)]
@@ -115,6 +515,38 @@ summarize_bed_availability <- function(bed_dt, report_type, report_period = NULL
   if (nrow(filtered) == 0) {
     return(NULL)
   }
+
+  site_exceptions <- infer_bed_site_exceptions(filtered)
+  exceptions_dt <- data.table::as.data.table(site_exceptions)
+  filtered[, site_id := as.character(site_id)]
+  filtered[, agency := trimws(as.character(agency))]
+  filtered[, site_name := trimws(as.character(site_name))]
+  filtered[, population_group := as.character(population_group)]
+  if (nrow(exceptions_dt) > 0) {
+    filtered <- merge(
+      filtered,
+      exceptions_dt,
+      by = c("site_id", "agency", "site_name", "population_group"),
+      all.x = TRUE,
+      sort = FALSE
+    )
+  } else {
+    filtered[, `:=`(
+      exception_type = NA_character_,
+      affects = NA_character_,
+      blank_latest_count_treatment = NA_character_,
+      occupied_calc_valid = TRUE,
+      special_condition_type = NA_character_,
+      rule_label = NA_character_,
+      comments = NA_character_
+    )]
+  }
+
+  filtered[, latest_missing_requires_review := fifelse(
+    !latest_missing,
+    FALSE,
+    fifelse(blank_latest_count_treatment == "exclude_for_limited_hours_site", FALSE, TRUE)
+  )]
 
   period_start <- if (identical(report_type, "all")) min(filtered$date, na.rm = TRUE) else {
     get_period_start(report_type, report_period, report_year)
@@ -208,16 +640,24 @@ summarize_bed_availability <- function(bed_dt, report_type, report_period = NULL
     capacity = sum(capacity, na.rm = TRUE),
     available_beds = sum(available_beds, na.rm = TRUE),
     occupied_proxy = sum(occupied_proxy, na.rm = TRUE),
-    latest_missing = any(latest_missing)
+    latest_missing = any(latest_missing),
+    occupied_calc_valid = all(is.na(occupied_calc_valid) | occupied_calc_valid),
+    special_condition_type = {
+      vals <- unique(stats::na.omit(special_condition_type))
+      if (length(vals) == 0) NA_character_ else vals[[1]]
+    }
   ), by = .(date, population_group, site_id, agency, site_name, shelter_type)]
 
   setorder(site_daily, population_group, agency, site_name, date)
 
-  missing_site_summary <- filtered[latest_missing == TRUE, .(
+  site_open_bed_anomalies <- summarize_bed_open_bed_anomalies(site_daily)
+
+  missing_site_summary <- filtered[latest_missing_requires_review == TRUE, .(
     missing_latest_days = uniqueN(date),
     missing_latest_rows = .N,
     avg_capacity = mean(capacity, na.rm = TRUE),
-    population_groups = paste(sort(unique(as.character(population_group))), collapse = ", ")
+    population_groups = paste(sort(unique(as.character(population_group))), collapse = ", "),
+    missing_latest_date_labels = paste(format(sort(unique(date)), "%b %d"), collapse = ", ")
   ), by = .(site_id, site_name, agency)]
 
   if (nrow(missing_site_summary) > 0) {
@@ -253,7 +693,9 @@ summarize_bed_availability <- function(bed_dt, report_type, report_period = NULL
     overall_daily = overall_daily,
     overall_summary = overall_summary,
     site_daily = site_daily,
+    site_open_bed_anomalies = site_open_bed_anomalies,
     missing_site_summary = missing_site_summary,
-    site_capacity_summary = site_capacity_summary
+    site_capacity_summary = site_capacity_summary,
+    site_exceptions = site_exceptions
   )
 }

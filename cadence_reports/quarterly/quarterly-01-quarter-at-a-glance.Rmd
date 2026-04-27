@@ -46,6 +46,20 @@ service_summary <- service_summary_base |>
 spacer("lg")
 ```
 
+```{r quarter-glance-period-note-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r quarter-glance-period-note-label, echo=FALSE, results='asis'}
+render_article_rhythm_label("INTERPRETING THE QUARTER AT A GLANCE")
+```
+
+The visuals below show requests created in the reporting period. This means requests opened during this quarter only. Older requests that stayed open, and carried into the quarter, are not included. These visuals show demand within the period, not the full volume of all requests that may have still been open.
+
+```{r quarter-glance-period-note-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
 ```{r quarter-capsule-map, results='asis', echo=FALSE}
 capsule(paste("Citywide Points Map for", report_period), html_class = "figure-title")
 ```
@@ -176,7 +190,7 @@ if (knitr::is_html_output()) {
 ```
 
 ```{r quarter-capsule-ward-map, results='asis', echo=FALSE}
-capsule("Ward Heatmap", html_class = "figure-title")
+capsule(paste0("Ward Heatmap for ", report_period), html_class = "figure-title")
 ```
 
 ```{r quarter-ward-map-static, fig.width=7, fig.height=5, out.width="\\linewidth", fig.align="left"}
@@ -273,7 +287,7 @@ if (knitr::is_html_output()) {
 ```
 
 ```{r quarter-capsule-ward-table, results='asis', echo=FALSE}
-capsule("Top 12 Wards by Request Volume", html_class = "caption")
+capsule(paste0("Top 12 Wards by Request Volume for ", report_period), html_class = "caption")
 ```
 
 ```{r quarter-ward-summary-table, results='asis'}
@@ -285,7 +299,7 @@ spacer("lg")
 ```
 
 ```{r quarter-capsule-requests, results='asis', echo=FALSE}
-capsule("Total Requests by Type", html_class = "caption")
+capsule(paste0("Total Requests by Type for ", report_period), html_class = "caption")
 ```
 
 ```{r quarter-summary-table, results='asis'}
@@ -298,7 +312,7 @@ spacer("lg")
 ```
 
 ```{r quarter-capsule-bar, results='asis', echo=FALSE}
-capsule("Bar Chart Breakdown by Type", html_class = "figure-title")
+capsule(paste0("Bar Chart Breakdown by Type for ", report_period), html_class = "figure-title")
 ```
 
 ```{r quarter-glance-plot, fig.width=6.5, fig.height=3.5, out.width=if (knitr::is_latex_output()) "0.95\\linewidth" else "95%", fig.align="left"}

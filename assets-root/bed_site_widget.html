@@ -2,16 +2,16 @@
 .bsu-wrap {
   max-width: 900px;
   margin: 0 auto;
-  border: 1px solid #d9ddd9;
+  border: 0;
   border-radius: 20px;
   padding: 1.05rem 1.05rem 0.95rem;
-  background: #fcfcfa;
-  box-shadow: 0 12px 28px rgba(1, 31, 91, 0.06);
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .bsu-control-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-bottom: 0.9rem;
 }
@@ -20,30 +20,33 @@
   display: block;
   margin-bottom: 0.35rem;
   color: #31453a;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
+.bsu-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .bsu-control select {
   width: 100%;
   padding: 0.78rem 0.9rem;
-  border: 1px solid #d7dfe7;
+  border: 2px solid #c1cddb;
   border-radius: 14px;
   background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
   color: #23352b;
-  font-size: 0.96rem;
-}
-
-.bsu-context {
-  margin: 0 0 0.85rem;
-  color: #56635b;
-  font-size: 0.92rem;
-}
-
-.bsu-context strong {
-  color: #23352b;
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
 .bsu-metric-bar {
@@ -56,12 +59,12 @@
 .bsu-metric-btn {
   width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: 0.95rem;
   line-height: 1.25;
   padding: 12px 14px;
   border-radius: 14px;
   cursor: pointer;
-  border: 1px solid #d7dfe7;
+  border: 2px solid #c1cddb;
   background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
   color: #536170;
   font-weight: 600;
@@ -80,8 +83,11 @@
   display: flex;
   align-items: center;
   gap: 0;
-  margin-top: 0.15rem;
-  margin-bottom: 1rem;
+  position: relative;
+  margin-top: 1.45rem;
+  margin-bottom: 1.2rem;
+  padding-top: 1.15rem;
+  padding-bottom: 0.45rem;
 }
 
 .bsu-slider-row input[type=range] {
@@ -105,30 +111,11 @@
 .bsu-slider-row input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 34px;
+  width: 88px;
   height: 34px;
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 10px,
-      rgba(255, 255, 255, 0.92) 10px,
-      rgba(255, 255, 255, 0.92) 12px,
-      transparent 12px,
-      transparent 14px,
-      rgba(255, 255, 255, 0.92) 14px,
-      rgba(255, 255, 255, 0.92) 16px,
-      transparent 16px,
-      transparent 18px,
-      rgba(255, 255, 255, 0.92) 18px,
-      rgba(255, 255, 255, 0.92) 20px,
-      transparent 20px,
-      transparent 100%
-    ),
-    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
-  border: 2px solid #ffffff;
+  background: transparent;
+  border: 0;
   margin-top: -10px;
   cursor: pointer;
 }
@@ -141,35 +128,39 @@
 }
 
 .bsu-slider-row input[type=range]::-moz-range-thumb {
-  width: 34px;
+  width: 88px;
   height: 34px;
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 10px,
-      rgba(255, 255, 255, 0.92) 10px,
-      rgba(255, 255, 255, 0.92) 12px,
-      transparent 12px,
-      transparent 14px,
-      rgba(255, 255, 255, 0.92) 14px,
-      rgba(255, 255, 255, 0.92) 16px,
-      transparent 16px,
-      transparent 18px,
-      rgba(255, 255, 255, 0.92) 18px,
-      rgba(255, 255, 255, 0.92) 20px,
-      transparent 20px,
-      transparent 100%
-    ),
-    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
-  border: 2px solid #ffffff;
+  background: transparent;
+  border: 0;
   cursor: pointer;
 }
 
+.bsu-slider-handle {
+  position: absolute;
+  top: 0;
+  left: 44px;
+  min-width: 88px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2.5px solid #b7c4d1;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(16, 42, 77, 0.12);
+  color: #102a4d;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .bsu-date-header {
-  font-size: 14px;
+  font-size: 1rem;
   color: #31453a;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -189,14 +180,14 @@
 .bsu-summary-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 1rem;
 }
 
 .bsu-summary-table th {
   padding: 0 10px 8px;
   border-bottom: 1px solid #d8dfd8;
   color: #6f756f;
-  font-size: 11px;
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -219,7 +210,7 @@
 .bsu-status-note {
   margin: 0 0 1rem;
   color: #5b655f;
-  font-size: 0.88rem;
+  font-size: 1rem;
 }
 
 .bsu-status-note strong {
@@ -227,7 +218,7 @@
 }
 
 .bsu-chart-shell {
-  border: 1px solid #e5e8e3;
+  border: 2px solid #c1cddb;
   border-radius: 18px;
   background: linear-gradient(180deg, #fff 0%, #f7f8f5 100%);
   padding: 0.7rem 0.7rem 0.45rem;
@@ -236,7 +227,7 @@
 .bsu-chart-title {
   margin: 0 0 0.45rem;
   color: #23352b;
-  font-size: 0.98rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
@@ -248,7 +239,7 @@
 
 .bsu-axis-label {
   fill: #7a827b;
-  font-size: 12px;
+  font-size: 14px;
   font-family: inherit;
 }
 
@@ -277,10 +268,17 @@ const SITE_PAYLOAD = __SITE_PAYLOAD_JSON__;
 const SITE_DATES = SITE_PAYLOAD.dates || [];
 const SITE_FULL_DATES = SITE_PAYLOAD.full_dates || SITE_DATES;
 const SITE_GROUPS = SITE_PAYLOAD.groups || [];
+const SITE_SITES = SITE_GROUPS.flatMap(group =>
+  (group.sites || []).map(site => ({
+    ...site,
+    groupName: group.name,
+    fullLabel: `${site.label} (${group.name})`
+  }))
+).sort((a, b) => a.fullLabel.localeCompare(b.fullLabel));
 
 const SITE_METRICS = [
   { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
-  { key: "estimated_occupied_beds", label: "Occupied Beds*", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
+  { key: "estimated_occupied_beds", label: "Occupied Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
   { key: "total_capacity", label: "Total Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() }
 ];
 
@@ -296,33 +294,33 @@ const SITE_COLORS = {
 
 let siteActiveMetric = "total_available_beds";
 let siteActiveDay = Math.max(0, SITE_DATES.length - 1);
-let activeGroupName = SITE_GROUPS[0] ? SITE_GROUPS[0].name : null;
-let activeSiteId = SITE_GROUPS[0] && SITE_GROUPS[0].sites[0] ? String(SITE_GROUPS[0].sites[0].id) : null;
+let activeSiteId = SITE_SITES[0] ? String(SITE_SITES[0].id) : null;
 
 const root = document.getElementById("bedSiteWidgetRoot");
 root.innerHTML = `
   <div class="bsu-control-grid">
     <div class="bsu-control">
-      <label for="siteGroupSelect">Group</label>
+      <label for="siteGroupSelect">Shelter</label>
       <select id="siteGroupSelect"></select>
     </div>
-    <div class="bsu-control">
-      <label for="siteSelect">Site</label>
-      <select id="siteSelect"></select>
-    </div>
   </div>
-  <p class="bsu-context" id="siteContext"></p>
   <div class="bsu-metric-bar" id="siteMetricBar"></div>
+  <div class="bsu-chart-shell">
+    <p class="bsu-chart-title" id="siteChartTitle"></p>
+    <svg class="bsu-chart-svg" id="siteChartSvg" viewBox="0 0 940 360" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
   <div class="bsu-slider-row">
     <input type="range" id="siteDaySlider" min="0" step="1" value="0">
+    <div class="bsu-slider-handle" id="siteDaySliderHandle">Drag Me</div>
   </div>
-  <p class="bsu-date-header">Values for <span class="bsu-date-header__date" id="siteDateHeader"></span></p>
+  <p class="bsu-date-header">Stats for <span class="bsu-date-header__date" id="siteDateHeader"></span></p>
   <div class="bsu-summary-wrap">
     <table class="bsu-summary-table">
       <thead>
         <tr>
           <th>Metric</th>
           <th>Selected Day</th>
+          <th>Percent</th>
           <th>Prior Day</th>
           <th>Change</th>
         </tr>
@@ -331,31 +329,20 @@ root.innerHTML = `
     </table>
   </div>
   <p class="bsu-status-note" id="siteStatusNote"></p>
-  <div class="bsu-chart-shell">
-    <p class="bsu-chart-title" id="siteChartTitle"></p>
-    <svg class="bsu-chart-svg" id="siteChartSvg" viewBox="0 0 940 360" preserveAspectRatio="xMidYMid meet"></svg>
-  </div>
 `;
 
 const siteGroupSelect = document.getElementById("siteGroupSelect");
-const siteSelect = document.getElementById("siteSelect");
 const siteMetricBar = document.getElementById("siteMetricBar");
 const siteSlider = document.getElementById("siteDaySlider");
+const siteSliderHandle = document.getElementById("siteDaySliderHandle");
 const siteDateHeader = document.getElementById("siteDateHeader");
 const siteSummaryBody = document.getElementById("siteSummaryBody");
 const siteStatusNote = document.getElementById("siteStatusNote");
 const siteChartTitle = document.getElementById("siteChartTitle");
 const siteChartSvg = document.getElementById("siteChartSvg");
-const siteContext = document.getElementById("siteContext");
-
-function currentGroup() {
-  return SITE_GROUPS.find(group => group.name === activeGroupName) || SITE_GROUPS[0] || null;
-}
 
 function currentSite() {
-  const group = currentGroup();
-  if (!group) return null;
-  return group.sites.find(site => String(site.id) === String(activeSiteId)) || group.sites[0] || null;
+  return SITE_SITES.find(site => String(site.id) === String(activeSiteId)) || SITE_SITES[0] || null;
 }
 
 function safeNumber(value) {
@@ -376,6 +363,37 @@ function formatChange(value) {
   const rounded = Math.round(value);
   if (rounded > 0) return "+" + rounded.toLocaleString();
   return rounded.toLocaleString();
+}
+
+function formatPercent(value) {
+  if (value == null) return "—";
+  return Number(value).toFixed(1) + "%";
+}
+
+function systemTotalBedsForSiteWidget(idx) {
+  return SITE_SITES.reduce((sum, site) => {
+    const value = safeNumber(site && site.series && site.series.total_capacity ? site.series.total_capacity[idx] : null);
+    return sum + (value || 0);
+  }, 0);
+}
+
+function sitePercentValue(site, metricKey, idx) {
+  if (!site || !site.series) return null;
+
+  const metricSeries = site.series[metricKey] || [];
+  const metricValue = safeNumber(metricSeries[idx]);
+  if (metricValue === null) return null;
+
+  if (metricKey === "total_capacity") {
+    const systemBeds = systemTotalBedsForSiteWidget(idx);
+    if (!(systemBeds > 0)) return null;
+    return metricValue / systemBeds * 100;
+  }
+
+  const capacitySeries = site.series.total_capacity || [];
+  const capacityValue = safeNumber(capacitySeries[idx]);
+  if (!(capacityValue > 0)) return null;
+  return metricValue / capacityValue * 100;
 }
 
 function niceMax(rawMax) {
@@ -407,51 +425,13 @@ function linePath(values, xFor, yFor) {
 
 function refreshGroupOptions() {
   siteGroupSelect.innerHTML = "";
-  SITE_GROUPS.forEach(group => {
-    const option = document.createElement("option");
-    option.value = group.name;
-    option.textContent = group.name;
-    option.selected = group.name === activeGroupName;
-    siteGroupSelect.appendChild(option);
-  });
-}
-
-function refreshSiteOptions() {
-  const group = currentGroup();
-  siteSelect.innerHTML = "";
-  if (!group) return;
-
-  group.sites.forEach(site => {
+  SITE_SITES.forEach(site => {
     const option = document.createElement("option");
     option.value = String(site.id);
-    option.textContent = site.label;
+    option.textContent = site.fullLabel;
     option.selected = String(site.id) === String(activeSiteId);
-    siteSelect.appendChild(option);
+    siteGroupSelect.appendChild(option);
   });
-
-  if (!group.sites.some(site => String(site.id) === String(activeSiteId))) {
-    activeSiteId = group.sites[0] ? String(group.sites[0].id) : null;
-    siteSelect.value = activeSiteId;
-  }
-}
-
-function refreshContext() {
-  const site = currentSite();
-  const group = currentGroup();
-  if (!site || !group) {
-    siteContext.textContent = "";
-    return;
-  }
-
-  const contextBits = [
-    "<strong>" + site.label + "</strong>",
-    group.name + " group"
-  ];
-
-  if (site.shelter_type) contextBits.push(site.shelter_type);
-  if (site.beds != null) contextBits.push(Math.round(site.beds).toLocaleString() + " total beds");
-
-  siteContext.innerHTML = "Showing daily values for " + contextBits.join(" · ");
 }
 
 function refreshMetricButtons() {
@@ -482,20 +462,24 @@ function refreshSummary() {
     const currentVal = site ? safeNumber(site.series[metric.key][idx]) : null;
     const prevVal = site && prevIdx != null ? safeNumber(site.series[metric.key][prevIdx]) : null;
     const changeVal = currentVal != null && prevVal != null ? currentVal - prevVal : null;
+    const percentVal = sitePercentValue(site, metric.key, idx);
 
     const tr = document.createElement("tr");
     tr.innerHTML =
       "<td>" + metric.label + "</td>" +
       "<td>" + metric.fmt(currentVal) + "</td>" +
+      "<td>" + formatPercent(percentVal) + "</td>" +
       "<td>" + metric.fmt(prevVal) + "</td>" +
       "<td>" + formatChange(changeVal) + "</td>";
     siteSummaryBody.appendChild(tr);
   });
 
   if (site && site.series.latest_missing && site.series.latest_missing[idx]) {
+    siteStatusNote.style.display = "block";
     siteStatusNote.innerHTML = "<strong>Latest count missing on this day.</strong> Open beds default to 0 in the source file when Shift Latest Count is missing for this site-date.";
   } else {
-    siteStatusNote.textContent = "Selected-day values reflect the latest reported bed count for this site on that observed day.";
+    siteStatusNote.textContent = "";
+    siteStatusNote.style.display = "none";
   }
 }
 
@@ -531,7 +515,7 @@ function renderSiteChart() {
       parts.push('<text class="bsu-axis-label" x="' + x.toFixed(2) + '" y="' + (chartH - 12) + '" text-anchor="middle">' + (SITE_DATES[idx] || "") + '</text>');
     });
 
-  const lineColor = SITE_COLORS[activeGroupName] || "#102a4d";
+  const lineColor = SITE_COLORS[(site && site.groupName) || ""] || "#102a4d";
   const path = linePath(values, xFor, yFor);
   if (path) {
     parts.push('<path d="' + path + '" fill="none" stroke="' + lineColor + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>');
@@ -547,9 +531,29 @@ function renderSiteChart() {
 }
 
 function refreshSiteWidget() {
-  refreshContext();
   refreshSummary();
   renderSiteChart();
+  updateSiteSliderHandle();
+}
+
+function updateSiteSliderHandle() {
+  if (!siteSliderHandle) return;
+  const min = Number(siteSlider.min || 0);
+  const max = Number(siteSlider.max || 0);
+  const value = Number(siteSlider.value || 0);
+  const handleWidth = siteSliderHandle.offsetWidth || 88;
+  const inputWidth = siteSlider.clientWidth || 0;
+  if (inputWidth <= 0) {
+    siteSliderHandle.style.left = handleWidth / 2 + "px";
+    return;
+  }
+  if (max <= min) {
+    siteSliderHandle.style.left = inputWidth / 2 + "px";
+    return;
+  }
+  const ratio = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const travel = Math.max(0, inputWidth - handleWidth);
+  siteSliderHandle.style.left = handleWidth / 2 + ratio * travel + "px";
 }
 
 siteSlider.max = Math.max(0, SITE_DATES.length - 1);
@@ -559,21 +563,14 @@ siteSlider.addEventListener("input", event => {
   refreshSiteWidget();
 });
 
-siteGroupSelect.addEventListener("change", event => {
-  activeGroupName = event.target.value;
-  const group = currentGroup();
-  activeSiteId = group && group.sites[0] ? String(group.sites[0].id) : null;
-  refreshSiteOptions();
-  refreshSiteWidget();
-});
+window.addEventListener("resize", updateSiteSliderHandle);
 
-siteSelect.addEventListener("change", event => {
+siteGroupSelect.addEventListener("change", event => {
   activeSiteId = event.target.value;
   refreshSiteWidget();
 });
 
 refreshGroupOptions();
-refreshSiteOptions();
 refreshMetricButtons();
 refreshSiteWidget();
 </script>

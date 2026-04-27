@@ -1,3 +1,147 @@
 # Demographics
 
-TBD
+```{r quarterly-demographics-note, echo=FALSE, results='asis'}
+demographics_note_text <- paste(
+  "This section introduces primary-client sex as a separate demographic field.",
+  "It is labeled primary client because the responses are intended to reflect the main client tied to the request, even when additional ages in the household may be mentioned in the record.",
+  "Client age is not currently shown because approximate age responses are still too inconsistent to support reliable reporting."
+)
+
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">Interpreting Demographics</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p>', htmltools::htmlEscape(demographics_note_text), '</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+} else {
+  capsule("Interpreting Demographics", html_class = "caption")
+  cat(demographics_note_text)
+}
+```
+
+```{r quarterly-demographics-data}
+sex_summary <- report$overall$primary_client_sex_summary
+sex_summary <- if (is.null(sex_summary) || nrow(sex_summary) == 0) {
+  tibble()
+} else {
+  as_tibble(sex_summary)
+}
+
+has_sex_summary <- nrow(sex_summary) > 0
+
+type_labels <- c(
+  TBC = "Shelter Request (TBC)",
+  TBH = "Senior Well Being Check (TBH)",
+  TBG = "Crisis Referral (TBG)",
+  TBA = "Fire Assistance (TBA)",
+  TBE = "Relocation Request (TBE)"
+)
+type_order <- c(
+  "Shelter Request (TBC)",
+  "Senior Well Being Check (TBH)",
+  "Crisis Referral (TBG)",
+  "Fire Assistance (TBA)",
+  "Relocation Request (TBE)"
+)
+sex_levels <- c("Female", "Male", "Unknown / Other", "Not Captured")
+sex_colors <- c(
+  "Female" = "#008591",
+  "Male" = "#011F5B",
+  "Unknown / Other" = "#DC8616",
+  "Not Captured" = "#B7BDC7"
+)
+```
+
+```{r quarterly-demographics-plot-data, eval=has_sex_summary}
+sex_plot <- sex_summary |>
+  mutate(
+    Type = recode(wo_tc, !!!type_labels, .default = wo_tc),
+    Type = factor(Type, levels = type_order),
+    primary_client_sex = factor(primary_client_sex, levels = sex_levels)
+  ) |>
+  arrange(Type, primary_client_sex)
+
+sex_table_base <- sex_plot |>
+  select(Type, primary_client_sex, N) |>
+  tidyr::pivot_wider(
+    names_from = primary_client_sex,
+    values_from = N,
+    values_fill = 0
+  ) |>
+  mutate(
+    `Unknown / Other` = dplyr::coalesce(`Unknown / Other`, 0L),
+    `Not Captured` = dplyr::coalesce(`Not Captured`, 0L),
+    Female = dplyr::coalesce(Female, 0L),
+    Male = dplyr::coalesce(Male, 0L),
+    Total = Female + Male + `Unknown / Other` + `Not Captured`
+  ) |>
+  arrange(Type) |>
+  select(
+    `Case Type` = Type,
+    Female,
+    Male,
+    `Unknown / Other`,
+    `Not Captured`,
+    Total
+  )
+
+sex_table_totals <- sex_table_base |>
+  summarise(across(where(is.numeric), sum)) |>
+  mutate(`Case Type` = "TOTALS") |>
+  select(`Case Type`, everything())
+
+sex_table <- bind_rows(sex_table_base, sex_table_totals)
+sex_table_totals_row <- nrow(sex_table)
+```
+
+```{r viz-spacer-quarterly-demographics-0, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-demographics-mix-title, results='asis', echo=FALSE}
+capsule(paste("Primary Client Sex Mix (100%) for", report_period), html_class = "figure-title")
+```
+
+```{r quarterly-demographics-mix-plot, eval=has_sex_summary, fig.width=7, fig.height=4.6, out.width="\\linewidth", fig.align="left"}
+ggplot(sex_plot, aes(x = Type, y = pct / 100, fill = primary_client_sex)) +
+  geom_col() +
+  coord_flip() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(values = sex_colors, drop = FALSE) +
+  labs(x = NULL, y = NULL, fill = "Primary Client Sex") +
+  theme_minimal()
+```
+
+```{r quarterly-demographics-empty-message, results='asis'}
+if (!has_sex_summary) {
+  cat("No primary-client sex data was available for this reporting period.")
+}
+```
+
+```{r viz-spacer-quarterly-demographics-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-demographics-summary-title, results='asis', echo=FALSE}
+if (has_sex_summary) {
+  capsule(paste("Primary Client Sex Summary for", report_period), html_class = "caption")
+}
+```
+
+```{r quarterly-demographics-summary-table, eval=has_sex_summary, results='asis'}
+table_requests(sex_table, totals_row = sex_table_totals_row)
+```

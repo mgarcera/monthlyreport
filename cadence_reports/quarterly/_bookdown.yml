@@ -8,10 +8,8 @@ rmd_files: [
   "quarterly-index.Rmd",
   "quarterly-01-quarter-at-a-glance.Rmd",
   "quarterly-02-compliance.Rmd",
-  "quarterly-03-what-the-data-is-telling-us.Rmd",
-  "quarterly-04-operating-conditions-this-quarter.Rmd",
+  "quarterly-03-bed-availability.Rmd",
   "quarterly-05-demographics.Rmd",
   "quarterly-06-shift-performance.Rmd",
-  "quarterly-07-planned-improvements.Rmd",
   "quarterly-08-references.Rmd"
 ]

@@ -2,17 +2,17 @@
 .bcu-wrap {
   max-width: 900px;
   margin: 0 auto;
-  border: 1px solid #d9ddd9;
+  border: 0;
   border-radius: 20px;
   padding: 1.05rem 1.05rem 0.95rem;
-  background: #fcfcfa;
-  box-shadow: 0 12px 28px rgba(1, 31, 91, 0.06);
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .bcu-intro {
   margin: 0 0 1rem;
   color: #3c4740;
-  font-size: 0.96rem;
+  font-size: 1.1rem;
   line-height: 1.55;
 }
 
@@ -29,12 +29,12 @@
 .bcu-metric-btn {
   width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: 0.95rem;
   line-height: 1.25;
   padding: 12px 14px;
   border-radius: 14px;
   cursor: pointer;
-  border: 1px solid #d7dfe7;
+  border: 2px solid #c1cddb;
   background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
   color: #536170;
   font-weight: 600;
@@ -74,7 +74,7 @@
 }
 
 .bcu-date-header {
-  font-size: 14px;
+  font-size: 1rem;
   color: #31453a;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -95,14 +95,14 @@
 .bcu-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 1rem;
 }
 
 .bcu-table th {
   padding: 0 10px 8px;
   border-bottom: 1px solid #d8dfd8;
   color: #6f756f;
-  font-size: 11px;
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -148,9 +148,8 @@
   text-align: left;
 }
 
-.bcu-table tr.is-hidden .col-group,
 .bcu-table tr.is-hidden .col-val {
-  opacity: 0.52;
+  visibility: hidden;
 }
 
 .bcu-table tr.is-hidden .bcu-toggle-wrap {
@@ -173,7 +172,7 @@
 }
 
 .bcu-chart-shell {
-  border: 1px solid #e5e8e3;
+  border: 2px solid #c1cddb;
   border-radius: 18px;
   background: linear-gradient(180deg, #fff 0%, #f7f8f5 100%);
   padding: 0.7rem 0.7rem 0.45rem;
@@ -190,20 +189,20 @@
 .bcu-chart-title {
   margin: 0;
   color: #23352b;
-  font-size: 0.98rem;
+  font-size: 1.18rem;
   font-weight: 700;
 }
 
 .bcu-chart-subtitle {
   margin: 0.14rem 0 0;
   color: #6f756f;
-  font-size: 0.84rem;
+  font-size: 1rem;
 }
 
 .bcu-chart-date {
   margin: 0;
   color: #011F5B;
-  font-size: 0.92rem;
+  font-size: 1.06rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -216,7 +215,7 @@
 
 .bcu-axis-label {
   fill: #7a827b;
-  font-size: 12px;
+  font-size: 14px;
   font-family: inherit;
 }
 
@@ -234,8 +233,11 @@
   display: flex;
   align-items: center;
   gap: 0;
-  margin-top: 0.85rem;
-  margin-bottom: 0.9rem;
+  position: relative;
+  margin-top: 1.4rem;
+  margin-bottom: 1.2rem;
+  padding-top: 1.15rem;
+  padding-bottom: 0.45rem;
 }
 
 .bcu-slider-row input[type=range] {
@@ -259,30 +261,11 @@
 .bcu-slider-row input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 34px;
+  width: 88px;
   height: 34px;
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 10px,
-      rgba(255, 255, 255, 0.92) 10px,
-      rgba(255, 255, 255, 0.92) 12px,
-      transparent 12px,
-      transparent 14px,
-      rgba(255, 255, 255, 0.92) 14px,
-      rgba(255, 255, 255, 0.92) 16px,
-      transparent 16px,
-      transparent 18px,
-      rgba(255, 255, 255, 0.92) 18px,
-      rgba(255, 255, 255, 0.92) 20px,
-      transparent 20px,
-      transparent 100%
-    ),
-    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
-  border: 2px solid #ffffff;
+  background: transparent;
+  border: 0;
   margin-top: -10px;
   cursor: pointer;
 }
@@ -296,31 +279,35 @@
 }
 
 .bcu-slider-row input[type=range]::-moz-range-thumb {
-  width: 34px;
+  width: 88px;
   height: 34px;
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 10px,
-      rgba(255, 255, 255, 0.92) 10px,
-      rgba(255, 255, 255, 0.92) 12px,
-      transparent 12px,
-      transparent 14px,
-      rgba(255, 255, 255, 0.92) 14px,
-      rgba(255, 255, 255, 0.92) 16px,
-      transparent 16px,
-      transparent 18px,
-      rgba(255, 255, 255, 0.92) 18px,
-      rgba(255, 255, 255, 0.92) 20px,
-      transparent 20px,
-      transparent 100%
-    ),
-    linear-gradient(90deg, var(--cadence-grad-start), var(--cadence-grad-end));
-  border: 2px solid #ffffff;
+  background: transparent;
+  border: 0;
   cursor: pointer;
+}
+
+.bcu-slider-handle {
+  position: absolute;
+  top: 0;
+  left: 44px;
+  min-width: 88px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2.5px solid #b7c4d1;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(16, 42, 77, 0.12);
+  color: #102a4d;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 @media (max-width: 700px) {
@@ -355,7 +342,7 @@ const ALL_SERIES = PAYLOAD.series;
 
 const METRICS = [
   { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
-  { key: "estimated_occupied_beds", label: "Occupied Beds*", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
+  { key: "estimated_occupied_beds", label: "Occupied Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
   { key: "total_capacity", label: "Total Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" }
 ];
 
@@ -387,8 +374,9 @@ rootEl.innerHTML = `
   </div>
   <div class="bcu-slider-row">
     <input type="range" id="daySlider" min="0" step="1" value="0">
+    <div class="bcu-slider-handle" id="daySliderHandle">Drag Me</div>
   </div>
-  <p class="bcu-date-header">Values for <span class="bcu-date-header__date" id="dateHeader"></span></p>
+  <p class="bcu-date-header">Stats for <span class="bcu-date-header__date" id="dateHeader"></span></p>
   <div class="bcu-table-wrap">
     <table class="bcu-table" id="dataTable">
       <thead>
@@ -405,6 +393,7 @@ rootEl.innerHTML = `
 `;
 
 const sliderEl = document.getElementById("daySlider");
+const sliderHandleEl = document.getElementById("daySliderHandle");
 const dateHeaderEl = document.getElementById("dateHeader");
 const chartTitleEl = document.getElementById("chartTitle");
 const svgEl = document.getElementById("bedChartSvg");
@@ -454,7 +443,7 @@ GROUPS.forEach(group => {
       hiddenGroups.add(group.name);
     }
     updateRowVisibility();
-    renderChart();
+    updateSliderDay(activeDay);
   });
   toggleBtnEls[group.name] = toggleBtn;
 });
@@ -665,11 +654,34 @@ function updateSliderDay(idx) {
   }
 
   renderChart();
+  updateSliderHandle();
+}
+
+function updateSliderHandle() {
+  if (!sliderHandleEl) return;
+  const min = Number(sliderEl.min || 0);
+  const max = Number(sliderEl.max || 0);
+  const value = Number(sliderEl.value || 0);
+  const handleWidth = sliderHandleEl.offsetWidth || 88;
+  const inputWidth = sliderEl.clientWidth || 0;
+  if (inputWidth <= 0) {
+    sliderHandleEl.style.left = handleWidth / 2 + "px";
+    return;
+  }
+  if (max <= min) {
+    sliderHandleEl.style.left = inputWidth / 2 + "px";
+    return;
+  }
+  const ratio = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const travel = Math.max(0, inputWidth - handleWidth);
+  sliderHandleEl.style.left = handleWidth / 2 + ratio * travel + "px";
 }
 
 sliderEl.addEventListener("input", event => {
   updateSliderDay(parseInt(event.target.value, 10));
 });
+
+window.addEventListener("resize", updateSliderHandle);
 
 updateRowVisibility();
 updateSliderDay(activeDay);

@@ -19,7 +19,13 @@ spacer <- function(size = "lg") {
   if (knitr::is_latex_output()) {
     return(knitr::asis_output(paste0("\\vspace{", spec$latex, "}\n")))
   }
-  knitr::asis_output(paste0("<div style=\"height:", spec$html, "\"></div>"))
+  knitr::asis_output(
+    paste0(
+      "<div class=\"report-spacer report-spacer--", size, "\" style=\"height:",
+      spec$html,
+      "\"></div>"
+    )
+  )
 }
 
 escape_latex <- function(x) {

@@ -1,19 +1,5 @@
 # Shift Performance
 
-```{r s5-shift-block-start, echo=FALSE, results='asis'}
-render_article_rhythm_block_start()
-```
-
-```{r s5-shift-label-observations, echo=FALSE, results='asis'}
-render_article_rhythm_label("INTERPRETING SHIFT PERFORMANCE")
-```
-
-Using case closure timestamps, activity can be compared across shifts. These help give a clearer picture of how shifts perform under different operating conditions.
-
-```{r s5-shift-block-end, echo=FALSE, results='asis'}
-render_article_rhythm_block_end()
-```
-
 <div class="article-full-span">
 
 ```{r monthly-shift-performance-data, include=FALSE}
@@ -43,41 +29,6 @@ shift_closed <- arrow::read_parquet(here("data", "processed", "wide.parquet")) |
     )
   ) |>
   filter(status == "Closed", !is.na(shift), !is.na(close_date))
-```
-
-```{r month-capsule-shift-throughput, results='asis', echo=FALSE}
-capsule(paste0("Closures by Shift and Service Type for ", report_period), html_class = "figure-title")
-```
-
-```{r monthly-shift-throughput-chart, fig.width=9, fig.height=4.4, out.width="100%", fig.align="center"}
-shift_type <- shift_closed |>
-  filter(wo_tc %in% c("TBC", "TBH", "TBG")) |>
-  count(shift, wo_tc, name = "closures") |>
-  mutate(
-    service_type = recode(
-      wo_tc,
-      TBC = "Shelter Request (TBC)",
-      TBH = "Senior Well-Being (TBH)",
-      TBG = "Crisis Referral (TBG)"
-    )
-  )
-
-ggplot(shift_type, aes(x = shift, y = closures, fill = service_type)) +
-  geom_col(position = position_dodge(width = 0.78), width = 0.72) +
-  scale_fill_manual(
-    values = c(
-      "Shelter Request (TBC)" = "#008591",
-      "Senior Well-Being (TBH)" = "#15b6c3",
-      "Crisis Referral (TBG)" = "#DC8616"
-    ),
-    name = "Service type"
-  ) +
-  labs(x = NULL, y = "Closed cases") +
-  theme_minimal(base_size = 11) +
-  theme(
-    legend.position = "right",
-    panel.grid.minor = element_blank()
-  )
 ```
 
 ```{r monthly-shift-outcome-mix-data, include=FALSE}
@@ -178,7 +129,7 @@ plot_shift_outcome_mix <- function(plot_data, colors) {
     scale_fill_manual(values = colors, drop = FALSE) +
     scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
     labs(x = NULL, y = "Share of closed cases", fill = "Outcome") +
-    theme_minimal(base_size = 11) +
+    theme_minimal(base_size = 14.5) +
     theme(
       legend.position = "right",
       panel.grid.minor = element_blank()
@@ -209,6 +160,42 @@ build_shift_outcome_table <- function(table_data) {
 }
 ```
 
+```{r shift-guided-nav, echo=FALSE, results='asis'}
+render_guided_nav(
+  tabs = list(
+    list(label = "Intro", target = "intro"),
+    list(label = "Crisis", target = "crisis"),
+    list(label = "SWB", target = "swb"),
+    list(label = "Shelter", target = "shelter"),
+    list(label = "Summary", target = "summary")
+  ),
+  aria_label = "Shift Performance navigation"
+)
+```
+
+```{r shift-module-intro-start, echo=FALSE, results='asis'}
+render_guided_module_start("intro", "Intro")
+```
+
+```{r s5-shift-intro, echo=FALSE, results='asis'}
+render_plain_intro(
+  "Interpreting Shift Performance",
+  "Using case closure timestamps, activity can be compared across shifts. These help give a clearer picture of how shifts perform under different operating conditions. Request Cancelled appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled."
+)
+```
+
+```{r shift-module-intro-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-shift-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r shift-module-crisis-start, echo=FALSE, results='asis'}
+render_guided_module_start("crisis", "Crisis")
+```
+
 ```{r month-capsule-shift-outcome-mix-tbg, results='asis', echo=FALSE}
 capsule(paste0("Crisis Referral Closure Outcome Mix for ", report_period), html_class = "figure-title")
 ```
@@ -233,6 +220,18 @@ if (nrow(shift_outcome_tbg$table_data) > 0) {
   ))
   cat('</div>')
 }
+```
+
+```{r shift-module-crisis-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-shift-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r shift-module-swb-start, echo=FALSE, results='asis'}
+render_guided_module_start("swb", "SWB")
 ```
 
 ```{r month-capsule-shift-outcome-mix-tbh, results='asis', echo=FALSE}
@@ -261,6 +260,18 @@ if (nrow(shift_outcome_tbh$table_data) > 0) {
 }
 ```
 
+```{r shift-module-swb-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-shift-3, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r shift-module-shelter-start, echo=FALSE, results='asis'}
+render_guided_module_start("shelter", "Shelter")
+```
+
 ```{r month-capsule-shift-outcome-mix-tbc, results='asis', echo=FALSE}
 capsule(paste0("Shelter Request Closure Outcome Mix for ", report_period), html_class = "figure-title")
 ```
@@ -287,35 +298,55 @@ if (nrow(shift_outcome_tbc$table_data) > 0) {
 }
 ```
 
-```{r shift-request-cancelled-note, results='asis', echo=FALSE}
-if (knitr::is_html_output()) {
-  cat(
-    paste0(
-      '<details class="star-viz-note">',
-      '<summary class="star-viz-note__summary">',
-      '<span class="star-viz-note__hint" aria-hidden="true">',
-      '<span class="star-viz-note__toggle">',
-      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
-      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
-      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
-      '</span>',
-      '</span>',
-      '<span class="star-viz-note__title">How to Interpret Request Cancelled</span>',
-      '</summary>',
-      '<div class="star-viz-note__panel">',
-      '<p><strong>Request Cancelled</strong> appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled.</p>',
-      '</div>',
-      '</details>'
+```{r shift-module-shelter-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-shift-4, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r shift-module-summary-start, echo=FALSE, results='asis'}
+render_guided_module_start("summary", "Summary")
+```
+
+```{r month-capsule-shift-throughput, results='asis', echo=FALSE}
+capsule(paste0("Closures by Shift and Service Type for ", report_period), html_class = "figure-title")
+```
+
+```{r monthly-shift-throughput-chart, fig.width=9, fig.height=4.4, out.width="100%", fig.align="center"}
+shift_type <- shift_closed |>
+  filter(wo_tc %in% c("TBC", "TBH", "TBG")) |>
+  count(shift, wo_tc, name = "closures") |>
+  mutate(
+    service_type = recode(
+      wo_tc,
+      TBC = "Shelter Request (TBC)",
+      TBH = "Senior Well-Being (TBH)",
+      TBG = "Crisis Referral (TBG)"
     )
   )
-} else {
-  render_viz_note_fallback(
-    title = "How to Interpret Request Cancelled",
-    decision = "Request Cancelled appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled.",
-    interpretation = NULL,
-    limits = NULL
+
+ggplot(shift_type, aes(x = shift, y = closures, fill = service_type)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.72) +
+  scale_fill_manual(
+    values = c(
+      "Shelter Request (TBC)" = "#008591",
+      "Senior Well-Being (TBH)" = "#15b6c3",
+      "Crisis Referral (TBG)" = "#DC8616"
+    ),
+    name = "Service type"
+  ) +
+  labs(x = NULL, y = "Closed cases") +
+  theme_minimal(base_size = 14.5) +
+  theme(
+    legend.position = "right",
+    panel.grid.minor = element_blank()
   )
-}
+```
+
+```{r viz-spacer-shift-5, results='asis', echo=FALSE}
+spacer("lg")
 ```
 
 ```{r month-capsule-shift-heatmap, results='asis', echo=FALSE}
@@ -340,7 +371,7 @@ if (nrow(heat) > 0) {
     scale_fill_gradient(low = "#e7edf5", high = "#08306b", name = "Closures") +
     scale_x_date(date_labels = "%m/%d", date_breaks = "3 day") +
     labs(x = NULL, y = NULL) +
-    theme_minimal(base_size = 11) +
+    theme_minimal(base_size = 14.5) +
     theme(
       legend.position = "right",
       panel.grid = element_blank()
@@ -349,6 +380,14 @@ if (nrow(heat) > 0) {
   plot.new()
   text(0.5, 0.5, "No TBH/TBG closure data available for heatmap.")
 }
+```
+
+```{r shift-module-summary-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r shift-guided-script, echo=FALSE, results='asis'}
+render_guided_section_script("shift-performance", "intro")
 ```
 
 </div>

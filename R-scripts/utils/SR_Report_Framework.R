@@ -31,6 +31,42 @@ count_by <- function(dt, by_cols) {
   dt[, .N, by = by_cols][order(-N)]
 }
 
+#' Normalize primary-client sex values into reportable categories
+normalize_primary_client_sex <- function(x) {
+  x <- ifelse(is.na(x), "", trimws(as.character(x)))
+
+  vapply(x, function(value) {
+    if (!nzchar(value)) return(NA_character_)
+
+    parts <- strsplit(toupper(value), "\\s*\\|\\s*")[[1]]
+    parts <- trimws(parts)
+    parts <- parts[nzchar(parts)]
+
+    mapped <- vapply(parts, function(part) {
+      part <- gsub("[^A-Z ]", " ", part)
+      part <- gsub("\\s+", " ", trimws(part))
+
+      if (part %in% c("MALE", "M", "MAN")) return("Male")
+      if (part %in% c("FEMALE", "F", "WOMAN")) return("Female")
+      if (part %in% c("UNKNOWN", "UNK", "N A", "NA", "NOT SURE")) return("Unknown")
+      if (grepl("FEMALE", part, fixed = TRUE)) return("Female")
+      if (grepl("MALE", part, fixed = TRUE) && !grepl("FEMALE", part, fixed = TRUE)) return("Male")
+      if (grepl("UNKNOWN|UNK|NOT SURE|NO ANSWER", part)) return("Unknown")
+
+      "Review"
+    }, character(1))
+
+    mapped <- unique(mapped)
+    mapped <- mapped[!is.na(mapped)]
+
+    if (length(mapped) == 0) return(NA_character_)
+    if (all(mapped == "Unknown")) return("Unknown / Other")
+    if (length(mapped) == 1 && mapped %in% c("Male", "Female")) return(mapped)
+
+    "Unknown / Other"
+  }, character(1))
+}
+
 #' Coerce created_date (and end_date if present) to Date safely
 parse_dates <- function(dt) {
   dt <- copy(dt)
@@ -64,6 +100,32 @@ default_demand_by_type_status <- function(df) {
 default_compliance_summary <- function(df) {
   if (!"compliance_level" %in% names(df)) return(NULL)
   result <- count_by(df, c("wo_tc", "compliance_level"))
+  result[, pct := round(N / sum(N) * 100, 1), by = wo_tc]
+  result
+}
+
+#' Primary-client sex summary by case type
+#' Used by: Quarterly Demographics
+default_primary_client_sex_summary <- function(df) {
+  if (!any(c("client_gender", "senior_gender") %in% names(df))) return(NULL)
+
+  client_gender <- if ("client_gender" %in% names(df)) as.character(df$client_gender) else rep(NA_character_, nrow(df))
+  senior_gender <- if ("senior_gender" %in% names(df)) as.character(df$senior_gender) else rep(NA_character_, nrow(df))
+
+  primary_source <- ifelse(
+    !is.na(client_gender) & trimws(client_gender) != "",
+    client_gender,
+    ifelse(!is.na(senior_gender) & trimws(senior_gender) != "", senior_gender, NA_character_)
+  )
+
+  sex_summary_dt <- data.table(
+    wo_tc = df$wo_tc,
+    primary_client_sex = normalize_primary_client_sex(primary_source)
+  )
+
+  sex_summary_dt[is.na(primary_client_sex), primary_client_sex := "Not Captured"]
+
+  result <- count_by(sex_summary_dt, c("wo_tc", "primary_client_sex"))
   result[, pct := round(N / sum(N) * 100, 1), by = wo_tc]
   result
 }
@@ -116,7 +178,8 @@ run_report <- function(df_wide) {
 
   analyses <- list(
     demand_by_type_status = default_demand_by_type_status,
-    compliance_summary    = default_compliance_summary
+    compliance_summary    = default_compliance_summary,
+    primary_client_sex_summary = default_primary_client_sex_summary
   )
 
   overall <- map(analyses, function(fn) {

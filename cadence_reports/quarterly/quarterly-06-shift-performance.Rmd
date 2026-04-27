@@ -1,3 +1,354 @@
 # Shift Performance
 
-TBD
+```{r s5-shift-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r s5-shift-label-observations, echo=FALSE, results='asis'}
+render_article_rhythm_label("INTERPRETING SHIFT PERFORMANCE")
+```
+
+Using case closure timestamps, activity can be compared across shifts. These help give a clearer picture of how shifts perform under different operating conditions.
+
+```{r s5-shift-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
+<div class="article-full-span">
+
+```{r quarterly-shift-performance-data, include=FALSE}
+shift_closed <- arrow::read_parquet(here("data", "processed", "wide.parquet")) |>
+  as_tibble() |>
+  filter_by_period(params$report_type, params$report_period, params$report_year) |>
+  mutate(
+    close_dt = suppressWarnings(
+      lubridate::parse_date_time(
+        end_date,
+        orders = c("mdY IMS p", "mdY HM", "mdY HMS", "mdY I:M p", "mdY")
+      )
+    ),
+    close_date = as.Date(close_dt),
+    close_hour = lubridate::hour(close_dt),
+    close_min = lubridate::minute(close_dt),
+    close_tod = close_hour + (close_min / 60),
+    shift = case_when(
+      is.na(close_dt) ~ NA_character_,
+      close_tod >= 7 & close_tod < 15.5 ~ "7:00am-3:29pm",
+      close_tod >= 15.5 & close_tod < 23.5 ~ "3:30pm-11:29pm",
+      TRUE ~ "11:30pm-6:59am"
+    ),
+    shift = factor(
+      shift,
+      levels = c("7:00am-3:29pm", "3:30pm-11:29pm", "11:30pm-6:59am")
+    )
+  ) |>
+  filter(status == "Closed", !is.na(shift), !is.na(close_date))
+```
+
+```{r quarter-capsule-shift-throughput, results='asis', echo=FALSE}
+capsule(paste0("Closures by Shift and Service Type for ", report_period), html_class = "figure-title")
+```
+
+```{r quarterly-shift-throughput-chart, fig.width=9, fig.height=4.4, out.width="100%", fig.align="center"}
+shift_type <- shift_closed |>
+  filter(wo_tc %in% c("TBC", "TBH", "TBG")) |>
+  count(shift, wo_tc, name = "closures") |>
+  mutate(
+    service_type = recode(
+      wo_tc,
+      TBC = "Shelter Request (TBC)",
+      TBH = "Senior Well-Being (TBH)",
+      TBG = "Crisis Referral (TBG)"
+    )
+  )
+
+ggplot(shift_type, aes(x = shift, y = closures, fill = service_type)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.72) +
+  scale_fill_manual(
+    values = c(
+      "Shelter Request (TBC)" = "#008591",
+      "Senior Well-Being (TBH)" = "#15b6c3",
+      "Crisis Referral (TBG)" = "#DC8616"
+    ),
+    name = "Service type"
+  ) +
+  labs(x = NULL, y = "Closed cases") +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "right",
+    panel.grid.minor = element_blank()
+  )
+```
+
+```{r quarterly-shift-outcome-mix-data, include=FALSE}
+shift_outcome_base <- shift_closed |>
+  filter(wo_tc %in% c("TBC", "TBH", "TBG")) |>
+  mutate(
+    activity_outcome = if_else(
+      is.na(activity_outcome) | activity_outcome == "",
+      "(Missing)",
+      activity_outcome
+    )
+  )
+
+shift_outcome_palette <- c(
+  "Request Cancelled" = "#DC8616",
+  "Completed" = "#008591",
+  "Found Alternate Shelter" = "#05CDA3",
+  "Client(s) Placed in Shelter" = "#011F5B",
+  "Placed in Shelter" = "#011F5B",
+  "Refused Service" = "#342987",
+  "Gone on Arrival" = "#763E96",
+  "Client Left SR Location" = "#15b6c3",
+  "Unable to Reach Client" = "#7A8A9E",
+  "Client was OK" = "#2D6A4F",
+  "Referred to Department of Aging - Emergency" = "#5C7AEA",
+  "Referred to Department of Aging - Non-Critical" = "#8E9AAF",
+  "Referred to Hospital" = "#6A4C93",
+  "Referred to Department of Housing" = "#4D908E",
+  "No Response Received" = "#90BE6D",
+  "No Cause" = "#577590",
+  "No Such Address" = "#B56576",
+  "Unable to Enter" = "#A44A3F",
+  "Taken to Hospital" = "#6D597A",
+  "Information/Referral Provided" = "#43AA8B",
+  "Diverted by The Salvation Army" = "#F4A261",
+  "Shelter Relocation Denied - Client Already in Shelter, No Safety Concerns" = "#A8ADB7",
+  "72-hour policy closeouts" = "#9C6644",
+  "Placed in a Hotel" = "#C08497"
+)
+
+build_shift_outcome_mix <- function(service_code) {
+  service_data <- shift_outcome_base |>
+    filter(wo_tc == service_code)
+
+  if (nrow(service_data) == 0) {
+    return(list(
+      plot_data = tibble(),
+      colors = c(),
+      table_data = tibble()
+    ))
+  }
+
+  shift_levels_chr <- levels(shift_closed$shift)
+
+  plot_data <- service_data |>
+    count(shift, activity_outcome, name = "n") |>
+    group_by(shift) |>
+    mutate(pct = n / sum(n)) |>
+    ungroup()
+
+  table_data <- plot_data |>
+    select(activity_outcome, shift, n) |>
+    mutate(shift = as.character(shift)) |>
+    tidyr::pivot_wider(names_from = shift, values_from = n, values_fill = 0) |>
+    mutate(
+      Total = rowSums(across(all_of(shift_levels_chr)))
+    ) |>
+    arrange(desc(Total), activity_outcome)
+
+  outcome_order <- table_data$activity_outcome
+  plot_data <- plot_data |>
+    mutate(activity_outcome = factor(activity_outcome, levels = outcome_order))
+
+  present_groups <- unique(as.character(plot_data$activity_outcome))
+  unknown_groups <- setdiff(present_groups, names(shift_outcome_palette))
+  fallback_cycle <- scales::hue_pal()(max(1, length(unknown_groups)))
+  fallback_map <- stats::setNames(
+    rep(fallback_cycle, length.out = length(unknown_groups)),
+    unknown_groups
+  )
+  outcome_colors <- c(shift_outcome_palette, fallback_map)
+  outcome_colors <- outcome_colors[present_groups]
+
+  list(
+    plot_data = plot_data,
+    colors = outcome_colors,
+    table_data = table_data
+  )
+}
+
+shift_outcome_tbg <- build_shift_outcome_mix("TBG")
+shift_outcome_tbh <- build_shift_outcome_mix("TBH")
+shift_outcome_tbc <- build_shift_outcome_mix("TBC")
+
+plot_shift_outcome_mix <- function(plot_data, colors) {
+  ggplot(plot_data, aes(x = shift, y = pct, fill = activity_outcome)) +
+    geom_col(width = 0.72) +
+    scale_fill_manual(values = colors, drop = FALSE) +
+    scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+    labs(x = NULL, y = "Share of closed cases", fill = "Outcome") +
+    theme_minimal(base_size = 11) +
+    theme(
+      legend.position = "right",
+      panel.grid.minor = element_blank()
+    )
+}
+
+build_shift_outcome_table <- function(table_data) {
+  shift_cols <- c("7:00am-3:29pm", "3:30pm-11:29pm", "11:30pm-6:59am")
+
+  display_table <- table_data |>
+    mutate(activity_outcome = paste0(activity_outcome, " (", scales::comma(Total), ")")) |>
+    rename(
+      "Outcome" = activity_outcome,
+      "7:00am-3:29pm" = `7:00am-3:29pm`,
+      "3:30pm-11:29pm" = `3:30pm-11:29pm`,
+      "11:30pm-6:59am" = `11:30pm-6:59am`
+    ) |>
+    select(-Total)
+
+  totals_row <- tibble(
+    Outcome = paste0("Total (", scales::comma(sum(table_data$Total, na.rm = TRUE)), ")"),
+    `7:00am-3:29pm` = sum(table_data[[shift_cols[1]]], na.rm = TRUE),
+    `3:30pm-11:29pm` = sum(table_data[[shift_cols[2]]], na.rm = TRUE),
+    `11:30pm-6:59am` = sum(table_data[[shift_cols[3]]], na.rm = TRUE)
+  )
+
+  bind_rows(display_table, totals_row)
+}
+```
+
+```{r quarter-capsule-shift-outcome-mix-tbg, results='asis', echo=FALSE}
+capsule(paste0("Crisis Referral Closure Outcome Mix for ", report_period), html_class = "figure-title")
+```
+
+```{r quarterly-shift-outcome-mix-chart-tbg, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
+if (nrow(shift_outcome_tbg$plot_data) == 0) {
+  plot.new()
+  text(0.5, 0.5, "No crisis referral closure data available.")
+} else {
+  plot_shift_outcome_mix(shift_outcome_tbg$plot_data, shift_outcome_tbg$colors)
+}
+```
+
+```{r quarterly-shift-outcome-table-tbg, results='asis'}
+if (nrow(shift_outcome_tbg$table_data) > 0) {
+  tbg_table <- build_shift_outcome_table(shift_outcome_tbg$table_data)
+  cat('<div class="shift-outcome-table-wrap">')
+  print(knitr::kable(
+    tbg_table,
+    align = c("l", "r", "r", "r"),
+    table.attr = 'class="shift-outcome-table"'
+  ))
+  cat('</div>')
+}
+```
+
+```{r quarter-capsule-shift-outcome-mix-tbh, results='asis', echo=FALSE}
+capsule(paste0("Senior Well Being Closure Outcome Mix for ", report_period), html_class = "figure-title")
+```
+
+```{r quarterly-shift-outcome-mix-chart-tbh, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
+if (nrow(shift_outcome_tbh$plot_data) == 0) {
+  plot.new()
+  text(0.5, 0.5, "No senior well-being closure data available.")
+} else {
+  plot_shift_outcome_mix(shift_outcome_tbh$plot_data, shift_outcome_tbh$colors)
+}
+```
+
+```{r quarterly-shift-outcome-table-tbh, results='asis'}
+if (nrow(shift_outcome_tbh$table_data) > 0) {
+  tbh_table <- build_shift_outcome_table(shift_outcome_tbh$table_data)
+  cat('<div class="shift-outcome-table-wrap">')
+  print(knitr::kable(
+    tbh_table,
+    align = c("l", "r", "r", "r"),
+    table.attr = 'class="shift-outcome-table"'
+  ))
+  cat('</div>')
+}
+```
+
+```{r quarter-capsule-shift-outcome-mix-tbc, results='asis', echo=FALSE}
+capsule(paste0("Shelter Request Closure Outcome Mix for ", report_period), html_class = "figure-title")
+```
+
+```{r quarterly-shift-outcome-mix-chart-tbc, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
+if (nrow(shift_outcome_tbc$plot_data) == 0) {
+  plot.new()
+  text(0.5, 0.5, "No shelter request closure data available.")
+} else {
+  plot_shift_outcome_mix(shift_outcome_tbc$plot_data, shift_outcome_tbc$colors)
+}
+```
+
+```{r quarterly-shift-outcome-table-tbc, results='asis'}
+if (nrow(shift_outcome_tbc$table_data) > 0) {
+  tbc_table <- build_shift_outcome_table(shift_outcome_tbc$table_data)
+  cat('<div class="shift-outcome-table-wrap">')
+  print(knitr::kable(
+    tbc_table,
+    align = c("l", "r", "r", "r"),
+    table.attr = 'class="shift-outcome-table"'
+  ))
+  cat('</div>')
+}
+```
+
+```{r shift-request-cancelled-note, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">A Note on \'Request Cancelled\'</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p><strong>Request Cancelled</strong> appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+} else {
+  render_viz_note_fallback(
+    title = "A Note on 'Request Cancelled'",
+    decision = "Request Cancelled appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled.",
+    interpretation = NULL,
+    limits = NULL
+  )
+}
+```
+
+```{r quarter-capsule-shift-heatmap, results='asis', echo=FALSE}
+capsule(paste0("Daily Senior Well Being and Crisis Closures by Shift for ", report_period), html_class = "figure-title")
+```
+
+```{r quarterly-shift-heatmap-chart, fig.width=9, fig.height=3.8, out.width="100%", fig.align="center"}
+heat <- shift_closed |>
+  filter(wo_tc %in% c("TBH", "TBG")) |>
+  count(close_date, shift, name = "closures")
+
+if (nrow(heat) > 0) {
+  heat <- tidyr::expand_grid(
+    close_date = seq(min(heat$close_date), max(heat$close_date), by = "day"),
+    shift = levels(shift_closed$shift)
+  ) |>
+    left_join(heat, by = c("close_date", "shift")) |>
+    mutate(closures = dplyr::coalesce(closures, 0L))
+
+  ggplot(heat, aes(x = close_date, y = shift, fill = closures)) +
+    geom_tile(color = "#ffffff", linewidth = 0.25) +
+    scale_fill_gradient(low = "#e7edf5", high = "#08306b", name = "Closures") +
+    scale_x_date(date_labels = "%m/%d", date_breaks = "2 week") +
+    labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(
+      legend.position = "right",
+      panel.grid = element_blank()
+    )
+} else {
+  plot.new()
+  text(0.5, 0.5, "No TBH/TBG closure data available for heatmap.")
+}
+```
+
+</div>

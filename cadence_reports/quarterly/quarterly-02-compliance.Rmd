@@ -1,5 +1,19 @@
 # Compliance {#compliance}
 
+```{r compliance-note-block-start, echo=FALSE, results='asis'}
+render_article_rhythm_block_start()
+```
+
+```{r compliance-note-label, echo=FALSE, results='asis'}
+render_article_rhythm_label("HOW TO READ COMPLIANCE")
+```
+
+This section shows how long cases stayed open from request to closure. It does not show time to first contact. A case can fall into a non-compliant tier because it required revisits, follow-up work, or continued client engagement over time. Non-compliance should not be read by itself as a staffing or volume problem. Shelter Requests also contain a high number of duplicates, further increasing the likelihood of requests falling into non-compliance, that require manual deduplication efforts to reduce. Lastly, the Compliance Mix shows mix within each case type, not raw counts.
+
+```{r compliance-note-block-end, echo=FALSE, results='asis'}
+render_article_rhythm_block_end()
+```
+
 ```{r compliance-data}
 compliance_all <- report$overall$compliance_summary
 compliance_all <- if (is.null(compliance_all) || nrow(compliance_all) == 0) {
@@ -60,38 +74,12 @@ ggplot(compliance_plot_pct, aes(x = Type, y = pct, fill = compliance_level)) +
   theme_minimal()
 ```
 
-```{r quarterly-compliance-mix-viz-note, results='asis', echo=FALSE}
-if (knitr::is_html_output()) {
-  cat(
-    paste0(
-      '<details class="star-viz-note">',
-      '<summary class="star-viz-note__summary">',
-      '<span class="star-viz-note__hint" aria-hidden="true">',
-      '<span class="star-viz-note__toggle">',
-      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
-      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
-      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
-      '</span>',
-      '</span>',
-      '<span class="star-viz-note__title">Why We Use a Compliance Mix Chart</span>',
-      '</summary>',
-      '<div class="star-viz-note__panel">',
-      '<p><strong>Decision:</strong> We show each case type at 100% to compare compliance composition directly across types without volume bias.</p>',
-      '<p><strong>Interpretation:</strong> Larger non-compliant segments signal process bottlenecks. City/STAR compliant shares indicate where response windows are being met.</p>',
-      '<p><strong>Limits:</strong> This chart shows proportional mix, not raw case counts. Use the compliance summary table below to evaluate magnitude.</p>',
-      '</div>',
-      '</details>'
-    )
-  )
-}
-```
-
 ```{r viz-spacer-3, results='asis', echo=FALSE}
 spacer("lg")
 ```
 
 ```{r quarterly-compliance-caption, results='asis', echo=FALSE}
-capsule("Compliance Summary", html_class = "caption")
+capsule(paste0("Compliance Summary for ", report_period), html_class = "caption")
 ```
 
 ```{r compliance-table, eval=has_compliance_all, results='asis'}
