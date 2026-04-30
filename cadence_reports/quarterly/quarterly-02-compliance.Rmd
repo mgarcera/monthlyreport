@@ -1,19 +1,5 @@
 # Compliance {#compliance}
 
-```{r compliance-note-block-start, echo=FALSE, results='asis'}
-render_article_rhythm_block_start()
-```
-
-```{r compliance-note-label, echo=FALSE, results='asis'}
-render_article_rhythm_label("HOW TO READ COMPLIANCE")
-```
-
-This section shows how long cases stayed open from request to closure. It does not show time to first contact. A case can fall into a non-compliant tier because it required revisits, follow-up work, or continued client engagement over time. Non-compliance should not be read by itself as a staffing or volume problem. Shelter Requests also contain a high number of duplicates, further increasing the likelihood of requests falling into non-compliance, that require manual deduplication efforts to reduce. Lastly, the Compliance Mix shows mix within each case type, not raw counts.
-
-```{r compliance-note-block-end, echo=FALSE, results='asis'}
-render_article_rhythm_block_end()
-```
-
 ```{r compliance-data}
 compliance_all <- report$overall$compliance_summary
 compliance_all <- if (is.null(compliance_all) || nrow(compliance_all) == 0) {
@@ -42,22 +28,8 @@ compliance_plot_pct <- compliance_plot |>
   group_by(Type) |>
   mutate(pct = N / sum(N)) |>
   ungroup()
-```
 
-```{r viz-spacer-0-compliance, results='asis', echo=FALSE}
-spacer("lg")
-```
-
-```{r quarterly-compliance-mix-title, results='asis', echo=FALSE}
-label <- paste("Compliance Mix (100%) for", report_period)
-if (knitr::is_latex_output()) {
-  label <- gsub("%", " percent", label, fixed = TRUE)
-}
-capsule(label, html_class = "figure-title")
-```
-
-```{r compliance-plot-100, eval=has_compliance_all, fig.width=7, fig.height=3.5, out.width="\\linewidth", fig.align="left"}
-ggplot(compliance_plot_pct, aes(x = Type, y = pct, fill = compliance_level)) +
+compliance_mix_plot <- ggplot(compliance_plot_pct, aes(x = Type, y = pct, fill = compliance_level)) +
   geom_col() +
   coord_flip() +
   scale_y_continuous(labels = scales::percent) +
@@ -72,13 +44,100 @@ ggplot(compliance_plot_pct, aes(x = Type, y = pct, fill = compliance_level)) +
   )) +
   labs(x = NULL, y = NULL, fill = "Compliance Tier") +
   theme_minimal()
+
+compliance_mix_pdf_path <- NULL
+if (knitr::is_latex_output()) {
+  compliance_mix_pdf_path <- tempfile("compliance-mix-", fileext = ".png")
+  ggplot2::ggsave(
+    filename = compliance_mix_pdf_path,
+    plot = compliance_mix_plot,
+    width = 6.8,
+    height = 3.6,
+    units = "in",
+    dpi = 300
+  )
+}
 ```
 
-```{r viz-spacer-3, results='asis', echo=FALSE}
+```{r viz-spacer-0-compliance, results='asis', echo=FALSE}
 spacer("lg")
 ```
 
-```{r quarterly-compliance-caption, results='asis', echo=FALSE}
+```{r compliance-guided-nav, echo=FALSE, results='asis'}
+render_guided_nav(
+  tabs = list(
+    list(label = "Intro", target = "intro"),
+    list(label = "Statistics", target = "statistics")
+  ),
+  aria_label = "Compliance navigation"
+)
+```
+
+```{r compliance-section-shell-start, echo=FALSE, results='asis'}
+render_section_shell_start()
+```
+
+```{r compliance-module-intro-start, echo=FALSE, results='asis'}
+render_guided_module_start("intro", "Intro")
+```
+
+```{r compliance-note-block, echo=FALSE, results='asis'}
+if (knitr::is_latex_output() && has_compliance_all) {
+  render_intro_with_viz_note_pdf(
+    intro_title = "Interpreting Compliance",
+    intro_body = "This section shows how long cases stayed open from request to closure. It does not show time to first contact. A case can fall into a non-compliant tier because it required revisits, follow-up work, or continued client engagement over time. Non-compliance should not be read by itself as a staffing or volume problem. Shelter Requests also contain a high number of duplicates, further increasing the likelihood of requests falling into non-compliance, that require manual deduplication efforts to reduce. Lastly, the Compliance Mix shows mix within each case type, not raw counts.",
+    viz_title = paste("Compliance Mix (100 percent) for", report_period),
+    decision = "We show the compliance mix within each case type so stakeholders can compare how closure timing is distributed across service lines.",
+    interpretation = "Larger segments indicate a greater share of cases in that compliance tier within the selected case type. This chart shows proportions, not raw volume.",
+    limits = "These tiers reflect total time from request to closure, not time to first contact. Case complexity, revisits, follow-up work, and duplicate cleanup can all affect where cases fall.",
+    image_path = compliance_mix_pdf_path
+  )
+} else {
+  render_plain_intro(
+    "Interpreting Compliance",
+    "This section shows how long cases stayed open from request to closure. It does not show time to first contact. A case can fall into a non-compliant tier because it required revisits, follow-up work, or continued client engagement over time. Non-compliance should not be read by itself as a staffing or volume problem. Shelter Requests also contain a high number of duplicates, further increasing the likelihood of requests falling into non-compliance, that require manual deduplication efforts to reduce. Lastly, the Compliance Mix shows mix within each case type, not raw counts."
+  )
+}
+```
+
+```{r compliance-module-intro-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-1-compliance, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else {
+  spacer("lg")
+}
+```
+
+```{r compliance-module-statistics-start, echo=FALSE, results='asis'}
+render_guided_module_start("statistics", "Statistics")
+```
+
+```{r monthly-compliance-mix-title, results='asis', echo=FALSE}
+label <- paste("Compliance Mix (100%) for", report_period)
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else {
+  capsule(label, html_class = "figure-title")
+}
+```
+
+```{r compliance-plot-100, eval=has_compliance_all, fig.width=7, fig.height=3.5, out.width="\\linewidth", fig.align="left"}
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else {
+  compliance_mix_plot
+}
+```
+
+```{r compliance-spacer-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r monthly-compliance-caption, results='asis', echo=FALSE}
 capsule(paste0("Compliance Summary for ", report_period), html_class = "caption")
 ```
 
@@ -101,4 +160,16 @@ group_counts <- table_data |>
   count(`Case Type`, name = "n")
 
 table_compliance(table_data, group_counts)
+```
+
+```{r compliance-module-statistics-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r compliance-guided-script, echo=FALSE, results='asis'}
+render_section_shell_end()
+```
+
+```{r compliance-guided-script-run, echo=FALSE, results='asis'}
+render_guided_section_script("compliance", "intro")
 ```

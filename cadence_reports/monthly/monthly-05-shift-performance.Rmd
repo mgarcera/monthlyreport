@@ -158,6 +158,28 @@ build_shift_outcome_table <- function(table_data) {
 
   bind_rows(display_table, totals_row)
 }
+
+shift_outcome_tbg_plot <- if (nrow(shift_outcome_tbg$plot_data) == 0) {
+  NULL
+} else {
+  plot_shift_outcome_mix(shift_outcome_tbg$plot_data, shift_outcome_tbg$colors)
+}
+
+shift_outcome_tbg_pdf_path <- NULL
+if (knitr::is_latex_output() && !is.null(shift_outcome_tbg_plot)) {
+  shift_outcome_tbg_pdf_path <- file.path(
+    tempdir(),
+    paste0("monthly-shift-outcome-tbg-", gsub("[^A-Za-z0-9]+", "-", tolower(report_period)), ".png")
+  )
+  ggsave(
+    filename = shift_outcome_tbg_pdf_path,
+    plot = shift_outcome_tbg_plot,
+    width = 9,
+    height = 4.6,
+    units = "in",
+    dpi = 300
+  )
+}
 ```
 
 ```{r shift-guided-nav, echo=FALSE, results='asis'}
@@ -173,15 +195,30 @@ render_guided_nav(
 )
 ```
 
+```{r shift-section-shell-start, echo=FALSE, results='asis'}
+render_section_shell_start()
+```
+
 ```{r shift-module-intro-start, echo=FALSE, results='asis'}
 render_guided_module_start("intro", "Intro")
 ```
 
 ```{r s5-shift-intro, echo=FALSE, results='asis'}
-render_plain_intro(
-  "Interpreting Shift Performance",
-  "Using case closure timestamps, activity can be compared across shifts. These help give a clearer picture of how shifts perform under different operating conditions. Request Cancelled appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled."
-)
+shift_intro_body <- "Using case closure timestamps, activity can be compared across shifts. These help give a clearer picture of how shifts perform under different operating conditions. Request Cancelled appears at high volume in part because of ongoing deduplication efforts, especially within Shelter Requests. However, this outcome should be interpreted cautiously. We cannot fully separate closures tied to duplicate requests from closures tied to requests that were genuinely cancelled."
+
+if (!knitr::is_latex_output() || is.null(shift_outcome_tbg_plot)) {
+  render_plain_intro("Interpreting Shift Performance", shift_intro_body)
+} else {
+  render_intro_with_viz_note_pdf(
+    intro_title = "Interpreting Shift Performance",
+    intro_body = shift_intro_body,
+    viz_title = paste0("Crisis Referral Closure Outcome Mix for ", report_period),
+    decision = "We begin with the crisis referral closure mix so stakeholders can see how shift activity is distributed across outcomes before comparing the other service lines.",
+    interpretation = "Differences across the stacked bars help show which shifts close more cases overall and whether certain outcomes are concentrated in particular parts of the day.",
+    limits = "Closure timestamps show when cases were closed, not when the underlying client interaction began, and high Request Cancelled volume still includes both deduplication-related closures and genuinely cancelled requests.",
+    image_path = shift_outcome_tbg_pdf_path
+  )
+}
 ```
 
 ```{r shift-module-intro-end, echo=FALSE, results='asis'}
@@ -197,28 +234,36 @@ render_guided_module_start("crisis", "Crisis")
 ```
 
 ```{r month-capsule-shift-outcome-mix-tbg, results='asis', echo=FALSE}
-capsule(paste0("Crisis Referral Closure Outcome Mix for ", report_period), html_class = "figure-title")
+if (knitr::is_html_output()) {
+  capsule(paste0("Crisis Referral Closure Outcome Mix for ", report_period), html_class = "figure-title")
+}
 ```
 
 ```{r monthly-shift-outcome-mix-chart-tbg, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
 if (nrow(shift_outcome_tbg$plot_data) == 0) {
   plot.new()
   text(0.5, 0.5, "No crisis referral closure data available.")
+} else if (!knitr::is_html_output()) {
+  invisible(NULL)
 } else {
-  plot_shift_outcome_mix(shift_outcome_tbg$plot_data, shift_outcome_tbg$colors)
+  shift_outcome_tbg_plot
 }
 ```
 
 ```{r monthly-shift-outcome-table-tbg, results='asis'}
 if (nrow(shift_outcome_tbg$table_data) > 0) {
   tbg_table <- build_shift_outcome_table(shift_outcome_tbg$table_data)
-  cat('<div class="shift-outcome-table-wrap">')
-  print(knitr::kable(
-    tbg_table,
-    align = c("l", "r", "r", "r"),
-    table.attr = 'class="shift-outcome-table"'
-  ))
-  cat('</div>')
+  if (knitr::is_html_output()) {
+    cat('<div class="shift-outcome-table-wrap">')
+    print(knitr::kable(
+      tbg_table,
+      align = c("l", "r", "r", "r"),
+      table.attr = 'class="shift-outcome-table"'
+    ))
+    cat('</div>')
+  } else {
+    print(knitr::kable(tbg_table, format = "latex", booktabs = TRUE, align = c("l", "r", "r", "r")))
+  }
 }
 ```
 
@@ -235,7 +280,9 @@ render_guided_module_start("swb", "SWB")
 ```
 
 ```{r month-capsule-shift-outcome-mix-tbh, results='asis', echo=FALSE}
-capsule(paste0("Senior Well Being Closure Outcome Mix for ", report_period), html_class = "figure-title")
+if (knitr::is_html_output()) {
+  capsule(paste0("Senior Well Being Closure Outcome Mix for ", report_period), html_class = "figure-title")
+}
 ```
 
 ```{r monthly-shift-outcome-mix-chart-tbh, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
@@ -250,13 +297,17 @@ if (nrow(shift_outcome_tbh$plot_data) == 0) {
 ```{r monthly-shift-outcome-table-tbh, results='asis'}
 if (nrow(shift_outcome_tbh$table_data) > 0) {
   tbh_table <- build_shift_outcome_table(shift_outcome_tbh$table_data)
-  cat('<div class="shift-outcome-table-wrap">')
-  print(knitr::kable(
-    tbh_table,
-    align = c("l", "r", "r", "r"),
-    table.attr = 'class="shift-outcome-table"'
-  ))
-  cat('</div>')
+  if (knitr::is_html_output()) {
+    cat('<div class="shift-outcome-table-wrap">')
+    print(knitr::kable(
+      tbh_table,
+      align = c("l", "r", "r", "r"),
+      table.attr = 'class="shift-outcome-table"'
+    ))
+    cat('</div>')
+  } else {
+    print(knitr::kable(tbh_table, format = "latex", booktabs = TRUE, align = c("l", "r", "r", "r")))
+  }
 }
 ```
 
@@ -273,7 +324,9 @@ render_guided_module_start("shelter", "Shelter")
 ```
 
 ```{r month-capsule-shift-outcome-mix-tbc, results='asis', echo=FALSE}
-capsule(paste0("Shelter Request Closure Outcome Mix for ", report_period), html_class = "figure-title")
+if (knitr::is_html_output()) {
+  capsule(paste0("Shelter Request Closure Outcome Mix for ", report_period), html_class = "figure-title")
+}
 ```
 
 ```{r monthly-shift-outcome-mix-chart-tbc, fig.width=9, fig.height=4.6, out.width="100%", fig.align="center"}
@@ -288,13 +341,17 @@ if (nrow(shift_outcome_tbc$plot_data) == 0) {
 ```{r monthly-shift-outcome-table-tbc, results='asis'}
 if (nrow(shift_outcome_tbc$table_data) > 0) {
   tbc_table <- build_shift_outcome_table(shift_outcome_tbc$table_data)
-  cat('<div class="shift-outcome-table-wrap">')
-  print(knitr::kable(
-    tbc_table,
-    align = c("l", "r", "r", "r"),
-    table.attr = 'class="shift-outcome-table"'
-  ))
-  cat('</div>')
+  if (knitr::is_html_output()) {
+    cat('<div class="shift-outcome-table-wrap">')
+    print(knitr::kable(
+      tbc_table,
+      align = c("l", "r", "r", "r"),
+      table.attr = 'class="shift-outcome-table"'
+    ))
+    cat('</div>')
+  } else {
+    print(knitr::kable(tbc_table, format = "latex", booktabs = TRUE, align = c("l", "r", "r", "r")))
+  }
 }
 ```
 
@@ -387,6 +444,10 @@ render_guided_module_end()
 ```
 
 ```{r shift-guided-script, echo=FALSE, results='asis'}
+render_section_shell_end()
+```
+
+```{r shift-guided-script-run, echo=FALSE, results='asis'}
 render_guided_section_script("shift-performance", "intro")
 ```
 

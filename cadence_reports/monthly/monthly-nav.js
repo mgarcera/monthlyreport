@@ -81,7 +81,7 @@
     var pdfLink = document.createElement("a");
     pdfLink.className = "weekly-nav-btn weekly-pdf-btn";
     pdfLink.innerHTML = '<i class="fa fa-download" aria-hidden="true"></i><span> PDF</span>';
-    pdfLink.href = "./star-monthly-report.pdf";
+    pdfLink.href = "./star-monthly-report-2026-04-30.pdf";
     pdfLink.target = "_blank";
     pdfLink.rel = "noopener";
     pdfLink.setAttribute("aria-label", "Open PDF report");

@@ -66,6 +66,7 @@ render_viz_note_fallback <- function(title, decision, interpretation, limits) {
     i <- latex_escape(interpretation)
     l <- latex_escape(limits)
 
+    cat("\\vspace{-1.05em}\n")
     cat("\\begin{tcolorbox}[sharp corners,boxrule=0pt,colback=gray!5,left=6pt,right=6pt,top=5pt,bottom=5pt,fontupper=\\footnotesize,before upper={\\setstretch{1.14}\\setlength{\\parskip}{0.68em}}]\n")
     cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Decision}}}\\par\\smallskip\n")
     cat(d, "\\par\\medskip\n", sep = "")
@@ -83,6 +84,102 @@ render_viz_note_fallback <- function(title, decision, interpretation, limits) {
   }
 }
 
+render_viz_note_combined_pdf <- function(title, decision, interpretation, limits) {
+  if (!knitr::is_latex_output()) {
+    render_viz_note_fallback(title, decision, interpretation, limits)
+    return(invisible(NULL))
+  }
+
+  d <- latex_escape(decision)
+  i <- latex_escape(interpretation)
+  l <- latex_escape(limits)
+  title_tex <- latex_escape(title)
+
+  cat("\\Needspace{0.38\\textheight}\n")
+  cat("\\par\\noindent\n")
+  cat("\\begin{tcolorbox}[sharp corners,boxrule=0pt,colback=gray!5,left=6pt,right=6pt,top=6pt,bottom=5pt]\n")
+  cat("\\tcbox[colback=starlight,colframe=starlight,arc=10pt,boxrule=0pt,boxsep=2pt,left=6pt,right=6pt,top=2pt,bottom=2pt]{\\textbf{", title_tex, "}}\\par\\medskip\n", sep = "")
+  cat("{\\footnotesize\\setstretch{1.14}\n")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Decision}}}\\par\\smallskip\n")
+  cat(d, "\\par\\medskip\n", sep = "")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Interpretation}}}\\par\\smallskip\n")
+  cat(i, "\\par\\medskip\n", sep = "")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Limits}}}\\par\\smallskip\n")
+  cat(l, "\n", sep = "")
+  cat("}\\end{tcolorbox}\n")
+}
+
+render_intro_with_viz_note_pdf <- function(
+  intro_title,
+  intro_body,
+  viz_title,
+  decision,
+  interpretation,
+  limits,
+  image_path = NULL
+) {
+  if (!knitr::is_latex_output()) {
+    render_plain_intro(intro_title, intro_body)
+    return(invisible(NULL))
+  }
+
+  intro_title_tex <- latex_escape(intro_title)
+  intro_body_tex <- latex_escape(intro_body)
+  viz_title_tex <- latex_escape(viz_title)
+  d <- latex_escape(decision)
+  i <- latex_escape(interpretation)
+  l <- latex_escape(limits)
+
+  cat("\\textbf{", intro_title_tex, "}\\par\\smallskip\n", sep = "")
+  cat("{\\footnotesize\\setstretch{1.14}", intro_body_tex, "}\\par\\medskip\n", sep = "")
+  cat("\\tcbox[colback=starlight,colframe=starlight,arc=10pt,boxrule=0pt,boxsep=2pt,left=6pt,right=6pt,top=2pt,bottom=2pt]{\\textbf{", viz_title_tex, "}}\\par\\medskip\n", sep = "")
+  cat("{\\footnotesize\\setstretch{1.14}\\textbf{Decision:} ", d, " \\textbf{Interpretation:} ", i, " \\textbf{Limits:} ", l, "}\n", sep = "")
+  if (!is.null(image_path) && nzchar(image_path)) {
+    cat("\\par\\medskip\\includegraphics[width=\\linewidth]{", latex_escape(normalizePath(image_path, winslash = "/", mustWork = FALSE)), "}\n", sep = "")
+  }
+  cat("\\par\\medskip\n")
+}
+
+render_viz_note_with_image_pdf <- function(
+  viz_title,
+  decision,
+  interpretation,
+  limits,
+  image_path = NULL
+) {
+  if (!knitr::is_latex_output()) {
+    return(invisible(NULL))
+  }
+
+  viz_title_tex <- latex_escape(viz_title)
+  d <- latex_escape(decision)
+  i <- latex_escape(interpretation)
+  l <- latex_escape(limits)
+
+  cat("\\tcbox[colback=starlight,colframe=starlight,arc=10pt,boxrule=0pt,boxsep=2pt,left=6pt,right=6pt,top=2pt,bottom=2pt]{\\textbf{", viz_title_tex, "}}\\par\\medskip\n", sep = "")
+  cat("{\\footnotesize\\setstretch{1.14}\\textbf{Decision:} ", d, " \\textbf{Interpretation:} ", i, " \\textbf{Limits:} ", l, "}\n", sep = "")
+  if (!is.null(image_path) && nzchar(image_path)) {
+    cat("\\par\\medskip\\includegraphics[width=\\linewidth]{", latex_escape(normalizePath(image_path, winslash = "/", mustWork = FALSE)), "}\n", sep = "")
+  }
+  cat("\\par\\medskip\n")
+}
+
+render_section_shell_start <- function() {
+  if (!knitr::is_latex_output()) {
+    return(invisible(NULL))
+  }
+
+  cat("\\begin{tcolorbox}[breakable,sharp corners,boxrule=0pt,colback=gray!5,left=8pt,right=8pt,top=8pt,bottom=8pt]\n")
+}
+
+render_section_shell_end <- function() {
+  if (!knitr::is_latex_output()) {
+    return(invisible(NULL))
+  }
+
+  cat("\\end{tcolorbox}\n")
+}
+
 render_article_rhythm_block_start <- function() {
   if (knitr::is_html_output()) {
     cat('<div class="article-rhythm-block">\n\n')
@@ -90,11 +187,11 @@ render_article_rhythm_block_start <- function() {
     cat(
       "\\begin{tcolorbox}[",
       "sharp corners,",
-      "boxrule=0.6pt,",
-      "colback=gray!5,",
-      "colframe=gray!30,",
+      "boxrule=1.2pt,",
+      "colback=starblue!12,",
+      "colframe=starblue!80,",
       "left=8pt,right=8pt,top=7pt,bottom=7pt,",
-      "fontupper=\\footnotesize,",
+      "fontupper=\\footnotesize\\bfseries,",
       "before upper={\\setstretch{1.18}\\setlength{\\parskip}{0.82em}}",
       "]\n",
       sep = ""
@@ -115,7 +212,7 @@ render_article_rhythm_label <- function(label) {
     cat(sprintf('<p class="article-rhythm-label">%s</p>\n\n', label))
   } else if (knitr::is_latex_output()) {
     cat(
-      "\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{",
+      "\\tcbox[colback=starblue,colframe=starblue,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{",
       latex_escape(label),
       "}}}\\par\\smallskip\n",
       sep = ""
@@ -135,8 +232,8 @@ render_plain_intro <- function(title, body) {
     )
   } else if (knitr::is_latex_output()) {
     cat(
-      "\\par\\noindent\\textbf{", latex_escape(title), "}\\par\n",
-      latex_escape(body), "\n",
+      "\\par\\noindent\\textbf{", latex_escape(title), "}\\par\\smallskip\n",
+      latex_escape(body), "\\par\\vspace{-0.35em}\n",
       sep = ""
     )
   } else {
@@ -249,7 +346,7 @@ render_deliverables_list <- function(titles, descriptions) {
 ```{r stakeholder_config, echo=FALSE, results='asis'}
 if (knitr::is_html_output()) {
   cat(
-    '<script>window.STAR_STAKEHOLDER_CONFIG = {"reportLabel":"Monthly Report","pdfFilename":"star-monthly-report.pdf","navAriaLabel":"Monthly report navigation","showPdfButton":false};</script>'
+    '<script>window.STAR_STAKEHOLDER_CONFIG = {"reportLabel":"Monthly Report","pdfFilename":"star-monthly-report-2026-04-30.pdf","navAriaLabel":"Monthly report navigation","showPdfButton":false};</script>'
   )
 }
 ```

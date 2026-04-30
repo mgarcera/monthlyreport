@@ -1,38 +1,5 @@
 # Demographics
 
-```{r quarterly-demographics-note, echo=FALSE, results='asis'}
-demographics_note_text <- paste(
-  "This section introduces primary-client sex as a separate demographic field.",
-  "It is labeled primary client because the responses are intended to reflect the main client tied to the request, even when additional ages in the household may be mentioned in the record.",
-  "Client age is not currently shown because approximate age responses are still too inconsistent to support reliable reporting."
-)
-
-if (knitr::is_html_output()) {
-  cat(
-    paste0(
-      '<details class="star-viz-note">',
-      '<summary class="star-viz-note__summary">',
-      '<span class="star-viz-note__hint" aria-hidden="true">',
-      '<span class="star-viz-note__toggle">',
-      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
-      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
-      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
-      '</span>',
-      '</span>',
-      '<span class="star-viz-note__title">Interpreting Demographics</span>',
-      '</summary>',
-      '<div class="star-viz-note__panel">',
-      '<p>', htmltools::htmlEscape(demographics_note_text), '</p>',
-      '</div>',
-      '</details>'
-    )
-  )
-} else {
-  capsule("Interpreting Demographics", html_class = "caption")
-  cat(demographics_note_text)
-}
-```
-
 ```{r quarterly-demographics-data}
 sex_summary <- report$overall$primary_client_sex_summary
 sex_summary <- if (is.null(sex_summary) || nrow(sex_summary) == 0) {
@@ -106,24 +73,96 @@ sex_table_totals <- sex_table_base |>
 
 sex_table <- bind_rows(sex_table_base, sex_table_totals)
 sex_table_totals_row <- nrow(sex_table)
-```
 
-```{r viz-spacer-quarterly-demographics-0, results='asis', echo=FALSE}
-spacer("lg")
-```
-
-```{r quarterly-demographics-mix-title, results='asis', echo=FALSE}
-capsule(paste("Primary Client Sex Mix (100%) for", report_period), html_class = "figure-title")
-```
-
-```{r quarterly-demographics-mix-plot, eval=has_sex_summary, fig.width=7, fig.height=4.6, out.width="\\linewidth", fig.align="left"}
-ggplot(sex_plot, aes(x = Type, y = pct / 100, fill = primary_client_sex)) +
+sex_mix_plot <- ggplot(sex_plot, aes(x = Type, y = pct / 100, fill = primary_client_sex)) +
   geom_col() +
   coord_flip() +
   scale_y_continuous(labels = scales::percent) +
   scale_fill_manual(values = sex_colors, drop = FALSE) +
   labs(x = NULL, y = NULL, fill = "Primary Client Sex") +
   theme_minimal()
+
+sex_mix_pdf_path <- NULL
+if (knitr::is_latex_output()) {
+  sex_mix_pdf_path <- file.path(
+    tempdir(),
+    paste0("quarterly-primary-client-sex-mix-", gsub("[^A-Za-z0-9]+", "-", tolower(report_period)), ".png")
+  )
+  ggsave(
+    filename = sex_mix_pdf_path,
+    plot = sex_mix_plot,
+    width = 7,
+    height = 4.6,
+    units = "in",
+    dpi = 300
+  )
+}
+```
+
+```{r viz-spacer-quarterly-demographics-0, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-demographics-guided-nav, echo=FALSE, results='asis'}
+render_guided_nav(
+  tabs = list(
+    list(label = "Intro", target = "intro"),
+    list(label = "Statistics", target = "statistics")
+  ),
+  aria_label = "Demographics navigation"
+)
+```
+
+```{r quarterly-demographics-section-shell-start, echo=FALSE, results='asis'}
+render_section_shell_start()
+```
+
+```{r quarterly-demographics-module-intro-start, echo=FALSE, results='asis'}
+render_guided_module_start("intro", "Intro")
+```
+
+```{r quarterly-demographics-note, echo=FALSE, results='asis'}
+demographics_intro_body <- "This section introduces primary-client sex as a separate demographic field. It is labeled primary client because the responses are intended to reflect the main client tied to the request, even when additional ages in the household may be mentioned in the record. Client age is not currently shown because approximate age responses are still too inconsistent to support reliable reporting."
+
+if (!knitr::is_latex_output() || !has_sex_summary) {
+  render_plain_intro("Interpreting Demographics", demographics_intro_body)
+} else {
+  render_intro_with_viz_note_pdf(
+    intro_title = "Interpreting Demographics",
+    intro_body = demographics_intro_body,
+    viz_title = paste("Primary Client Sex Mix (100%) for", report_period),
+    decision = "We separate primary-client sex into its own view so stakeholders can compare how the reported mix differs across STAR service types.",
+    interpretation = "Differences across bars may point to different client populations by request type, while larger unknown or not-captured shares can also signal where documentation is less complete.",
+    limits = "This field reflects the primary client tied to the request rather than every household member, and inconsistent source entry means some demographic detail is still missing or grouped into broader categories.",
+    image_path = sex_mix_pdf_path
+  )
+}
+```
+
+```{r quarterly-demographics-module-intro-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-quarterly-demographics-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-demographics-module-statistics-start, echo=FALSE, results='asis'}
+render_guided_module_start("statistics", "Statistics")
+```
+
+```{r quarterly-demographics-mix-title, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  capsule(paste("Primary Client Sex Mix (100%) for", report_period), html_class = "figure-title")
+}
+```
+
+```{r quarterly-demographics-mix-plot, eval=has_sex_summary, fig.width=7, fig.height=4.6, out.width="\\linewidth", fig.align="left"}
+if (knitr::is_html_output()) {
+  sex_mix_plot
+} else {
+  invisible(NULL)
+}
 ```
 
 ```{r quarterly-demographics-empty-message, results='asis'}
@@ -132,7 +171,7 @@ if (!has_sex_summary) {
 }
 ```
 
-```{r viz-spacer-quarterly-demographics-1, results='asis', echo=FALSE}
+```{r viz-spacer-quarterly-demographics-2, results='asis', echo=FALSE}
 spacer("lg")
 ```
 
@@ -144,4 +183,16 @@ if (has_sex_summary) {
 
 ```{r quarterly-demographics-summary-table, eval=has_sex_summary, results='asis'}
 table_requests(sex_table, totals_row = sex_table_totals_row)
+```
+
+```{r quarterly-demographics-module-statistics-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r quarterly-demographics-guided-script, echo=FALSE, results='asis'}
+render_section_shell_end()
+```
+
+```{r quarterly-demographics-guided-script-run, echo=FALSE, results='asis'}
+render_guided_section_script("demographics", "intro")
 ```

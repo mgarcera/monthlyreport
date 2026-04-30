@@ -10,6 +10,7 @@ setwd(here("cadence_reports", "monthly"))
 on.exit(setwd(old_wd), add = TRUE)
 
 stakeholder_output_dir <- "_book_stakeholder"
+book_filename <- yaml::read_yaml("_bookdown.yml")$book_filename
 report_params <- list(
   report_type   = CADENCE_REPORT_TYPE,
   report_period = CADENCE_REPORT_PERIOD,
@@ -65,11 +66,15 @@ index_target <- file.path(out_dir, "index.html")
 candidate_html <- list.files(out_dir, pattern = "\\.html$", full.names = TRUE)
 candidate_html <- candidate_html[basename(candidate_html) != "index.html"]
 report_html <- candidate_html[grepl("^star-.*\\.html$", basename(candidate_html))]
-if (length(report_html) == 0) {
+expected_html <- file.path(out_dir, paste0(book_filename, ".html"))
+if (file.exists(expected_html)) {
+  report_html <- expected_html
+} else if (length(report_html) == 0) {
   report_html <- candidate_html
 }
 if (length(report_html) > 0) {
-  file.copy(report_html[[1]], index_target, overwrite = TRUE)
+  report_html_path <- if (length(report_html) == 1) report_html else report_html[[1]]
+  file.copy(report_html_path, index_target, overwrite = TRUE)
 }
 
 if (!pdf_ok) {

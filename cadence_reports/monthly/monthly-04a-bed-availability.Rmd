@@ -112,6 +112,31 @@ format_bed_meta_html <- function(line) {
   )
 }
 
+render_bed_review_table <- function(data, widths) {
+  table_format <- if (knitr::is_latex_output()) "latex" else "simple"
+  table_obj <- kable(
+    data,
+    format = table_format,
+    booktabs = knitr::is_latex_output(),
+    longtable = knitr::is_latex_output()
+  )
+
+  if (knitr::is_latex_output()) {
+    table_obj <- table_obj |>
+      kableExtra::kable_styling(
+        latex_options = c("repeat_header"),
+        font_size = 9
+      )
+
+    for (i in seq_along(widths)) {
+      table_obj <- table_obj |>
+        kableExtra::column_spec(i, width = widths[[i]])
+    }
+  }
+
+  print(table_obj)
+}
+
 bed_site_exceptions <- if (nrow(bed_site_exceptions_raw) == 0) {
   tibble()
 } else {
@@ -273,15 +298,53 @@ render_guided_nav(
 )
 ```
 
+```{r monthly-bed-section-shell-start, results='asis', echo=FALSE}
+render_section_shell_start()
+```
+
+```{r monthly-bed-open-plot-data, include=FALSE}
+bed_widget_groups <- population_order
+
+bed_widget_daily <- if (is.null(bed_availability) || is.null(bed_availability$population_daily)) {
+  tibble()
+} else {
+  bed_availability$population_daily |>
+    as_tibble() |>
+    mutate(population_group = as.character(population_group)) |>
+    filter(population_group %in% bed_widget_groups)
+}
+
+bed_group_colors <- c(
+  "Men" = "#378ADD",
+  "Women" = "#1D9E75",
+  "Families" = "#D85A30",
+  "Men/Women" = "#7F77DD",
+  "Youth" = "#BA7517",
+  "DV" = "#D4537E",
+  "Low Barrier" = "#888780"
+)
+```
+
 ```{r monthly-bed-module-context-start, results='asis', echo=FALSE}
 render_guided_module_start("overview", "Intro", c("bed-module", "bed-module--context"))
 ```
 
 ```{r monthly-bed-interpretation-note, results='asis'}
-render_plain_intro(
-  "Interpreting Bed Availability",
-  "This section reflects reported bed activity from portal data and should be read with caution. Some jumps or dips can reflect reporting transitions, site onboarding, shift-specific operating schedules, decompression, or manual follow-up updates rather than a true overnight change in system capacity. Blank latest counts in portal data do not always indicate true site non-reporting. We are not reading an explicit occupied-beds field from the DFSS CSV itself. Instead, the report estimates Occupied Beds as Total Capacity minus Open Beds, where Open Beds comes from the latest reported open-bed count (Shift Latest Count) for each site on each observed day. In unusual cases such as decompression, a site may report 0 open beds while still housing clients on site, so this estimate may not match the true occupied census."
-)
+bed_intro_body <- "This section reflects reported bed activity from portal data and should be read with caution. Some jumps or dips can reflect reporting transitions, site onboarding, shift-specific operating schedules, decompression, or manual follow-up updates rather than a true overnight change in system capacity. Blank latest counts in portal data do not always indicate true site non-reporting. We are not reading an explicit occupied-beds field from the DFSS CSV itself. Instead, the report estimates Occupied Beds as Total Capacity minus Open Beds, where Open Beds comes from the latest reported open-bed count (Shift Latest Count) for each site on each observed day. In unusual cases such as decompression, a site may report 0 open beds while still housing clients on site, so this estimate may not match the true occupied census."
+
+if (!knitr::is_latex_output() || nrow(bed_widget_daily) == 0) {
+  render_plain_intro("Interpreting Bed Availability", bed_intro_body)
+} else {
+  render_intro_with_viz_note_pdf(
+    intro_title = "Interpreting Bed Availability",
+    intro_body = bed_intro_body,
+    viz_title = paste0("Open Beds by Group for ", report_period),
+    decision = "We chart reported open beds by population group first so readers can see how availability changed across the period before moving into site-level detail.",
+    interpretation = "Lines that rise, fall, or separate from one another can help show which groups are driving broader bed pressure and when availability changed most noticeably.",
+    limits = "Open beds come from the latest reported site count each day, occupied beds are estimated as total capacity minus open beds, and reporting gaps, decompression, onboarding, or schedule differences can create movement that is not a true census change.",
+    image_path = bed_open_beds_all_pdf_path
+  )
+}
 ```
 
 ```{r viz-spacer-bed-1b, results='asis', echo=FALSE}
@@ -363,9 +426,8 @@ if (nrow(bed_site_capacity_summary) == 0) {
     }
 
     cat("\n\n")
-    cat("**", group_name, "**\n\n", sep = "")
-
     if (knitr::is_latex_output()) {
+      cat("\\textbf{", latex_escape(group_name), "}\\par\\smallskip\n", sep = "")
       print(
         kable(
           group_tbl,
@@ -374,7 +436,9 @@ if (nrow(bed_site_capacity_summary) == 0) {
           format.args = list(big.mark = ",")
         )
       )
+      cat("\\par\\medskip\n")
     } else {
+      cat("**", group_name, "**\n\n", sep = "")
       print(kable(group_tbl))
     }
   }
@@ -476,6 +540,48 @@ bed_group_colors <- c(
   "DV" = "#D4537E",
   "Low Barrier" = "#888780"
 )
+
+bed_open_beds_all <- if (nrow(bed_widget_daily) == 0) {
+  tibble()
+} else {
+  bed_widget_daily |>
+    mutate(population_group = factor(population_group, levels = population_order))
+}
+
+bed_open_beds_all_plot <- if (nrow(bed_open_beds_all) == 0) {
+  NULL
+} else {
+  ggplot(
+    bed_open_beds_all,
+    aes(x = date, y = available_beds, color = population_group, group = population_group)
+  ) +
+    geom_line(linewidth = 0.8) +
+    scale_color_manual(values = bed_group_colors, drop = FALSE) +
+    scale_x_date(date_breaks = "1 week", date_labels = "%b %d") +
+    labs(x = NULL, y = "Open beds", color = "Group") +
+    theme_minimal(base_size = 10.5) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
+
+bed_open_beds_all_pdf_path <- NULL
+if (knitr::is_latex_output() && !is.null(bed_open_beds_all_plot)) {
+  bed_open_beds_all_pdf_path <- file.path(
+    tempdir(),
+    paste0("monthly-bed-open-beds-all-", gsub("[^A-Za-z0-9]+", "-", tolower(report_period)), ".png")
+  )
+  ggsave(
+    filename = bed_open_beds_all_pdf_path,
+    plot = bed_open_beds_all_plot,
+    width = 9,
+    height = 4.8,
+    units = "in",
+    dpi = 300
+  )
+}
 ```
 
 ```{r monthly-bed-activity-widget, results='asis'}
@@ -733,40 +839,30 @@ render_guided_module_end()
 
 ```{r monthly-bed-activity-pdf-open-title, results='asis'}
 if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
-  capsule(paste0("Open Beds by Group for ", report_period), html_class = "caption")
+  invisible(NULL)
 }
 ```
 
 ```{r monthly-bed-activity-pdf-open-all, fig.width=9, fig.height=4.8, out.width="100%", fig.align="center"}
 if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
-  open_beds_all <- bed_widget_daily |>
-    mutate(population_group = factor(population_group, levels = population_order))
-
-  ggplot(
-    open_beds_all,
-    aes(x = date, y = available_beds, color = population_group, group = population_group)
-  ) +
-    geom_line(linewidth = 0.8) +
-    scale_color_manual(values = bed_group_colors, drop = FALSE) +
-    scale_x_date(date_breaks = "1 week", date_labels = "%b %d") +
-    labs(x = NULL, y = "Open beds", color = "Group") +
-    theme_minimal(base_size = 10.5) +
-    theme(
-      legend.position = "bottom",
-      panel.grid.minor = element_blank(),
-      axis.text.x = element_text(angle = 45, hjust = 1)
-    )
+  invisible(NULL)
 }
 ```
 
 ```{r monthly-bed-activity-pdf-open-no-families-title, results='asis'}
 if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
-  render_article_rhythm_block_start()
-  render_article_rhythm_label("WHY FAMILIES ARE FILTERED OUT")
-  cat("Families have a much larger bed count than the other groups, which compresses the scale and makes day-to-day changes harder to see. This second view removes Families so the remaining groups are easier to compare.")
-  render_article_rhythm_block_end()
-
   capsule(paste0("Open Beds by Group for ", report_period, " (Excluding Families)"), html_class = "caption")
+}
+```
+
+```{r monthly-bed-activity-pdf-open-no-families-note, results='asis'}
+if (!knitr::is_html_output() && nrow(bed_widget_daily) > 0) {
+  if (knitr::is_latex_output()) {
+    cat("\\begin{tcolorbox}[sharp corners,boxrule=0.6pt,colback=gray!5,colframe=gray!30,left=8pt,right=8pt,top=7pt,bottom=7pt,fontupper=\\footnotesize,before upper={\\setstretch{1.18}\\setlength{\\parskip}{0.82em}}]\n")
+    cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{WHY FAMILIES ARE FILTERED OUT}}}\\par\\smallskip\n")
+    cat("Families have a much larger bed count than the other groups, which compresses the scale and makes day-to-day changes harder to see. This second view removes Families so the remaining groups are easier to compare.\n")
+    cat("\\end{tcolorbox}\n")
+  }
 }
 ```
 
@@ -954,13 +1050,15 @@ if (knitr::is_html_output()) {
       '<span class="star-viz-note__title">What We Make of Variances</span>',
       '</summary>',
       '<div class="star-viz-note__panel">',
-      '<p>Large day-over-day open-bed changes may reflect operational changes, reporting shifts, or source-data anomalies and should be reviewed.</p>',
+      '<p><strong>Large Variances.</strong> Large changes in reported open beds may reflect real operational shifts, but they can also result from delayed reporting, follow-up corrections, decompression practices, site onboarding or offboarding, or changes in how a site recorded availability that day. These entries are best read as review flags, not automatic evidence of a true capacity change.</p>',
+      '<p><strong>Shelters that Missed Bed Counts.</strong> Missed bed counts indicate that an expected count was not captured for the reporting window. This may reflect nonresponse, portal timing, staffing constraints, phone or connectivity issues, or other reporting gaps. A missed count should not be interpreted on its own as zero availability, zero occupancy, or no shelter activity.</p>',
+      '<p><strong>Shelters with Limited Hours.</strong> Some sites operate on limited or nonstandard schedules, so missing counts may be expected outside their normal reporting hours. These entries are separated from standard missed counts to avoid overstating reporting gaps where the operating model itself explains the absence of a daily value.</p>',
       '</div>',
       '</details>'
     )
   )
 } else {
-  cat("\\textbf{What We Make of Variances.} Large day-over-day open-bed changes may reflect operational changes, reporting shifts, or source-data anomalies and should be reviewed.")
+  cat("{\\footnotesize \\textbf{What We Make of Variances.} \\textbf{Large Variances.} Large changes in reported open beds may reflect real operational shifts, but they can also result from delayed reporting, follow-up corrections, decompression practices, site onboarding or offboarding, or changes in how a site recorded availability that day. These entries are best read as review flags, not automatic evidence of a true capacity change. \\textbf{Shelters that Missed Bed Counts.} Missed bed counts indicate that an expected count was not captured for the reporting window. This may reflect nonresponse, portal timing, staffing constraints, phone or connectivity issues, or other reporting gaps. A missed count should not be interpreted on its own as zero availability, zero occupancy, or no shelter activity. \\textbf{Shelters with Limited Hours.} Some sites operate on limited or nonstandard schedules, so missing counts may be expected outside their normal reporting hours. These entries are separated from standard missed counts to avoid overstating reporting gaps where the operating model itself explains the absence of a daily value.}")
 }
 ```
 
@@ -1076,22 +1174,18 @@ if (nrow(bed_site_exception_prototypes) == 0) {
 
   cat(paste0('<div class="bed-exception-card-grid">', paste(card_html, collapse = ""), '</div>'))
 } else {
-  print(
-    kable(
-      bed_site_exception_prototypes |>
-        transmute(
-          Site = site,
-          `Days Flagged` = format_bed_flagged_days_line(missing_latest_days, missing_latest_date_labels),
-          `DFSS Note Tags` = dplyr::if_else(
-            nzchar(note_tags_display),
-            gsub("\\s*\\|\\|\\s*", "; ", note_tags_display),
-            "No note tags"
-          )
-        ),
-      format = if (knitr::is_latex_output()) "latex" else "simple",
-      booktabs = knitr::is_latex_output(),
-      longtable = knitr::is_latex_output()
-    )
+  render_bed_review_table(
+    bed_site_exception_prototypes |>
+      transmute(
+        Site = site,
+        `Days Flagged` = format_bed_flagged_days_line(missing_latest_days, missing_latest_date_labels),
+        `DFSS Note Tags` = dplyr::if_else(
+          nzchar(note_tags_display),
+          gsub("\\s*\\|\\|\\s*", "; ", note_tags_display),
+          "No note tags"
+        )
+      ),
+    widths = c("1.65in", "2.7in", "1.85in")
   )
 }
 ```
@@ -1129,18 +1223,14 @@ if (nrow(bed_limited_hours_exclusions) == 0) {
 
   cat(paste0('<div class="bed-exception-card-grid">', paste(card_html, collapse = ""), '</div>'))
 } else {
-  print(
-    kable(
-      bed_limited_hours_exclusions |>
-        transmute(
-          Site = site,
-          `Days Excluded` = format_bed_excluded_days_line(missing_latest_days, missing_latest_date_labels),
-          `Operating Hours` = operating_hours_text
-        ),
-      format = if (knitr::is_latex_output()) "latex" else "simple",
-      booktabs = knitr::is_latex_output(),
-      longtable = knitr::is_latex_output()
-    )
+  render_bed_review_table(
+    bed_limited_hours_exclusions |>
+      transmute(
+        Site = site,
+        `Days Excluded` = format_bed_excluded_days_line(missing_latest_days, missing_latest_date_labels),
+        `Operating Hours` = operating_hours_text
+      ),
+    widths = c("1.6in", "2.35in", "2.25in")
   )
 }
 ```
@@ -1150,6 +1240,10 @@ render_guided_module_end()
 ```
 
 ```{r monthly-bed-guided-path-script, results='asis', echo=FALSE}
+render_section_shell_end()
+```
+
+```{r monthly-bed-guided-path-script-run, results='asis', echo=FALSE}
 render_guided_section_script("bed-availability", "overview")
 ```
 

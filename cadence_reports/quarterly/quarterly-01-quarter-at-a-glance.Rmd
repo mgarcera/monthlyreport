@@ -1,6 +1,6 @@
 # Quarter at a Glance
 
-```{r quarter-glance-data}
+```{r month-glance-data}
 raw_demand <- report$overall$demand_by_type_status |> as_tibble()
 expected_types <- c("TBC", "TBH", "TBG", "TBA", "TBE")
 raw_demand <- raw_demand |>
@@ -46,25 +46,23 @@ service_summary <- service_summary_base |>
 spacer("lg")
 ```
 
-```{r quarter-glance-period-note-start, echo=FALSE, results='asis'}
-render_article_rhythm_block_start()
+```{r month-at-a-glance-guided-nav, echo=FALSE, results='asis'}
+render_guided_nav(
+  tabs = list(
+    list(label = "Intro", target = "intro"),
+    list(label = "Citywide", target = "citywide"),
+    list(label = "Ward", target = "ward"),
+    list(label = "Summary", target = "summary")
+  ),
+  aria_label = "Quarter at a Glance navigation"
+)
 ```
 
-```{r quarter-glance-period-note-label, echo=FALSE, results='asis'}
-render_article_rhythm_label("INTERPRETING THE QUARTER AT A GLANCE")
+```{r month-at-a-glance-section-shell-start, echo=FALSE, results='asis'}
+render_section_shell_start()
 ```
 
-The visuals below show requests created in the reporting period. This means requests opened during this quarter only. Older requests that stayed open, and carried into the quarter, are not included. These visuals show demand within the period, not the full volume of all requests that may have still been open.
-
-```{r quarter-glance-period-note-end, echo=FALSE, results='asis'}
-render_article_rhythm_block_end()
-```
-
-```{r quarter-capsule-map, results='asis', echo=FALSE}
-capsule(paste("Citywide Points Map for", report_period), html_class = "figure-title")
-```
-
-```{r quarter-glance-map-static, fig.width=7, fig.height=4.5, out.width="\\linewidth", fig.align="left"}
+```{r month-glance-map-data, include=FALSE}
 library(sf)
 library(arrow)
 
@@ -99,7 +97,7 @@ map_df <- map_df |>
 type_palette <- c(
   "Shelter Request (TBC)" = "#1b9e77",
   "Senior Well Being Check (TBH)" = "#d95f02",
-  "Crisis Referral (TBG)" = "#DC8616",
+  "Crisis Referral (TBG)" = "#7570b3",
   "Fire Assistance (TBA)" = "#e7298a",
   "Relocation Request (TBE)" = "#66a61e"
 )
@@ -124,7 +122,7 @@ star_base <- tibble(
   lat = 41.880459
 )
 
-ggplot() +
+citywide_map_plot <- ggplot() +
   boundary_plot +
   geom_point(
     data = map_df,
@@ -161,9 +159,69 @@ ggplot() +
     axis.ticks = element_blank(),
     panel.grid = element_blank()
   )
+
+citywide_map_pdf_path <- NULL
+if (knitr::is_latex_output()) {
+  citywide_map_pdf_path <- tempfile("citywide-map-", fileext = ".png")
+  ggplot2::ggsave(
+    filename = citywide_map_pdf_path,
+    plot = citywide_map_plot,
+    width = 6.8,
+    height = 4.4,
+    units = "in",
+    dpi = 300
+  )
+}
 ```
 
-```{r quarter-map-viz-note, results='asis', echo=FALSE}
+```{r month-at-a-glance-module-intro-start, echo=FALSE, results='asis'}
+render_guided_module_start("intro", "Intro")
+```
+
+```{r month-glance-period-note, echo=FALSE, results='asis'}
+if (knitr::is_latex_output()) {
+  render_intro_with_viz_note_pdf(
+    intro_title = "Interpreting the Quarter at a Glance",
+    intro_body = "The visuals below show requests created in the reporting period. This means requests opened this quarter only. Older requests that stayed open, and carried into the quarter, are not included. These visuals show demand within the period, not the full volume of all requests that may have still been open.",
+    viz_title = paste("Citywide Points Map for", report_period),
+    decision = "We use a city map to preserve spatial context for every request in the reporting period.",
+    interpretation = "Clusters indicate demand concentration, sparse areas can indicate either lower need or lower capture, and distribution by type helps explain operational pressures.",
+    limits = "This view does not show causality by itself, and aggregating all request types into one map can mask patterns that only appear when specific types are viewed separately.",
+    image_path = citywide_map_pdf_path
+  )
+} else {
+  render_plain_intro(
+    "Interpreting the Quarter at a Glance",
+    "The visuals below show requests created in the reporting period. This means requests opened this quarter only. Older requests that stayed open, and carried into the quarter, are not included. These visuals show demand within the period, not the full volume of all requests that may have still been open."
+  )
+}
+```
+
+```{r month-at-a-glance-module-intro-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r month-glance-spacer-1, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else {
+  spacer("lg")
+}
+```
+
+```{r month-at-a-glance-module-citywide-start, echo=FALSE, results='asis'}
+render_guided_module_start("citywide", "Citywide")
+```
+
+```{r month-capsule-map, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else {
+  capsule(paste("Citywide Points Map for", report_period), html_class = "figure-title")
+}
+```
+
+```{r month-map-viz-note, results='asis', echo=FALSE}
 if (knitr::is_html_output()) {
   cat(
     paste0(
@@ -189,11 +247,27 @@ if (knitr::is_html_output()) {
 }
 ```
 
-```{r quarter-capsule-ward-map, results='asis', echo=FALSE}
-capsule(paste0("Ward Heatmap for ", report_period), html_class = "figure-title")
+```{r month-glance-map-static, fig.width=7, fig.height=4.5, out.width="\\linewidth", fig.align="left"}
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else {
+  citywide_map_plot
+}
 ```
 
-```{r quarter-ward-map-static, fig.width=7, fig.height=5, out.width="\\linewidth", fig.align="left"}
+```{r month-at-a-glance-module-citywide-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r month-glance-spacer-2, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r month-at-a-glance-module-ward-start, echo=FALSE, results='asis'}
+render_guided_module_start("ward", "Ward")
+```
+
+```{r month-ward-map-data, include=FALSE}
 ward_boundary_path <- here("data", "boundaries", "wards_2015", "WARDS_2015.shp")
 
 ward_table <- tibble(
@@ -201,6 +275,9 @@ ward_table <- tibble(
   Requests = character(),
   `Share of Requests` = character()
 )
+
+ward_map_plot <- NULL
+ward_map_pdf_path <- NULL
 
 if (file.exists(ward_boundary_path)) {
   wards_sf <- st_read(ward_boundary_path, quiet = TRUE) |>
@@ -238,7 +315,7 @@ if (file.exists(ward_boundary_path)) {
     mutate(Requests = scales::comma(Requests)) |>
     slice_head(n = 12)
 
-  ggplot(wards_plot_sf) +
+  ward_map_plot <- ggplot(wards_plot_sf) +
     geom_sf(aes(fill = Requests), color = "#ffffff", linewidth = 0.35) +
     scale_fill_gradient(
       low = "#eaf2fb",
@@ -254,13 +331,36 @@ if (file.exists(ward_boundary_path)) {
       panel.grid = element_blank(),
       legend.position = "right"
     )
-} else {
-  plot.new()
-  text(0.5, 0.5, "Ward boundary file not found.")
+
+  if (knitr::is_latex_output()) {
+    ward_map_pdf_path <- tempfile("ward-map-", fileext = ".png")
+    ggplot2::ggsave(
+      filename = ward_map_pdf_path,
+      plot = ward_map_plot,
+      width = 6.8,
+      height = 4.8,
+      units = "in",
+      dpi = 300
+    )
+  }
 }
 ```
 
-```{r quarter-ward-map-viz-note, results='asis', echo=FALSE}
+```{r month-capsule-ward-map, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) {
+  render_viz_note_with_image_pdf(
+    viz_title = paste0("Ward Heatmap for ", report_period),
+    decision = "We aggregate requests to ward boundaries so stakeholders can view demands in specific jurisdictions.",
+    interpretation = "Darker wards indicate higher request volume for the selected period. Compare this with citywide points to separate concentrated demand from diffuse activity.",
+    limits = "Ward totals show where requests were recorded, but they do not adjust for population, service capacity, or differences in reporting behavior. Use ward totals as directional signals.",
+    image_path = ward_map_pdf_path
+  )
+} else {
+  capsule(paste0("Ward Heatmap for ", report_period), html_class = "figure-title")
+}
+```
+
+```{r month-ward-map-viz-note, results='asis', echo=FALSE}
 if (knitr::is_html_output()) {
   cat(
     paste0(
@@ -286,36 +386,59 @@ if (knitr::is_html_output()) {
 }
 ```
 
-```{r quarter-capsule-ward-table, results='asis', echo=FALSE}
+```{r month-ward-map-static, fig.width=7, fig.height=5, out.width="\\linewidth", fig.align="left"}
+if (knitr::is_latex_output()) {
+  invisible(NULL)
+} else if (is.null(ward_map_plot)) {
+  plot.new()
+  text(0.5, 0.5, "Ward boundary file not found.")
+} else {
+  ward_map_plot
+}
+```
+
+```{r month-ward-map-viz-note-after, results='asis', echo=FALSE}
+invisible(NULL)
+```
+
+```{r month-capsule-ward-table, results='asis', echo=FALSE}
 capsule(paste0("Top 12 Wards by Request Volume for ", report_period), html_class = "caption")
 ```
 
-```{r quarter-ward-summary-table, results='asis'}
+```{r month-ward-summary-table, results='asis'}
 table_refs(ward_table)
 ```
 
-```{r viz-spacer-1, results='asis', echo=FALSE}
+```{r month-at-a-glance-module-ward-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r month-glance-spacer-3, results='asis', echo=FALSE}
 spacer("lg")
 ```
 
-```{r quarter-capsule-requests, results='asis', echo=FALSE}
+```{r month-at-a-glance-module-summary-start, echo=FALSE, results='asis'}
+render_guided_module_start("summary", "Summary")
+```
+
+```{r month-capsule-requests, results='asis', echo=FALSE}
 capsule(paste0("Total Requests by Type for ", report_period), html_class = "caption")
 ```
 
-```{r quarter-summary-table, results='asis'}
+```{r month-summary-table, results='asis'}
 totals_row <- nrow(service_summary)
 table_requests(service_summary, totals_row)
 ```
 
-```{r viz-spacer-2, results='asis', echo=FALSE}
+```{r month-glance-spacer-4, results='asis', echo=FALSE}
 spacer("lg")
 ```
 
-```{r quarter-capsule-bar, results='asis', echo=FALSE}
+```{r month-capsule-bar, results='asis', echo=FALSE}
 capsule(paste0("Bar Chart Breakdown by Type for ", report_period), html_class = "figure-title")
 ```
 
-```{r quarter-glance-plot, fig.width=6.5, fig.height=3.5, out.width=if (knitr::is_latex_output()) "0.95\\linewidth" else "95%", fig.align="left"}
+```{r month-glance-plot, fig.width=6.5, fig.height=3.5, out.width=if (knitr::is_latex_output()) "0.95\\linewidth" else "95%", fig.align="left"}
 plot_data <- service_summary_base |>
   mutate(Type = factor(Type, levels = rev(type_order)))
 
@@ -335,4 +458,16 @@ ggplot(plot_data, aes(x = Type, y = Count, fill = Status)) +
   scale_fill_manual(values = c("Closed" = "#008591", "In Progress" = "#dc8616")) +
   labs(x = NULL, y = NULL, fill = NULL) +
   theme_minimal()
+```
+
+```{r month-at-a-glance-module-summary-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r month-at-a-glance-guided-script, echo=FALSE, results='asis'}
+render_section_shell_end()
+```
+
+```{r month-at-a-glance-guided-script-run, echo=FALSE, results='asis'}
+render_guided_section_script("quarter-at-a-glance", "intro")
 ```
