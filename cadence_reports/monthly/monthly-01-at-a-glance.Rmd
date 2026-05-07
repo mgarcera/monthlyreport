@@ -278,6 +278,7 @@ ward_table <- tibble(
 
 ward_map_plot <- NULL
 ward_map_pdf_path <- NULL
+ward_label_points <- NULL
 
 if (file.exists(ward_boundary_path)) {
   wards_sf <- st_read(ward_boundary_path, quiet = TRUE) |>
@@ -296,6 +297,9 @@ if (file.exists(ward_boundary_path)) {
   wards_plot_sf <- wards_sf |>
     left_join(ward_counts, by = "WARD") |>
     mutate(Requests = dplyr::coalesce(Requests, 0L))
+
+  ward_label_points <- st_point_on_surface(wards_plot_sf) |>
+    mutate(label = as.character(WARD))
 
   total_requests <- sum(wards_plot_sf$Requests, na.rm = TRUE)
   ward_share <- if (total_requests > 0) {
@@ -317,6 +321,17 @@ if (file.exists(ward_boundary_path)) {
 
   ward_map_plot <- ggplot(wards_plot_sf) +
     geom_sf(aes(fill = Requests), color = "#ffffff", linewidth = 0.35) +
+    geom_sf_label(
+      data = ward_label_points,
+      aes(label = label),
+      size = 2.1,
+      label.size = 0,
+      label.r = unit(0.08, "lines"),
+      label.padding = unit(0.06, "lines"),
+      fill = scales::alpha("#f6f8fb", 0.7),
+      color = "#334155",
+      fontface = "bold"
+    ) +
     scale_fill_gradient(
       low = "#eaf2fb",
       high = "#011f5b",
