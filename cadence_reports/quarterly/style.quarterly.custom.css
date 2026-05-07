@@ -1,8 +1,8 @@
-/* Quarterly cadence one-page stakeholder UX */
+/* Quarterly cadence one-page stakeholder UX aligned to the monthly stakeholder system */
 
 :root {
   --cadence-grad-start: #008591;
-  --cadence-grad-end: #dc8616;
+  --cadence-grad-end: #763e96;
   --cadence-accent: #011f5b;
   --cadence-soft-border: rgba(201, 210, 224, 0.95);
 }

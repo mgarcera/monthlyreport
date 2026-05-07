@@ -59,6 +59,7 @@ if (!is.null(bed_availability_dt)) {
 
 # Save wide dataset as parquet for downstream analysis (comparison, modeling)
 parquet_path <- here("data", "processed", "wide.parquet")
+if (!dir.exists(dirname(parquet_path))) dir.create(dirname(parquet_path), recursive = TRUE)
 arrow::write_parquet(df_wide, parquet_path)
 message("  Wide dataset saved to: ", parquet_path)
 

@@ -9,8 +9,10 @@ old_wd <- getwd()
 setwd(here("cadence_reports", "monthly"))
 on.exit(setwd(old_wd), add = TRUE)
 
+input_file <- here("cadence_reports", "monthly", "monthly-index.Rmd")
+
 bookdown::render_book(
-  "monthly-index.Rmd",
+  input_file,
   output_format = "bookdown::gitbook",
   output_dir    = "_book",
   params        = list(

@@ -100,6 +100,36 @@ if (knitr::is_latex_output() && has_compliance_all) {
 }
 ```
 
+```{r compliance-revisits-note, echo=FALSE, results='asis'}
+if (knitr::is_html_output()) {
+  cat(
+    paste0(
+      '<details class="star-viz-note">',
+      '<summary class="star-viz-note__summary">',
+      '<span class="star-viz-note__hint" aria-hidden="true">',
+      '<span class="star-viz-note__toggle">',
+      '<span class="star-viz-note__bar star-viz-note__bar--1"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--2"></span>',
+      '<span class="star-viz-note__bar star-viz-note__bar--3"></span>',
+      '</span>',
+      '</span>',
+      '<span class="star-viz-note__title">How Revisits and Carryovers Affect Compliance</span>',
+      '</summary>',
+      '<div class="star-viz-note__panel">',
+      '<p>Compliance is based on total time from request creation to closure. Because of that, cases that require multiple revisits, repeated outreach, or continued engagement can remain open longer even when work is actively happening.</p>',
+      '<p>When a request remains open across days or operating periods, the final closure timing reflects the full duration of that case rather than a single shift response. For Senior Well-Being in particular, revisits and carryovers may increase the share of cases that appear in longer-duration tiers without meaning that no work occurred during the period.</p>',
+      '</div>',
+      '</details>'
+    )
+  )
+} else if (knitr::is_latex_output()) {
+  render_article_rhythm_block_start()
+  render_article_rhythm_label("HOW REVISITS AND CARRYOVERS AFFECT COMPLIANCE")
+  cat("Compliance is based on total time from request creation to closure. Because of that, cases that require multiple revisits, repeated outreach, or continued engagement can remain open longer even when work is actively happening. When a request remains open across days or operating periods, the final closure timing reflects the full duration of that case rather than a single shift response. For Senior Well-Being in particular, revisits and carryovers may increase the share of cases that appear in longer-duration tiers without meaning that no work occurred during the period.\n")
+  render_article_rhythm_block_end()
+}
+```
+
 ```{r compliance-module-intro-end, echo=FALSE, results='asis'}
 render_guided_module_end()
 ```
