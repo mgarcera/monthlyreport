@@ -212,7 +212,7 @@ render_article_rhythm_label <- function(label) {
     cat(sprintf('<p class="article-rhythm-label">%s</p>\n\n', label))
   } else if (knitr::is_latex_output()) {
     cat(
-      "\\tcbox[colback=starblue,colframe=starblue,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{",
+      "\\,\\tcbox[colback=starblue,colframe=starblue,arc=8pt,boxsep=1.5pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{",
       latex_escape(label),
       "}}}\\par\\smallskip\n",
       sep = ""
@@ -220,24 +220,44 @@ render_article_rhythm_label <- function(label) {
   }
 }
 
-render_plain_intro <- function(title, body) {
+render_plain_intro <- function(title, body, badge = NULL) {
+  badge_html <- if (!is.null(badge) && nzchar(badge)) {
+    paste0(
+      '<span class="title-inline-badge">',
+      htmltools::htmlEscape(badge),
+      '</span>'
+    )
+  } else {
+    ""
+  }
+
+  badge_latex <- if (!is.null(badge) && nzchar(badge)) {
+    paste0(
+      "\\,\\tcbox[colback=starblue,colframe=starblue,arc=8pt,boxsep=1.5pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{",
+      latex_escape(badge),
+      "}}}"
+    )
+  } else {
+    ""
+  }
+
   if (knitr::is_html_output()) {
     cat(
       paste0(
         '<div class="plain-intro-block">',
-        '<p class="plain-intro-title"><strong>', htmltools::htmlEscape(title), '</strong></p>',
+        '<p class="plain-intro-title"><strong>', htmltools::htmlEscape(title), '</strong>', badge_html, '</p>',
         '<p class="plain-intro-body">', htmltools::htmlEscape(body), '</p>',
         '</div>'
       )
     )
   } else if (knitr::is_latex_output()) {
     cat(
-      "\\par\\noindent\\textbf{", latex_escape(title), "}\\par\\smallskip\n",
+      "\\par\\noindent\\textbf{", latex_escape(title), "}", badge_latex, "\\par\\smallskip\n",
       latex_escape(body), "\\par\\vspace{-0.35em}\n",
       sep = ""
     )
   } else {
-    cat("**", title, "**\n\n", body, "\n", sep = "")
+    cat("**", title, if (!is.null(badge) && nzchar(badge)) paste0(" [", badge, "]") else "", "**\n\n", body, "\n", sep = "")
   }
 }
 

@@ -268,7 +268,7 @@ render_guided_module_start("ward", "Ward")
 ```
 
 ```{r month-ward-map-data, include=FALSE}
-ward_boundary_path <- here("data", "boundaries", "wards_2015", "WARDS_2015.shp")
+ward_boundary_path <- here("data", "boundaries", "wards_2023", "geo_export_5b8bc6af-4a22-4935-ab64-9327cc04bd2f.shp")
 
 ward_table <- tibble(
   Ward = character(),
@@ -283,7 +283,7 @@ ward_label_points <- NULL
 if (file.exists(ward_boundary_path)) {
   wards_sf <- st_read(ward_boundary_path, quiet = TRUE) |>
     st_transform(st_crs(points_sf)) |>
-    mutate(WARD = as.integer(WARD))
+    mutate(WARD = as.integer(ward))
 
   ward_points <- st_join(points_sf, wards_sf |>
     select(WARD), left = TRUE)

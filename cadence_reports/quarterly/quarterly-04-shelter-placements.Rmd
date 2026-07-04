@@ -1,0 +1,395 @@
+# `<span>Shelter Placements <span class="title-inline-badge">NEW</span></span>`{=html} `\mbox{Shelter Placements~\tcbox[colback=starblue,colframe=starblue,arc=8pt,boxsep=1.5pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt]{\textcolor{white}{\textbf{NEW}}}}`{=latex}
+
+<div class="article-full-span">
+
+```{r quarterly-shelter-placement-data, include=FALSE}
+shelter_placement_base <- arrow::read_parquet(here("data", "processed", "wide.parquet")) |>
+  as_tibble() |>
+  filter_by_period(params$report_type, params$report_period, params$report_year) |>
+  filter(wo_tc == "TBC") |>
+  mutate(
+    created_dt = as.Date(created_date, format = "%m/%d/%Y"),
+    end_dt = suppressWarnings(
+      lubridate::parse_date_time(
+        end_date,
+        orders = c("mdY IMS p", "mdY HM", "mdY HMS", "mdY I:M p", "mdY")
+      )
+    ),
+    shelter_placed = activity_outcome == "Client(s) Placed in Shelter",
+    shelter_placed = dplyr::coalesce(shelter_placed, FALSE),
+    elapsed_days = as.numeric(difftime(end_dt, created_dt, units = "days")),
+    elapsed_hours = as.numeric(difftime(end_dt, created_dt, units = "hours"))
+  )
+
+shelter_placement_placed <- shelter_placement_base |>
+  filter(shelter_placed, !is.na(created_dt), !is.na(end_dt), !is.na(elapsed_days))
+
+tbc_total_cases <- nrow(shelter_placement_base)
+tbc_closed_cases <- sum(shelter_placement_base$status == "Closed", na.rm = TRUE)
+tbc_placed_cases <- nrow(shelter_placement_placed)
+
+tbc_placed_pct_all <- if (tbc_total_cases == 0) NA_real_ else tbc_placed_cases / tbc_total_cases
+tbc_closed_pct_all <- if (tbc_total_cases == 0) NA_real_ else tbc_closed_cases / tbc_total_cases
+tbc_placed_pct_closed <- if (tbc_closed_cases == 0) NA_real_ else tbc_placed_cases / tbc_closed_cases
+
+closed_nonplaced_outcomes <- shelter_placement_base |>
+  filter(status == "Closed", !shelter_placed) |>
+  mutate(
+    activity_outcome = if_else(
+      is.na(activity_outcome) | activity_outcome == "",
+      "(Missing)",
+      activity_outcome
+    )
+  ) |>
+  count(activity_outcome, sort = TRUE) |>
+  mutate(pct = n / sum(n))
+
+closed_nonplaced_note <- if (nrow(closed_nonplaced_outcomes) == 0) {
+  "All closed shelter requests in the quarter ended in shelter placement."
+} else {
+  top_outcomes <- head(closed_nonplaced_outcomes, 5)
+  outcome_text <- paste0(
+    top_outcomes$activity_outcome,
+    " (",
+    scales::comma(top_outcomes$n),
+    ", ",
+    scales::percent(top_outcomes$pct, accuracy = 0.1),
+    ")"
+  )
+
+  paste0(
+    "Among closed shelter requests that did not end in shelter placement, the most common outcomes were ",
+    paste(outcome_text, collapse = "; "),
+    "."
+  )
+}
+
+shelter_placement_metrics <- tibble(
+  Metric = c(
+    "Shelter requests in period",
+    "Shelter requests closed in period",
+    "Shelter requests closed as placed in shelter",
+    "Share of all shelter requests ending in shelter placement",
+    "Share of closed shelter requests ending in shelter placement",
+    "Average time from created date to end date",
+    "Median time from created date to end date",
+    "75th percentile",
+    "90th percentile",
+    "Maximum observed duration"
+  ),
+  Value = c(
+    scales::comma(tbc_total_cases),
+    scales::comma(tbc_closed_cases),
+    scales::comma(tbc_placed_cases),
+    scales::percent(tbc_placed_pct_all, accuracy = 0.1),
+    scales::percent(tbc_placed_pct_closed, accuracy = 0.1),
+    paste0(round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2), " days"),
+    paste0(round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2), " days"),
+    paste0(round(stats::quantile(shelter_placement_placed$elapsed_days, 0.75, na.rm = TRUE), 2), " days"),
+    paste0(round(stats::quantile(shelter_placement_placed$elapsed_days, 0.90, na.rm = TRUE), 2), " days"),
+    paste0(round(max(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2), " days")
+  )
+)
+
+shelter_placement_funnel <- tibble(
+  stage_label = c(
+    "All shelter requests",
+    "Closed shelter requests",
+    "Placed in shelter"
+  ),
+  cases = c(
+    tbc_total_cases,
+    tbc_closed_cases,
+    tbc_placed_cases
+  ),
+  share_label = c(
+    "100.0% of shelter requests",
+    scales::percent(tbc_closed_pct_all, accuracy = 0.1),
+    scales::percent(tbc_placed_pct_all, accuracy = 0.1)
+  ),
+  stage = factor(
+    stage_label,
+    levels = c("All shelter requests", "Closed shelter requests", "Placed in shelter")
+  )
+) |>
+  mutate(
+    fill = c("#A7D8DE", "#008591", "#011F5B")
+  )
+
+shelter_placement_distribution <- shelter_placement_placed |>
+  mutate(
+    timing_band = cut(
+      elapsed_days,
+      breaks = c(-Inf, 1, 3, 7, 14, Inf),
+      labels = c("Under 1 day", "1-3 days", "3-7 days", "7-14 days", "14+ days"),
+      right = FALSE
+    )
+  ) |>
+  count(timing_band, name = "cases") |>
+  mutate(
+    pct = cases / sum(cases),
+    timing_band = factor(
+      timing_band,
+      levels = c("Under 1 day", "1-3 days", "3-7 days", "7-14 days", "14+ days")
+    )
+  )
+
+shelter_placement_distribution_table <- shelter_placement_distribution |>
+  transmute(
+    `Time to placement` = as.character(timing_band),
+    Cases = scales::comma(cases),
+    `Share of placed cases` = scales::percent(pct, accuracy = 0.1)
+  )
+
+shelter_placement_funnel_plot <- ggplot(
+  shelter_placement_funnel,
+  aes(x = stage, y = cases, fill = fill)
+) +
+  geom_col(width = 0.72, show.legend = FALSE) +
+  geom_text(
+    aes(label = paste0(scales::comma(cases), "\n", share_label)),
+    vjust = -0.25,
+    size = 4.1,
+    lineheight = 0.95,
+    fontface = "bold",
+    color = "#011F5B"
+  ) +
+  scale_fill_identity() +
+  scale_y_continuous(
+    labels = scales::comma_format(),
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(x = NULL, y = "Cases") +
+  theme_minimal(base_size = 14.5) +
+  theme(
+    panel.grid.minor = element_blank(),
+    axis.text.x = element_text(face = "bold")
+  )
+
+shelter_placement_hist_plot <- ggplot(
+  shelter_placement_placed,
+  aes(x = elapsed_days)
+) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = 0,
+    closed = "left",
+    fill = "#008591",
+    color = "white"
+  ) +
+  geom_vline(
+    xintercept = mean(shelter_placement_placed$elapsed_days, na.rm = TRUE),
+    color = "#011F5B",
+    linewidth = 1
+  ) +
+  geom_vline(
+    xintercept = median(shelter_placement_placed$elapsed_days, na.rm = TRUE),
+    color = "#DC8616",
+    linewidth = 1,
+    linetype = "dashed"
+  ) +
+  annotate(
+    "text",
+    x = mean(shelter_placement_placed$elapsed_days, na.rm = TRUE),
+    y = Inf,
+    label = paste0("Mean: ", round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2), " days"),
+    vjust = 1.5,
+    hjust = -0.02,
+    color = "#011F5B",
+    fontface = "bold",
+    size = 4
+  ) +
+  annotate(
+    "text",
+    x = median(shelter_placement_placed$elapsed_days, na.rm = TRUE),
+    y = Inf,
+    label = paste0("Median: ", round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2), " days"),
+    vjust = 3.2,
+    hjust = -0.02,
+    color = "#DC8616",
+    fontface = "bold",
+    size = 4
+  ) +
+  scale_x_continuous(
+    limits = c(0, max(14, ceiling(stats::quantile(shelter_placement_placed$elapsed_days, 0.95, na.rm = TRUE)))),
+    breaks = scales::pretty_breaks(n = 8)
+  ) +
+  labs(
+    x = "Days from created date to end date",
+    y = "Placed shelter requests"
+  ) +
+  theme_minimal(base_size = 14.5) +
+  theme(panel.grid.minor = element_blank())
+```
+
+```{r viz-spacer-quarterly-shelter-placement-1, results='asis', echo=FALSE}
+spacer("lg")
+```
+
+```{r quarterly-shelter-placement-guided-nav, echo=FALSE, results='asis'}
+render_guided_nav(
+  tabs = list(
+    list(label = "Intro", target = "intro"),
+    list(label = "Funnel", target = "funnel"),
+    list(label = "Distribution", target = "distribution"),
+    list(label = "Summary", target = "summary")
+  ),
+  aria_label = "Shelter placement navigation"
+)
+```
+
+```{r quarterly-shelter-placement-section-shell-start, echo=FALSE, results='asis'}
+render_section_shell_start()
+```
+
+```{r quarterly-shelter-placement-module-intro-start, echo=FALSE, results='asis'}
+render_guided_module_start("intro", "Intro")
+```
+
+```{r quarterly-shelter-placement-intro-text, echo=FALSE, results='asis'}
+render_plain_intro(
+  paste0("Shelter Placement Timing for ", report_period),
+  paste0(
+    "In ", report_period, ", ", scales::comma(tbc_placed_cases),
+    " shelter requests closed with an outcome of Client(s) Placed in Shelter. That represents ",
+    scales::percent(tbc_placed_pct_all, accuracy = 0.1),
+    " of all shelter requests created during the quarter and ",
+    scales::percent(tbc_placed_pct_closed, accuracy = 0.1),
+    " of shelter requests that reached a closed status. This section combines two views of that pathway: the conversion funnel and distribution."
+  )
+)
+```
+
+```{r quarterly-shelter-placement-module-intro-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-quarterly-shelter-placement-2, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) invisible(NULL) else spacer("lg")
+```
+
+```{r quarterly-shelter-placement-module-funnel-start, echo=FALSE, results='asis'}
+render_guided_module_start("funnel", "Funnel")
+```
+
+```{r quarter-capsule-shelter-placement-funnel, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  capsule(paste0("Shelter Placement Funnel for ", report_period), html_class = "figure-title")
+}
+```
+
+```{r quarterly-shelter-placement-funnel-chart, fig.width=9, fig.height=4.8, out.width="100%", fig.align="center"}
+shelter_placement_funnel_plot
+```
+
+`r closed_nonplaced_note`
+
+```{r quarterly-shelter-placement-module-funnel-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-quarterly-shelter-placement-3, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) invisible(NULL) else spacer("lg")
+```
+
+```{r quarterly-shelter-placement-module-distribution-start, echo=FALSE, results='asis'}
+render_guided_module_start("distribution", "Distribution")
+```
+
+```{r quarter-capsule-shelter-placement-distribution, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  capsule(paste0("Distribution of Time to Shelter Placement for ", report_period), html_class = "figure-title")
+}
+```
+
+```{r quarterly-shelter-placement-distribution-chart, fig.width=9, fig.height=4.8, out.width="100%", fig.align="center"}
+shelter_placement_hist_plot
+```
+
+```{r quarterly-shelter-placement-distribution-table, results='asis'}
+if (knitr::is_latex_output()) {
+  print(
+    knitr::kable(
+      shelter_placement_distribution_table,
+      format = "latex",
+      align = c("l", "r", "r"),
+      booktabs = TRUE
+    )
+  )
+} else {
+  print(
+    knitr::kable(
+      shelter_placement_distribution_table,
+      format = "html",
+      align = c("l", "r", "r")
+    ) |>
+      kableExtra::kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed"),
+        full_width = TRUE,
+        position = "left"
+      ) |>
+      kableExtra::row_spec(0, bold = TRUE, color = "white", background = "#011F5B")
+  )
+}
+```
+
+The mean time from `Created Date` to `End Date` for placed cases was `r round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days, while the median was `r round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days. Because `Created Date` is stored as a date rather than a full timestamp in the base export, elapsed time here should be treated as approximate. This section reflects time to case closure with a shelter-placement outcome, not time physically spent in shelter.
+
+```{r quarterly-shelter-placement-module-distribution-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r viz-spacer-quarterly-shelter-placement-4, results='asis', echo=FALSE}
+if (knitr::is_latex_output()) invisible(NULL) else spacer("lg")
+```
+
+```{r quarterly-shelter-placement-module-summary-start, echo=FALSE, results='asis'}
+render_guided_module_start("summary", "Summary")
+```
+
+```{r quarter-capsule-shelter-placement-summary, results='asis', echo=FALSE}
+if (knitr::is_html_output()) {
+  capsule(paste0("Shelter Placement Summary for ", report_period), html_class = "figure-title")
+}
+```
+
+```{r quarterly-shelter-placement-metrics-table, results='asis'}
+if (knitr::is_latex_output()) {
+  print(
+    knitr::kable(
+      shelter_placement_metrics,
+      format = "latex",
+      align = c("l", "r"),
+      booktabs = TRUE
+    )
+  )
+} else {
+  print(
+    knitr::kable(
+      shelter_placement_metrics,
+      format = "html",
+      align = c("l", "r")
+    ) |>
+      kableExtra::kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed"),
+        full_width = TRUE,
+        position = "left"
+      ) |>
+      kableExtra::row_spec(0, bold = TRUE, color = "white", background = "#011F5B")
+  )
+}
+```
+
+```{r quarterly-shelter-placement-module-summary-end, echo=FALSE, results='asis'}
+render_guided_module_end()
+```
+
+```{r quarterly-shelter-placement-guided-script, echo=FALSE, results='asis'}
+render_section_shell_end()
+```
+
+```{r quarterly-shelter-placement-guided-script-run, echo=FALSE, results='asis'}
+render_guided_section_script("shelter-placements", "intro")
+```
+
+</div>

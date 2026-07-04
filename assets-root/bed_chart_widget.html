@@ -341,8 +341,8 @@ const FULL_DATES = PAYLOAD.full_dates || DATES;
 const ALL_SERIES = PAYLOAD.series;
 
 const METRICS = [
-  { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
   { key: "estimated_occupied_beds", label: "Occupied Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
+  { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" },
   { key: "total_capacity", label: "Total Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString(), axis: "Beds" }
 ];
 
@@ -357,7 +357,7 @@ const GROUPS = [
 ];
 
 const n = DATES.length;
-let activeMetric = "total_available_beds";
+let activeMetric = "estimated_occupied_beds";
 let activeDay = Math.max(0, n - 1);
 let hiddenGroups = new Set();
 
@@ -383,7 +383,7 @@ rootEl.innerHTML = `
         <tr>
           <th class="col-swatch"></th>
           <th class="col-group-header">Group</th>
-          <th class="col-val-header" id="metricHeader">Open Beds</th>
+          <th class="col-val-header" id="metricHeader">Occupied Beds</th>
           <th class="col-val-header" id="rateHeader">% Open</th>
         </tr>
       </thead>

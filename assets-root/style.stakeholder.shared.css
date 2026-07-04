@@ -779,6 +779,23 @@
   font-weight: 700;
 }
 
+.title-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.45rem;
+  padding: 0.08rem 0.7rem;
+  border-radius: 999px;
+  background: #2f7fd1;
+  color: #ffffff;
+  font-size: 0.78em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
 .plain-intro-body {
   margin: 0;
   color: #18344d;
@@ -1556,6 +1573,12 @@
   background: #fff3c4;
   color: #5f4500;
   border: 1px solid #efd46d;
+}
+
+.bed-exception-card__badge--staffing {
+  background: #fde7e7;
+  color: #922b2b;
+  border: 1px solid #efb1b1;
 }
 
 .bed-exception-card__badge--increase {

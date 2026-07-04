@@ -282,8 +282,8 @@ const SITE_SITES = SITE_GROUPS.flatMap(group =>
 ).sort((a, b) => a.fullLabel.localeCompare(b.fullLabel));
 
 const SITE_METRICS = [
-  { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
   { key: "estimated_occupied_beds", label: "Occupied Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
+  { key: "total_available_beds", label: "Open Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() },
   { key: "total_capacity", label: "Total Beds", fmt: v => v == null ? "—" : Math.round(v).toLocaleString() }
 ];
 
@@ -297,7 +297,7 @@ const SITE_COLORS = {
   "Low Barrier": "#888780"
 };
 
-let siteActiveMetric = "total_available_beds";
+let siteActiveMetric = "estimated_occupied_beds";
 let siteActiveDay = Math.max(0, SITE_DATES.length - 1);
 let activeSiteId = SITE_SITES[0] ? String(SITE_SITES[0].id) : null;
 

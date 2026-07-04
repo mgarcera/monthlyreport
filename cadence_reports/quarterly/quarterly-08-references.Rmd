@@ -140,11 +140,11 @@ geospatial_source <- tibble(
   ),
   `File Name` = c(
     "cityboundary.shp",
-    "WARDS_2015.shp"
+    "geo_export_5b8bc6af-4a22-4935-ab64-9327cc04bd2f.shp"
   ),
   `Notes` = c(
     "Used for citywide point map overlays",
-    "Ward boundaries in Chicago from May 2015 to May 2023, corresponding to the dates when a new City Council is sworn in, based on the immediately preceding elections."
+    "Chicago Data Portal ward boundaries reflecting the 2023 ward geography used in the current report build."
   )
 )
 

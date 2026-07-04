@@ -168,6 +168,15 @@ derive_bed_follow_up_tags <- function(note_text_lower) {
   tags[order(match(tags, BED_FOLLOW_UP_NOTE_TAG_ORDER))]
 }
 
+split_bed_note_tags <- function(tag_string) {
+  if (is.na(tag_string) || !nzchar(tag_string)) {
+    return(character(0))
+  }
+
+  tags <- trimws(unlist(strsplit(tag_string, "\\|\\|", perl = TRUE)))
+  unique(tags[nzchar(tags)])
+}
+
 format_bed_follow_up_tags <- function(tags) {
   tags <- unique(stats::na.omit(tags))
   tags <- tags[nzchar(tags)]
@@ -222,6 +231,11 @@ infer_bed_site_exceptions <- function(filtered_dt) {
   notes_by_site[, note_tags := vapply(note_blob_lower, function(x) {
     format_bed_follow_up_tags(derive_bed_follow_up_tags(x))
   }, character(1))]
+  notes_by_site[
+    grepl("^SGA$", agency, ignore.case = TRUE) &
+      grepl("no\\s+ovn\\s+staff|no\\s+overnight\\s+staff|no\\s+staff\\s+overnight|unavailable\\s+on\\s+weekends|no\\s+weekend\\s+staff", note_blob_lower, perl = TRUE),
+    note_tags := format_bed_follow_up_tags(c(split_bed_note_tags(note_tags), "No Overnight/Weekend Staffing"))
+  ]
   notes_by_site[, has_follow_up_note := !is.na(note_tags) & nzchar(note_tags)]
   notes_by_site[, note_summary := vapply(note_tags, format_bed_follow_up_summary, character(1))]
   notes_by_site[, hours_note_raw := fifelse(
@@ -347,28 +361,36 @@ summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
     return(data.table::data.table())
   }
 
-  anomalies <- data.table::copy(site_daily_dt)
-  data.table::setorder(anomalies, site_id, population_group, date)
+  anomaly_cols <- c(
+    "site_id", "agency", "site_name", "population_group", "site_label",
+    "prior_date", "date", "prior_available_beds", "available_beds",
+    "open_bed_change", "open_bed_change_abs", "open_bed_change_pct",
+    "anomaly_type", "metric_label", "occupied_calc_valid",
+    "special_condition_type", "review_note"
+  )
 
-  anomalies[, `:=`(
+  open_bed_anomalies <- data.table::copy(site_daily_dt)
+  data.table::setorder(open_bed_anomalies, site_id, population_group, date)
+
+  open_bed_anomalies[, `:=`(
     prior_date = shift(date),
     prior_available_beds = shift(available_beds)
   ), by = .(site_id, population_group)]
 
-  anomalies[, `:=`(
+  open_bed_anomalies[, `:=`(
     day_gap = as.integer(date - prior_date),
     open_bed_change = available_beds - prior_available_beds
   )]
 
-  anomalies[, open_bed_change_abs := abs(open_bed_change)]
-  anomalies[, open_bed_change_pct := fifelse(
+  open_bed_anomalies[, open_bed_change_abs := abs(open_bed_change)]
+  open_bed_anomalies[, open_bed_change_pct := fifelse(
     !is.na(prior_available_beds) & prior_available_beds > 0,
     (open_bed_change / prior_available_beds) * 100,
     NA_real_
   )]
-  anomalies[, open_bed_change_pct_abs := abs(open_bed_change_pct)]
+  open_bed_anomalies[, open_bed_change_pct_abs := abs(open_bed_change_pct)]
 
-  anomalies <- anomalies[
+  open_bed_anomalies <- open_bed_anomalies[
     !is.na(prior_date) &
       day_gap == 1L &
       (
@@ -377,44 +399,129 @@ summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
       )
   ]
 
-  if (nrow(anomalies) == 0) {
-    return(anomalies)
+  if (nrow(open_bed_anomalies) > 0) {
+    open_bed_anomalies[, anomaly_type := fifelse(
+      open_bed_change < 0,
+      "Large drop in open beds",
+      "Large increase in open beds"
+    )]
+
+    open_bed_anomalies[, review_note := fifelse(
+      !is.na(special_condition_type) & special_condition_type == "decompression",
+      "Special site context may affect interpretation of this change.",
+      "Large day-over-day open-bed changes may reflect operational changes, reporting shifts, or source-data anomalies and should be reviewed."
+    )]
+
+    open_bed_anomalies[, `:=`(
+      site_label = paste0(agency, ", ", site_name, " (", population_group, ")"),
+      metric_label = "Open beds"
+    )]
+
+    open_bed_anomalies <- open_bed_anomalies[, ..anomaly_cols]
+  } else {
+    open_bed_anomalies <- data.table::data.table()
   }
 
-  anomalies[, anomaly_type := fifelse(
-    open_bed_change < 0,
-    "Large drop in open beds",
-    "Large increase in open beds"
-  )]
+  date_span <- seq(min(site_daily_dt$date, na.rm = TRUE), max(site_daily_dt$date, na.rm = TRUE), by = "day")
+  site_keys <- unique(site_daily_dt[, .(site_id, agency, site_name, population_group, shelter_type)])
+  date_grid <- data.table::CJ(
+    site_id = site_keys$site_id,
+    population_group = site_keys$population_group,
+    date = date_span,
+    unique = TRUE
+  )
+  date_grid <- merge(
+    date_grid,
+    site_keys,
+    by = c("site_id", "population_group"),
+    all.x = TRUE,
+    sort = FALSE
+  )
 
-  anomalies[, review_note := fifelse(
-    !is.na(special_condition_type) & special_condition_type == "decompression",
-    "Special site context may affect interpretation of this change.",
-    "Large day-over-day open-bed changes may reflect operational changes, reporting shifts, or source-data anomalies and should be reviewed."
-  )]
+  site_presence <- merge(
+    date_grid,
+    site_daily_dt[, .(
+      site_id,
+      population_group,
+      date,
+      capacity,
+      available_beds,
+      occupied_calc_valid,
+      special_condition_type,
+      reported_row = TRUE
+    )],
+    by = c("site_id", "population_group", "date"),
+    all.x = TRUE,
+    sort = FALSE
+  )
 
-  anomalies[, site_label := paste0(agency, ", ", site_name, " (", population_group, ")")]
+  data.table::setorder(site_presence, site_id, population_group, date)
+  site_presence[, present := !is.na(reported_row)]
+  site_presence[, `:=`(
+    prior_present = shift(present, fill = FALSE),
+    prior_date = shift(date),
+    prior_capacity = shift(capacity),
+    prior_available_beds = shift(available_beds),
+    prior_occupied_calc_valid = shift(occupied_calc_valid),
+    prior_special_condition_type = shift(special_condition_type)
+  ), by = .(site_id, population_group)]
+
+  site_transition_anomalies <- site_presence[
+    !is.na(prior_date) &
+      shelter_type == "Existing Shelter" &
+      ((present & !prior_present) | (!present & prior_present)) &
+      abs(fifelse(present, capacity, prior_capacity)) >= 50
+  ]
+
+  if (nrow(site_transition_anomalies) > 0) {
+    site_transition_anomalies[, `:=`(
+      site_label = paste0(agency, ", ", site_name, " (", population_group, ")"),
+      anomaly_type = fifelse(
+        present,
+        "Site added to daily bed file",
+        "Site removed from daily bed file"
+      ),
+      metric_label = "Reported capacity",
+      prior_available_beds = fifelse(present, 0, prior_capacity),
+      available_beds = fifelse(present, capacity, 0),
+      open_bed_change = fifelse(present, capacity, -prior_capacity),
+      open_bed_change_abs = abs(fifelse(present, capacity, -prior_capacity)),
+      open_bed_change_pct = fifelse(
+        present,
+        NA_real_,
+        fifelse(!is.na(prior_capacity) & prior_capacity > 0, -100, NA_real_)
+      ),
+      occupied_calc_valid = fifelse(present, occupied_calc_valid, prior_occupied_calc_valid),
+      special_condition_type = fifelse(present, special_condition_type, prior_special_condition_type),
+      review_note = fifelse(
+        present,
+        "This shelter record was absent on the previous day and appears in today's bed file, which may reflect site activation, resumed reporting, or a source-data change.",
+        "This shelter record appeared in the previous day's bed file but is absent today, which may reflect a removed row, a reporting gap, or a source-data change."
+      )
+    )]
+
+    site_transition_anomalies[, transition_event_count := .N, by = .(site_id, population_group)]
+    site_transition_anomalies <- site_transition_anomalies[transition_event_count == 1L]
+    site_transition_anomalies[, transition_event_count := NULL]
+    site_transition_anomalies <- site_transition_anomalies[, ..anomaly_cols]
+  } else {
+    site_transition_anomalies <- data.table::data.table()
+  }
+
+  anomalies <- data.table::rbindlist(
+    list(open_bed_anomalies, site_transition_anomalies),
+    use.names = TRUE,
+    fill = TRUE
+  )
+
+  if (nrow(anomalies) == 0) {
+    return(data.table::data.table())
+  }
+
   data.table::setorder(anomalies, -open_bed_change_abs, date, site_name)
-
-  anomalies[, .(
-    site_id,
-    agency,
-    site_name,
-    population_group,
-    site_label,
-    prior_date,
-    date,
-    prior_available_beds,
-    available_beds,
-    open_bed_change,
-    open_bed_change_abs,
-    open_bed_change_pct,
-    anomaly_type,
-    occupied_calc_valid,
-    special_condition_type,
-    review_note
-  )]
+  anomalies
 }
+
 
 read_bed_availability_data <- function(csv_path) {
   if (is.null(csv_path) || !nzchar(csv_path) || !file.exists(csv_path)) {

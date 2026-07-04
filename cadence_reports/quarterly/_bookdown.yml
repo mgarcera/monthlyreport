@@ -9,6 +9,7 @@ rmd_files: [
   "quarterly-01-quarter-at-a-glance.Rmd",
   "quarterly-02-compliance.Rmd",
   "quarterly-03-bed-availability.Rmd",
+  "quarterly-04-shelter-placements.Rmd",
   "quarterly-05-demographics.Rmd",
   "quarterly-06-shift-performance.Rmd",
   "quarterly-08-references.Rmd"

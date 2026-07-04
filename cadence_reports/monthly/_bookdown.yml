@@ -9,6 +9,7 @@ rmd_files: [
   "monthly-01-at-a-glance.Rmd",
   "monthly-02-compliance.Rmd",
   "monthly-04a-bed-availability.Rmd",
+  "monthly-04b-shelter-placements.Rmd",
   "monthly-05-shift-performance.Rmd",
   "monthly-07-references.Rmd"
 ]

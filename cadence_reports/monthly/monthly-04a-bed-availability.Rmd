@@ -221,12 +221,13 @@ bed_limited_hours_exclusions <- if (is.null(bed_availability) || is.null(bed_ava
           rule_label = dplyr::coalesce(rule_label, "Exclude outside limited operating hours"),
           comments = dplyr::coalesce(comments, "Site notes indicate limited or overnight-only operations, so some blanks may be expected outside those hours."),
           blank_latest_count_treatment,
+          note_tags = collapse_bed_note_tags_for_display(note_tags),
           operating_hours_display = dplyr::coalesce(operating_hours_display, hours_note_raw, "Limited operating hours")
         ),
       by = c("site_id", "agency", "site_name", "population_group")
     ) |>
     filter(blank_latest_count_treatment == "exclude_for_limited_hours_site") |>
-    group_by(site_id, agency, site_name, population_group, rule_label, comments, operating_hours_display) |>
+    group_by(site_id, agency, site_name, population_group, rule_label, comments, note_tags, operating_hours_display) |>
     summarise(
       missing_latest_days = n_distinct(date),
       missing_latest_rows = dplyr::n(),
@@ -236,6 +237,7 @@ bed_limited_hours_exclusions <- if (is.null(bed_availability) || is.null(bed_ava
     mutate(
       site = paste0(agency, ", ", site_name, " (", population_group, ")"),
       affects = "Limited-hours site",
+      note_tags_display = dplyr::coalesce(note_tags, ""),
       operating_hours_text = dplyr::coalesce(operating_hours_display, "Limited operating hours")
     ) |>
     arrange(desc(missing_latest_days), site)
@@ -1074,7 +1076,7 @@ if (nrow(bed_open_bed_anomalies) == 0) {
     seq_len(nrow(bed_open_bed_anomalies)),
     function(i) {
       row <- bed_open_bed_anomalies[i, ]
-      is_increase <- grepl("increase", row$anomaly_type, ignore.case = TRUE)
+      is_increase <- grepl("increase|added", row$anomaly_type, ignore.case = TRUE)
       badge_class <- if (is_increase) {
         "bed-exception-card__badge bed-exception-card__badge--increase"
       } else {
@@ -1093,7 +1095,7 @@ if (nrow(bed_open_bed_anomalies) == 0) {
         '<span class="', badge_class, '">', htmltools::htmlEscape(badge_label), '</span>',
         '<span class="bed-exception-card__badge bed-exception-card__badge--muted">', htmltools::htmlEscape(paste0(row$prior_date_label, " to ", row$current_date_label)), '</span>',
         '</div>',
-        '<p class="bed-exception-card__meta"><strong>Open beds:</strong> ', htmltools::htmlEscape(as.character(row$prior_available_beds)), ' to ', htmltools::htmlEscape(as.character(row$available_beds)), '</p>',
+        '<p class="bed-exception-card__meta"><strong>', htmltools::htmlEscape(dplyr::coalesce(row$metric_label, "Open beds")), ':</strong> ', htmltools::htmlEscape(as.character(row$prior_available_beds)), ' to ', htmltools::htmlEscape(as.character(row$available_beds)), '</p>',
         '<p class="bed-exception-card__meta"><strong>Change:</strong> ', htmltools::htmlEscape(row$change_label), ' (', htmltools::htmlEscape(row$pct_label), ')</p>',
         '</article>'
       )
@@ -1110,8 +1112,9 @@ if (nrow(bed_open_bed_anomalies) == 0) {
           Site = site,
           `Prior Date` = prior_date_label,
           `Current Date` = current_date_label,
-          `Prior Open Beds` = prior_available_beds,
-          `Current Open Beds` = available_beds,
+          `Metric` = dplyr::coalesce(metric_label, "Open beds"),
+          `Prior Value` = prior_available_beds,
+          `Current Value` = available_beds,
           Change = change_label,
           `Percent Change` = pct_label
         ),
@@ -1147,8 +1150,13 @@ if (nrow(bed_site_exception_prototypes) == 0) {
           vapply(
             tag_values,
             function(tag) {
+              badge_class <- if (identical(row$agency, "SGA") && identical(tag, "No Overnight/Weekend Staffing")) {
+                "bed-exception-card__badge bed-exception-card__badge--staffing"
+              } else {
+                "bed-exception-card__badge bed-exception-card__badge--note"
+              }
               paste0(
-                '<span class="bed-exception-card__badge bed-exception-card__badge--note">',
+                '<span class="', badge_class, '">',
                 htmltools::htmlEscape(tag),
                 '</span>'
               )
@@ -1206,12 +1214,33 @@ if (nrow(bed_limited_hours_exclusions) == 0) {
     seq_len(nrow(bed_limited_hours_exclusions)),
     function(i) {
       row <- bed_limited_hours_exclusions[i, ]
+      tag_values <- split_bed_note_tags_for_display(row$note_tags_display)
+      special_tag_values <- if (identical(row$agency, "SGA")) tag_values[tag_values == "No Overnight/Weekend Staffing"] else character(0)
+      extra_tag_html <- if (length(special_tag_values) == 0) {
+        ""
+      } else {
+        paste0(
+          vapply(
+            special_tag_values,
+            function(tag) {
+              paste0(
+                '<span class="bed-exception-card__badge bed-exception-card__badge--staffing">',
+                htmltools::htmlEscape(tag),
+                '</span>'
+              )
+            },
+            character(1)
+          ),
+          collapse = ""
+        )
+      }
 
       paste0(
         '<article class="bed-exception-card">',
         '<p class="bed-exception-card__site">', htmltools::htmlEscape(row$site), '</p>',
         '<div class="bed-exception-card__badges">',
         '<span class="bed-exception-card__badge bed-exception-card__badge--note">', htmltools::htmlEscape(row$affects), '</span>',
+        extra_tag_html,
         '</div>',
         '<p class="bed-exception-card__meta">', format_bed_meta_html(format_bed_excluded_days_line(row$missing_latest_days, row$missing_latest_date_labels)), '</p>',
         '<p class="bed-exception-card__meta"><strong>Operating hours:</strong> ', htmltools::htmlEscape(row[["operating_hours_text"]]), '</p>',
