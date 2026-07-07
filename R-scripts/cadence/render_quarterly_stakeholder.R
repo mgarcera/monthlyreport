@@ -61,6 +61,13 @@ withr::with_dir(quarterly_dir, {
 
   # Ensure index.html exists for stakeholder sharing.
   out_dir <- here("cadence_reports", "quarterly", stakeholder_output_dir)
+
+  # Stamp PDF/TeX with the report period so downloads carry the right date.
+  stamped <- sprintf("%s-%d-Q%d", book_filename, CADENCE_REPORT_YEAR, CADENCE_REPORT_PERIOD)
+  for (ext in c(".pdf", ".tex")) {
+    src <- file.path(out_dir, paste0(book_filename, ext))
+    if (file.exists(src)) file.rename(src, file.path(out_dir, paste0(stamped, ext)))
+  }
   index_target <- file.path(out_dir, "index.html")
   candidate_html <- list.files(out_dir, pattern = "\\.html$", full.names = TRUE)
   candidate_html <- candidate_html[basename(candidate_html) != "index.html"]

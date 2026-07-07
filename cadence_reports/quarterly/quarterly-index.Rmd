@@ -366,7 +366,10 @@ render_deliverables_list <- function(titles, descriptions) {
 ```{r stakeholder_config, echo=FALSE, results='asis'}
 if (knitr::is_html_output()) {
   cat(
-    '<script>window.STAR_STAKEHOLDER_CONFIG = {"reportLabel":"Quarterly Report","pdfFilename":"star-quarterly-report-2026-04-30.pdf","navAriaLabel":"Quarterly report navigation","showPdfButton":false};</script>'
+    sprintf(
+      '<script>window.STAR_STAKEHOLDER_CONFIG = {"reportLabel":"Quarterly Report","pdfFilename":"star-quarterly-report-%d-Q%d.pdf","navAriaLabel":"Quarterly report navigation","showPdfButton":false};</script>',
+      params$report_year, params$report_period
+    )
   )
 }
 ```
