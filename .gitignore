@@ -82,3 +82,7 @@ preamble.tex
 cadence_reports/assets/
 cadence_reports/assets-root/
 cadence_reports/*/fonts/
+
+# Raw Salesforce / DFSS exports — never commit (client-level data)
+current csvs/
+old csvs/

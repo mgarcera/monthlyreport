@@ -77,4 +77,18 @@ reports unless explicitly stated otherwise.** (Apr 29)
 - Verify every section's date window matches the report period. Known bug:
   quarterly "missed bed counts" silently dropped months that had appeared in
   the prior monthly run. (Jun 20)
+- **Check the Salesforce export schema every cycle before trusting a build.**
+  The July 2026 export changed contents without changing column *positions*,
+  so the positional read in `SR_FQ_Reshape.R` succeeded and the failure was
+  silent until render: `wo_tc` arrived as full type names instead of
+  TBC/TBH/TBG/TBA/TBE, which made the SLA join produce 100% NA compliance,
+  and cols 8/9 switched from State Plane XCoord/YCoord to WGS84
+  Latitude/Longitude — with the axis order flipped. `normalize_export_schema()`
+  now folds both variants onto the canonical contract. If a new type name
+  appears it warns rather than silently dropping through; add it to
+  `TYPE_NAME_TO_CODE`. (Aug 4)
+- Validate any pipeline change by rebuilding a **prior** period and diffing it
+  against that period's archived `data/processed/periods/*.rds`. The Aug 4
+  normalization was confirmed by rebuilding June 2026 to a byte-identical
+  compliance summary. (Aug 4)
 - Never quote client/case-level data into chat, commits, or filenames.
