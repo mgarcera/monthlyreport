@@ -28,17 +28,17 @@ REPORT_YEAR <- 2026
 # Quarterly:  1-4  (quarter number)
 # Weekly:     1-53 (ISO week number)
 # Yearly:     NULL (uses REPORT_YEAR only)
-REPORT_PERIOD_MONTHLY   <- 2
-REPORT_PERIOD_QUARTERLY <- 1
+REPORT_PERIOD_MONTHLY   <- 7
+REPORT_PERIOD_QUARTERLY <- 2
 REPORT_PERIOD_WEEKLY    <- 10
 
 
 # --- File paths --------------------------------------------------------------
 # Raw Salesforce flex question export
-RAW_CSV_PATH <- here("report1776447216610.csv")
+RAW_CSV_PATH <- here("current csvs", "report1785858540758.csv")
 
 # Raw DFSS shelter bed availability export used for bed-pressure summaries.
-BED_AVAILABILITY_CSV_PATH <- here("DFSS_Shelter_Bed_Availability_20260402.csv")
+BED_AVAILABILITY_CSV_PATH <- here("current csvs", "DFSS_Shelter_Bed_Availability_20260804.csv")
 
 # Mapping files (inside the project)
 COL_MAP_PATH <- here("data", "mapping", "fq_col_map.csv")
