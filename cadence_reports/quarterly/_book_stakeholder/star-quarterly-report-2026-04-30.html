@@ -2444,6 +2444,7 @@ margin-top: 0.2em;
 margin-bottom: 0.35em;
 color: #000000 !important;
 font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2rem);
+font-weight: 700;
 }
 .book .book-body .page-wrapper .page-inner .section.level1 > h1 + * {
 margin-top: 0.3em !important;
@@ -3759,7 +3760,7 @@ margin-bottom: 0.45rem;
 <li class="chapter" data-level="1" data-path=""><a href="#quarter-at-a-glance"><i class="fa fa-check"></i><b>1</b> Quarter at a Glance</a></li>
 <li class="chapter" data-level="2" data-path=""><a href="#compliance"><i class="fa fa-check"></i><b>2</b> Compliance</a></li>
 <li class="chapter" data-level="3" data-path=""><a href="#bed-availability"><i class="fa fa-check"></i><b>3</b> Bed Availability</a></li>
-<li class="chapter" data-level="4" data-path=""><a href="#section"><i class="fa fa-check"></i><b>4</b> <span>Shelter Placements <span class="title-inline-badge">NEW</span></span> </a></li>
+<li class="chapter" data-level="4" data-path=""><a href="#shelter-placements"><i class="fa fa-check"></i><b>4</b> Shelter Placements <span class="title-inline-badge">NEW</span> </a></li>
 <li class="chapter" data-level="5" data-path=""><a href="#demographics"><i class="fa fa-check"></i><b>5</b> Demographics</a></li>
 <li class="chapter" data-level="6" data-path=""><a href="#shift-performance"><i class="fa fa-check"></i><b>6</b> Shift Performance</a></li>
 <li class="chapter" data-level="7" data-path=""><a href="#references"><i class="fa fa-check"></i><b>7</b> References &amp; Sources</a></li>
@@ -3792,7 +3793,7 @@ margin-bottom: 0.45rem;
 <div id="about" class="section level1 unnumbered hasAnchor">
 <h1>About<a href="#about" class="anchor-section" aria-label="Anchor link to header"></a></h1>
 <p><strong>Reporting Period:</strong> Q2 2026</p>
-<p><strong>Pulled By Data Team:</strong> 2026-07-03</p>
+<p><strong>Pulled By Data Team:</strong> 2026-07-07</p>
 <p><strong>Questions or feedback?</strong> Use the contact card below.</p>
 <div class="about-callouts-grid">
 <details class="star-viz-note star-contact-note">
@@ -5765,6 +5766,34 @@ border-color: #88bbdf;
 background: linear-gradient(180deg, #d9efff 0%, #c7e6fb 100%);
 box-shadow: none;
 }
+.bcu-metric-btn--occupied {
+border-color: #e6b0b0;
+background: linear-gradient(180deg, #fff1f1 0%, #fde2e2 100%);
+color: #7c2222;
+}
+.bcu-metric-btn--occupied:hover {
+color: #651717;
+border-color: #d99696;
+}
+.bcu-metric-btn--occupied.active {
+color: #5a1111;
+border-color: #cc7f7f;
+background: linear-gradient(180deg, #f8d4d4 0%, #f1bebe 100%);
+}
+.bcu-metric-btn--open {
+border-color: #a9d6b3;
+background: linear-gradient(180deg, #effbf1 0%, #dbf4df 100%);
+color: #1f5a30;
+}
+.bcu-metric-btn--open:hover {
+color: #184725;
+border-color: #8dc79b;
+}
+.bcu-metric-btn--open.active {
+color: #12391d;
+border-color: #6fb481;
+background: linear-gradient(180deg, #d3efd9 0%, #bee4c7 100%);
+}
 .bcu-legend {
 display: flex;
 flex-wrap: wrap;
@@ -6075,7 +6104,12 @@ sliderEl.value = String(activeDay);
 const metricBarEl = document.getElementById("metricBar");
 METRICS.forEach(metric => {
   const btn = document.createElement("button");
-  btn.className = "bcu-metric-btn" + (metric.key === activeMetric ? " active" : "");
+  const variantClass = metric.key === "estimated_occupied_beds"
+    ? " bcu-metric-btn--occupied"
+    : metric.key === "total_available_beds"
+      ? " bcu-metric-btn--open"
+      : "";
+  btn.className = "bcu-metric-btn" + variantClass + (metric.key === activeMetric ? " active" : "");
   btn.textContent = metric.label;
   btn.type = "button";
   btn.addEventListener("click", () => {
@@ -6584,6 +6618,34 @@ color: #102a4d;
 border-color: #88bbdf;
 background: linear-gradient(180deg, #d9efff 0%, #c7e6fb 100%);
 }
+.bsu-metric-btn--occupied {
+border-color: #e6b0b0;
+background: linear-gradient(180deg, #fff1f1 0%, #fde2e2 100%);
+color: #7c2222;
+}
+.bsu-metric-btn--occupied:hover {
+color: #651717;
+border-color: #d99696;
+}
+.bsu-metric-btn--occupied.active {
+color: #5a1111;
+border-color: #cc7f7f;
+background: linear-gradient(180deg, #f8d4d4 0%, #f1bebe 100%);
+}
+.bsu-metric-btn--open {
+border-color: #a9d6b3;
+background: linear-gradient(180deg, #effbf1 0%, #dbf4df 100%);
+color: #1f5a30;
+}
+.bsu-metric-btn--open:hover {
+color: #184725;
+border-color: #8dc79b;
+}
+.bsu-metric-btn--open.active {
+color: #12391d;
+border-color: #6fb481;
+background: linear-gradient(180deg, #d3efd9 0%, #bee4c7 100%);
+}
 .bsu-metric-btn:hover {
 color: #163a5d;
 border-color: #9cc7e6;
@@ -6926,7 +6988,12 @@ function refreshMetricButtons() {
   SITE_METRICS.forEach(metric => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "bsu-metric-btn" + (metric.key === siteActiveMetric ? " active" : "");
+    const variantClass = metric.key === "estimated_occupied_beds"
+      ? " bsu-metric-btn--occupied"
+      : metric.key === "total_available_beds"
+        ? " bsu-metric-btn--open"
+        : "";
+    btn.className = "bsu-metric-btn" + variantClass + (metric.key === siteActiveMetric ? " active" : "");
     btn.textContent = metric.label;
     btn.addEventListener("click", () => {
       siteActiveMetric = metric.key;
@@ -7144,7 +7211,7 @@ June 26, 2026
 </summary>
 <div class="star-viz-note__panel">
 <p>
-<strong>Large Variances.</strong> Large variance flags can reflect big day-over-day changes in reported open beds, but they can also appear when a shelter site is added to or removed from the daily bed file. These entries may point to real operational shifts, site onboarding or offboarding, delayed reporting, follow-up corrections, decompression practices, or source-data changes. They are best read as review flags, not automatic evidence of a true capacity change.
+<strong>Presence/Absence.</strong> These cards surface shelters that have exactly 1 addition or removal rather than repeated churn. In practice, that can reflect site onboarding or offboarding, resumed reporting, a missing row, a reporting gap, decompression-related changes, or another source-data transition. They should be read as file-presence review flags, not automatic evidence of a true capacity change.
 </p>
 <p>
 <strong>Shelters that Missed Bed Counts.</strong> Missed bed counts indicate that an expected count was not captured for the reporting window. This may reflect nonresponse, portal timing, staffing constraints, phone or connectivity issues, or other reporting gaps. A missed count should not be interpreted on its own as zero availability, zero occupancy, or no shelter activity.
@@ -7155,7 +7222,7 @@ June 26, 2026
 </div>
 </details>
 <div class="figure-title">
-Large Variances for Q2 2026
+Presence/Absence in Q2 2026
 </div>
 <div class="bed-exception-card-grid">
 <article class="bed-exception-card">
@@ -7163,7 +7230,7 @@ Large Variances for Q2 2026
 KLEO, AIC (Families)
 </p>
 <div class="bed-exception-card__badges">
-<span class="bed-exception-card__badge bed-exception-card__badge--drop">↓ Site removed from daily bed file</span><span class="bed-exception-card__badge bed-exception-card__badge--muted">Jun 17, 2026 to Jun 18, 2026</span>
+<span class="bed-exception-card__badge bed-exception-card__badge--drop">↓ Site removed</span><span class="bed-exception-card__badge bed-exception-card__badge--muted">Jun 17, 2026 to Jun 18, 2026</span>
 </div>
 <p class="bed-exception-card__meta">
 <strong>Reported capacity:</strong> 1300 to 0
@@ -7177,7 +7244,7 @@ KLEO, AIC (Families)
 KLEO, KLEO P.R.O.M.I.S.E. (Youth)
 </p>
 <div class="bed-exception-card__badges">
-<span class="bed-exception-card__badge bed-exception-card__badge--increase">↑ Site added to daily bed file</span><span class="bed-exception-card__badge bed-exception-card__badge--muted">Jun 03, 2026 to Jun 04, 2026</span>
+<span class="bed-exception-card__badge bed-exception-card__badge--increase">↑ Site added</span><span class="bed-exception-card__badge bed-exception-card__badge--muted">Jun 03, 2026 to Jun 04, 2026</span>
 </div>
 <p class="bed-exception-card__meta">
 <strong>Reported capacity:</strong> 0 to 50
@@ -7324,8 +7391,8 @@ Franciscan Outreach Association, Pilsen (Low Barrier)
 </div>
 
 </div>
-<div id="section" class="section level1 hasAnchor" number="4">
-<h1><span class="header-section-number">Section 4</span> <span>Shelter Placements <span class="title-inline-badge">NEW</span></span> <a href="#section" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div id="shelter-placements" class="section level1 hasAnchor" number="4">
+<h1><span class="header-section-number">Section 4</span> Shelter Placements <span class="title-inline-badge">NEW</span> <a href="#shelter-placements" class="anchor-section" aria-label="Anchor link to header"></a></h1>
 <div class="article-full-span">
 <div class="report-spacer report-spacer--lg" style="height:24px">
 
@@ -9698,7 +9765,7 @@ gitbook.start({
     "link": null,
     "text": null
   },
-  "download": ["star-quarterly-report-2026-04-30.pdf"],
+  "download": null,
   "search": false,
   "toc": {
     "collapse": "subsection"

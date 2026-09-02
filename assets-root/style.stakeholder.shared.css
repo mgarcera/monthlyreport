@@ -86,6 +86,7 @@
   margin-bottom: 0.35em;
   color: #000000 !important;
   font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 700;
 }
 
 .book .book-body .page-wrapper .page-inner .section.level1 > h1 + * {

@@ -62,7 +62,12 @@ reports unless explicitly stated otherwise.** (Apr 29)
 - New sections get a temporary blue "NEW" badge in the **large section
   header** (not the small one), HTML and PDF, so stakeholders can see what
   changed. Removal is Mason's call each cycle — ask, don't assume. (Jun 20;
-  Jul 7: he chose to keep the Shelter Placements badge for another cycle.)
+  Jul 7: he chose to keep the Shelter Placements badge for another cycle;
+  Aug 4: retired it for the July book after two shipped cycles.)
+  When adding the badge back for a future section, emit **only** the badge in
+  the raw-LaTeX span — the retired markup repeated the section title inside
+  `\mbox{...}`, so the June PDF chapter heading read "Shelter Placements
+  Shelter Placements NEW". The HTML was unaffected. (Aug 4)
 
 ## Filenames
 

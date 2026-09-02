@@ -58,6 +58,40 @@
   box-shadow: none;
 }
 
+.bcu-metric-btn--occupied {
+  border-color: #e6b0b0;
+  background: linear-gradient(180deg, #fff1f1 0%, #fde2e2 100%);
+  color: #7c2222;
+}
+
+.bcu-metric-btn--occupied:hover {
+  color: #651717;
+  border-color: #d99696;
+}
+
+.bcu-metric-btn--occupied.active {
+  color: #5a1111;
+  border-color: #cc7f7f;
+  background: linear-gradient(180deg, #f8d4d4 0%, #f1bebe 100%);
+}
+
+.bcu-metric-btn--open {
+  border-color: #a9d6b3;
+  background: linear-gradient(180deg, #effbf1 0%, #dbf4df 100%);
+  color: #1f5a30;
+}
+
+.bcu-metric-btn--open:hover {
+  color: #184725;
+  border-color: #8dc79b;
+}
+
+.bcu-metric-btn--open.active {
+  color: #12391d;
+  border-color: #6fb481;
+  background: linear-gradient(180deg, #d3efd9 0%, #bee4c7 100%);
+}
+
 .bcu-legend {
   display: flex;
   flex-wrap: wrap;
@@ -406,7 +440,12 @@ sliderEl.value = String(activeDay);
 const metricBarEl = document.getElementById("metricBar");
 METRICS.forEach(metric => {
   const btn = document.createElement("button");
-  btn.className = "bcu-metric-btn" + (metric.key === activeMetric ? " active" : "");
+  const variantClass = metric.key === "estimated_occupied_beds"
+    ? " bcu-metric-btn--occupied"
+    : metric.key === "total_available_beds"
+      ? " bcu-metric-btn--open"
+      : "";
+  btn.className = "bcu-metric-btn" + variantClass + (metric.key === activeMetric ? " active" : "");
   btn.textContent = metric.label;
   btn.type = "button";
   btn.addEventListener("click", () => {

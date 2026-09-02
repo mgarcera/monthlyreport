@@ -81,7 +81,8 @@ plot_stacked_bar <- function(dt, x, fill, title = NULL) {
     scale_y_continuous(labels = scales::percent) +
     labs(title = title, x = NULL, y = NULL, fill = NULL) +
     theme_minimal() +
-    theme(legend.position = "bottom")
+    # Legend right of the chart — bottom and top squish the bars. (Apr 29)
+    theme(legend.position = "right")
 }
 
 #' Grouped bar — shows absolute counts side by side
@@ -96,7 +97,8 @@ plot_grouped_bar <- function(dt, x, fill, title = NULL) {
     scale_fill_manual(values = pal) +
     labs(title = title, x = NULL, y = "Count", fill = NULL) +
     theme_minimal() +
-    theme(legend.position = "bottom")
+    # Legend right of the chart — bottom and top squish the bars. (Apr 29)
+    theme(legend.position = "right")
 }
 
 #' Horizontal bar — shows ranked categories

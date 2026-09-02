@@ -478,8 +478,8 @@ summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
       site_label = paste0(agency, ", ", site_name, " (", population_group, ")"),
       anomaly_type = fifelse(
         present,
-        "Site added to daily bed file",
-        "Site removed from daily bed file"
+        "Site added",
+        "Site removed"
       ),
       metric_label = "Reported capacity",
       prior_available_beds = fifelse(present, 0, prior_capacity),

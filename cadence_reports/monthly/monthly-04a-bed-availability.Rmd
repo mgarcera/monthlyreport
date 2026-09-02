@@ -1052,7 +1052,7 @@ if (knitr::is_html_output()) {
       '<span class="star-viz-note__title">What We Make of Variances</span>',
       '</summary>',
       '<div class="star-viz-note__panel">',
-      '<p><strong>Large Variances.</strong> Large changes in reported open beds may reflect real operational shifts, but they can also result from delayed reporting, follow-up corrections, decompression practices, site onboarding or offboarding, or changes in how a site recorded availability that day. These entries are best read as review flags, not automatic evidence of a true capacity change.</p>',
+      '<p><strong>Presence/Absence.</strong> These cards surface shelters that have exactly 1 addition or removal rather than repeated churn. In practice, that can reflect site onboarding or offboarding, resumed reporting, a missing row, a reporting gap, decompression-related changes, or another source-data transition. They should be read as file-presence review flags, not automatic evidence of a true capacity change.</p>',
       '<p><strong>Shelters that Missed Bed Counts.</strong> Missed bed counts indicate that an expected count was not captured for the reporting window. This may reflect nonresponse, portal timing, staffing constraints, phone or connectivity issues, or other reporting gaps. A missed count should not be interpreted on its own as zero availability, zero occupancy, or no shelter activity.</p>',
       '<p><strong>Shelters with Limited Hours.</strong> Some sites operate on limited or nonstandard schedules, so missing counts may be expected outside their normal reporting hours. These entries are separated from standard missed counts to avoid overstating reporting gaps where the operating model itself explains the absence of a daily value.</p>',
       '</div>',
@@ -1065,7 +1065,7 @@ if (knitr::is_html_output()) {
 ```
 
 ```{r month-capsule-bed-anomalies, results='asis', echo=FALSE}
-capsule(paste0("Large Variances for ", report_period), html_class = "figure-title")
+capsule(paste0("Presence/Absence in ", report_period), html_class = "figure-title")
 ```
 
 ```{r monthly-bed-anomalies, results='asis'}
@@ -1082,10 +1082,15 @@ if (nrow(bed_open_bed_anomalies) == 0) {
       } else {
         "bed-exception-card__badge bed-exception-card__badge--drop"
       }
+      anomaly_label <- dplyr::case_when(
+        identical(row$anomaly_type, "Site added to daily bed file") ~ "Site added",
+        identical(row$anomaly_type, "Site removed from daily bed file") ~ "Site removed",
+        TRUE ~ row$anomaly_type
+      )
       badge_label <- if (is_increase) {
-        paste0("\u2191 ", row$anomaly_type)
+        paste0("\u2191 ", anomaly_label)
       } else {
-        paste0("\u2193 ", row$anomaly_type)
+        paste0("\u2193 ", anomaly_label)
       }
 
       paste0(

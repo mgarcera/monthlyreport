@@ -1,4 +1,4 @@
-# `<span>Shelter Placements <span class="title-inline-badge">NEW</span></span>`{=html} `\mbox{Shelter Placements~\tcbox[colback=starblue,colframe=starblue,arc=8pt,boxsep=1.5pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt]{\textcolor{white}{\textbf{NEW}}}}`{=latex}
+# Shelter Placements
 
 <div class="article-full-span">
 
