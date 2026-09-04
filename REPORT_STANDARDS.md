@@ -96,4 +96,24 @@ reports unless explicitly stated otherwise.** (Apr 29)
   against that period's archived `data/processed/periods/*.rds`. The Aug 4
   normalization was confirmed by rebuilding June 2026 to a byte-identical
   compliance summary. (Aug 4)
+- **A prior-period rebuild will not reproduce the closed / in-progress split,
+  and that is not a bug.** Salesforce `Status` is a live field with no
+  historical snapshot, so work orders keep closing after the export that
+  shipped the book. Rebuilding June and July on the Sep 4 exports moved 600 and
+  296 shelter requests respectively out of In Progress into Closed, while the
+  work-order totals and the compliance summary stayed identical. Diff
+  `compliance_summary` and the per-type totals; expect `demand_by_type_status`
+  to drift. (Sep 4)
+- **Columns are located by header name, not position** (`CANONICAL_COLUMNS` in
+  `SR_FQ_Reshape.R`, Sep 4). A renamed column now stops the build with the file
+  name and the aliases tried, instead of silently reading the wrong field the
+  way the July positional read did. When Salesforce renames a column, add the
+  new name to the alias vector rather than reordering anything.
+- **The Salesforce input is a list, one export per quarter** (`RAW_CSV_PATHS`,
+  Sep 4). Files are listed oldest first and the file listed **last** wins where
+  a work order appears in two of them; repeat answers inside a single file are
+  left alone for the pivot to collapse. Each build logs every file's row count,
+  work-order count and date span — read that log before trusting the book, as a
+  mislabeled export shows up there and nowhere else. (Sep 4: the first three
+  exports were labeled Q1/Q2/Q3 but Q1 held Jul 1–Aug 25.)
 - Never quote client/case-level data into chat, commits, or filenames.

@@ -12,8 +12,8 @@
 #   (counts and percentages), not individual-level records.
 #
 # USAGE:
-#   1. Export fresh CSV from Salesforce and note its path
-#   2. Update R-scripts/utils/mainconfig.R with the new path and period values
+#   1. Export fresh CSVs from Salesforce (one per quarter) and note their paths
+#   2. Update R-scripts/utils/mainconfig.R with RAW_CSV_PATHS and period values
 #   3. Run: source("R-scripts/prepare/build_data.R")
 #   4. Then render: source("R-scripts/cadence/render_monthly.R") (or weekly / quarterly)
 #
@@ -42,7 +42,7 @@ source(here("R-scripts", "utils", "SR_Report_Framework.R"))
 # -----------------------------------------------------------------------------
 
 message("Step 1: Reshaping raw data...")
-df_wide <- reshape_flex_data(RAW_CSV_PATH, COL_MAP_PATH)
+df_wide <- reshape_flex_data(RAW_CSV_PATHS, COL_MAP_PATH)
 
 message("Step 2: Assigning compliance levels...")
 df_wide <- assign_compliance(df_wide, SLA_MAP_PATH)
