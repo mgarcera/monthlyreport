@@ -48,6 +48,7 @@ shift_outcome_palette <- c(
   "Found Alternate Shelter" = "#05CDA3",
   "Client(s) Placed in Shelter" = "#011F5B",
   "Placed in Shelter" = "#011F5B",
+  "Taken to Shelter" = "#011F5B",
   "Refused Service" = "#342987",
   "Gone on Arrival" = "#763E96",
   "Client Left SR Location" = "#15b6c3",
