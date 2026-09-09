@@ -40,7 +40,7 @@ REPORT_PERIOD_WEEKLY    <- 10
 RAW_CSV_PATHS <- c(
   here("current csvs", "Q1.csv"),   # 2026-01-01 .. 2026-03-31
   here("current csvs", "Q2.csv"),   # 2026-04-01 .. 2026-06-30
-  here("current csvs", "Q3.csv")    # 2026-07-01 .. 2026-09-04 (quarter in progress)
+  here("current csvs", "Q3.csv")    # 2026-07-01 .. 2026-09-09 (quarter in progress)
 )
 
 # Legacy alias. reshape_flex_data() and readr::read_csv() both accept a vector,
