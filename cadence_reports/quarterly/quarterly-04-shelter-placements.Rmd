@@ -5,10 +5,22 @@
 ```{r quarterly-shelter-placement-data, include=FALSE}
 shelter_placement_base <- arrow::read_parquet(here("data", "processed", "wide.parquet")) |>
   as_tibble() |>
+  # Capture the creation TIMESTAMP here, because filter_by_period() replaces
+  # created_date with a plain Date. Taking it afterwards put the clock start at
+  # midnight while end_dt kept its time, so every elapsed figure carried the
+  # hours already gone that day — about half a day, since the median request
+  # lands near 1pm. (Sep 9)
+  mutate(
+    created_dt = suppressWarnings(
+      lubridate::parse_date_time(
+        created_date,
+        orders = c("mdY IMS p", "mdY HM", "mdY HMS", "mdY I:M p", "mdY")
+      )
+    )
+  ) |>
   filter_by_period(params$report_type, params$report_period, params$report_year) |>
   filter(wo_tc == "TBC") |>
   mutate(
-    created_dt = as.Date(created_date, format = "%m/%d/%Y"),
     end_dt = suppressWarnings(
       lubridate::parse_date_time(
         end_date,
@@ -333,7 +345,7 @@ if (knitr::is_latex_output()) {
 }
 ```
 
-The mean time from `Created Date` to `End Date` for placed cases was `r round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days, while the median was `r round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days. Because `Created Date` is stored as a date rather than a full timestamp in the base export, elapsed time here should be treated as approximate. This section reflects time to case closure with a shelter-placement outcome, not time physically spent in shelter.
+The mean time from `Created Date` to `End Date` for placed cases was `r round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days, while the median was `r round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days. Elapsed time runs from the `Created Date` timestamp to the `End Date` timestamp. Cases still open when the data was pulled are not represented, so the longest intervals in this period are under-counted and the figures above are best read as a floor. This section reflects time to case closure with a shelter-placement outcome, not time physically spent in shelter.
 
 ```{r quarterly-shelter-placement-module-distribution-end, echo=FALSE, results='asis'}
 render_guided_module_end()
