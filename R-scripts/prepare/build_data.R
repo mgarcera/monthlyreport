@@ -7,9 +7,13 @@
 #   It processes the raw CSV, runs all analyses for each period type,
 #   and saves a single reports.rds file that the bookdown chapters load.
 #
-#   Raw CSV files never need to enter the bookdown project — only reports.rds
-#   is used during rendering, and it contains only aggregated summaries
-#   (counts and percentages), not individual-level records.
+#   Raw CSV files never enter the bookdown project. Two processed artifacts do:
+#   reports.rds, which holds only aggregated summaries (counts and percentages),
+#   and wide.parquet, which the Bed Availability, Shelter Placements and Shift
+#   Performance chapters read directly and which holds one row per work order.
+#   Identifying fields are stripped from it in step 2a below, so no name, phone
+#   number or street address reaches disk. Both files live under data/processed/,
+#   which is gitignored and never committed.
 #
 # USAGE:
 #   1. Export fresh CSVs from Salesforce (one per quarter) and note their paths
@@ -46,6 +50,36 @@ df_wide <- reshape_flex_data(RAW_CSV_PATHS, COL_MAP_PATH)
 
 message("Step 2: Assigning compliance levels...")
 df_wide <- assign_compliance(df_wide, SLA_MAP_PATH)
+
+# -----------------------------------------------------------------------------
+# STEP 2a: Strip identifying fields before anything is written to disk
+# -----------------------------------------------------------------------------
+# The slim export carried one question. The full quarterly exports carry 47, and
+# among them are names, phone numbers and street addresses — on roughly 91% of
+# records. Nothing downstream reads these, so they are dropped here rather than
+# travelling into wide.parquet, which the report chapters load at render time.
+# Demographic and categorical fields stay: gender, age, language, household
+# makeup and counts, and current_location, which is a 42-value picklist.
+
+# Direct identifiers: a person, a way to contact them, or where they are.
+PII_COLUMNS <- c(
+  "client_firstname", "client_lastname", "client_name", "client_phone_num",
+  "senior_firstname", "senior_lastname", "senior_phonenumber",
+  "arrival_contact",                                   # 65% phone numbers
+  "pickup_address", "destination_address", "cross_streets"
+)
+
+# Free text, dropped because incidental identifiers collect there rather than
+# because the field itself identifies anyone. Reversible: if either becomes
+# analytically necessary, move it out of this vector.
+FREE_TEXT_COLUMNS <- c("request_nature", "caller_relationship")
+
+drop_cols <- intersect(c(PII_COLUMNS, FREE_TEXT_COLUMNS), names(df_wide))
+if (length(drop_cols)) {
+  df_wide[, (drop_cols) := NULL]
+  message(sprintf("  Dropped %d identifying/free-text column(s): %s",
+                  length(drop_cols), paste(drop_cols, collapse = ", ")))
+}
 
 message(sprintf("  Total records loaded: %s", format(nrow(df_wide), big.mark = ",")))
 message(sprintf("  Case types found:     %s", paste(sort(unique(df_wide$wo_tc)), collapse = ", ")))
