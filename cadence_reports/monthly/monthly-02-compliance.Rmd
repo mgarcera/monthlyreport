@@ -192,6 +192,36 @@ group_counts <- table_data |>
 table_compliance(table_data, group_counts)
 ```
 
+```{r compliance-open-note, results='asis', echo=FALSE}
+# Compliance above is measured on CLOSED cases (Sep 10 2026). The requests still open at the data
+# pull are named here instead of being scored, since an open case has no closure to measure and
+# scoring its age so far had counted every one as non-compliant.
+open_all <- report$overall$open_summary
+if (!is.null(open_all) && nrow(open_all) > 0) {
+  open_rows <- open_all |>
+    mutate(Type = recode(wo_tc, !!!type_labels, .default = wo_tc)) |>
+    filter(Type %in% type_order[1:3], open_n > 0) |>
+    arrange(match(Type, type_order))
+  if (nrow(open_rows) > 0) {
+    # "%" opens a comment in LaTeX, so the PDF gets it escaped; the label keeps its own case
+    pct_sign <- if (knitr::is_latex_output()) "\\%" else "%"
+    parts <- paste0(
+      open_rows$Type, ": ", scales::comma(open_rows$open_n), " of ",
+      scales::comma(open_rows$total_n), " (", open_rows$open_pct, pct_sign, ")"
+    )
+    sentence <- paste0(
+      "Compliance tiers above cover cases that had closed by the data pull. Still open and not scored: ",
+      paste(parts, collapse = "; "), "."
+    )
+    if (knitr::is_html_output()) {
+      cat('<p class="star-note-inline">', sentence, '</p>', sep = "")
+    } else {
+      cat("\\par\\medskip\\noindent{\\small ", sentence, "}\\par\n", sep = "")
+    }
+  }
+}
+```
+
 ```{r compliance-module-statistics-end, echo=FALSE, results='asis'}
 render_guided_module_end()
 ```

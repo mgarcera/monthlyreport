@@ -99,9 +99,27 @@ default_demand_by_type_status <- function(df) {
 #' Used by: Ch 2 — Compliance (mix chart + summary table)
 default_compliance_summary <- function(df) {
   if (!"compliance_level" %in% names(df)) return(NULL)
-  result <- count_by(df, c("wo_tc", "compliance_level"))
+  # Closed cases only (Sep 10 2026). An in-progress case has no closure to measure; scoring it by
+  # its age so far counted every open request as non-compliant and put the August 2026 book at
+  # 86.8% non-compliant for shelter when, among CLOSED shelter requests, 78.4% had missed the
+  # standard and 21.6% had met it.
+  # Open cases are counted separately in default_open_summary, so the reader sees both numbers
+  # and neither pretends to be the other. The data map defines compliance the same way.
+  closed <- if ("status" %in% names(df)) df[status != "In Progress"] else df
+  result <- count_by(closed, c("wo_tc", "compliance_level"))
   result[, pct := round(N / sum(N) * 100, 1), by = wo_tc]
   result
+}
+
+#' Still-open cases by type: how many of the period's requests had no closure at the data pull,
+#' and what share of the type that is. Companion to the compliance summary, never folded into it.
+default_open_summary <- function(df) {
+  if (!"status" %in% names(df)) return(NULL)
+  df[, .(
+    open_n = sum(status == "In Progress"),
+    total_n = .N,
+    open_pct = round(100 * mean(status == "In Progress"), 1)
+  ), by = wo_tc][order(-total_n)]
 }
 
 #' Primary-client sex summary by case type
@@ -179,6 +197,7 @@ run_report <- function(df_wide) {
   analyses <- list(
     demand_by_type_status = default_demand_by_type_status,
     compliance_summary    = default_compliance_summary,
+    open_summary          = default_open_summary,
     primary_client_sex_summary = default_primary_client_sex_summary
   )
 

@@ -116,4 +116,14 @@ reports unless explicitly stated otherwise.** (Apr 29)
   work-order count and date span — read that log before trusting the book, as a
   mislabeled export shows up there and nowhere else. (Sep 4: the first three
   exports were labeled Q1/Q2/Q3 but Q1 held Jul 1–Aug 25.)
+- **Compliance is measured on closed cases; open cases are named, never scored.** (Sep 10)
+  An in-progress request has no closure to measure. Scoring its age so far
+  counted every open request as non-compliant and put the August 2026 book at
+  86.8% non-compliant for shelter when, among *closed* shelter requests, 78.4%
+  had missed the 20-hour standard and 21.6% had met it. `default_compliance_summary` now filters to
+  closed, and `default_open_summary` counts the still-open per type; the
+  Compliance chapter prints the tiers over closed cases and a sentence beneath
+  the table naming the open ones. The data map uses the same definition (the
+  response-time bar: met / missed / still open), so the two products cannot
+  disagree on the word.
 - Never quote client/case-level data into chat, commits, or filenames.

@@ -84,6 +84,8 @@ withr::with_dir(quarterly_dir, {
   }
 
   if (!pdf_ok) {
-    message("Quarterly stakeholder HTML generated, but PDF is unavailable.")
+    # A failed PDF used to leave the previous cycle's .pdf and .tex on disk under this cycle's
+    # name and exit 0, which is how a stale PDF nearly shipped on Sep 10 2026. Fail loudly.
+    stop("Quarterly stakeholder HTML generated, but the PDF failed to compile; the .pdf/.tex on disk are stale.")
   }
 })
