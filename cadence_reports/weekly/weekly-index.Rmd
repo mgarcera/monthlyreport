@@ -97,7 +97,7 @@ if (knitr::is_html_output()) {
       '<span class="star-viz-note__title">Contact STAR Data Team</span>',
       '</summary>',
       '<div class="star-viz-note__panel">',
-      '<p><strong>Daven Crump</strong><br>Site Director<br><a href="mailto:dcrump@asafehaven.org">dcrump@asafehaven.org</a></p>',
+      '<p><strong>Cecilia Contreras</strong><br>Site Director<br><a href="mailto:ccontreras@asafehaven.org">ccontreras@asafehaven.org</a></p>',
       '<p><strong>Rashad Dixon</strong><br>Data Specialist<br><a href="mailto:rdixon@asafehaven.org">rdixon@asafehaven.org</a></p>',
       '<p><strong>Mason Garcera</strong><br>Data Specialist<br><a href="mailto:mgarcera@asafehaven.org">mgarcera@asafehaven.org</a></p>',
       '</div>',
@@ -107,8 +107,8 @@ if (knitr::is_html_output()) {
 } else {
   capsule("Contact STAR Data Team", html_class = "caption")
   cat("\\begin{tcolorbox}[sharp corners,boxrule=0pt,colback=gray!5,left=6pt,right=6pt,top=5pt,bottom=5pt]\n")
-  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Daven Crump}}}\\par\\smallskip\n")
-  cat("Site Director\\\\ dcrump@asafehaven.org\\par\\medskip\n")
+  cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Cecilia Contreras}}}\\par\\smallskip\n")
+  cat("Site Director\\\\ ccontreras@asafehaven.org\\par\\medskip\n")
   cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Rashad Dixon}}}\\par\\smallskip\n")
   cat("Data Specialist\\\\ rdixon@asafehaven.org\\par\\medskip\n")
   cat("\\tcbox[colback=gray!75,colframe=gray!75,arc=0pt,boxsep=1.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt]{\\textcolor{white}{\\textbf{Mason Garcera}}}\\par\\smallskip\n")
