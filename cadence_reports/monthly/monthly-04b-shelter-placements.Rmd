@@ -39,6 +39,9 @@ shelter_placement_placed <- shelter_placement_base |>
 tbc_total_cases <- nrow(shelter_placement_base)
 tbc_closed_cases <- sum(shelter_placement_base$status == "Closed", na.rm = TRUE)
 tbc_placed_cases <- nrow(shelter_placement_placed)
+# Same-day placements, named beneath the distribution table so the table's
+# percentages are not read as a share of all shelter requests. (Sep 9)
+tbc_placed_under1 <- sum(shelter_placement_placed$elapsed_days < 1, na.rm = TRUE)
 
 tbc_placed_pct_all <- if (tbc_total_cases == 0) NA_real_ else tbc_placed_cases / tbc_total_cases
 tbc_closed_pct_all <- if (tbc_total_cases == 0) NA_real_ else tbc_closed_cases / tbc_total_cases
@@ -367,7 +370,7 @@ if (knitr::is_latex_output()) {
 }
 ```
 
-The mean time from `Created Date` to `End Date` for placed cases was `r round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days, while the median was `r round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days. Elapsed time runs from the `Created Date` timestamp to the `End Date` timestamp. Cases still open when the data was pulled are not represented, so the longest intervals in this period are under-counted and the figures above are best read as a floor. This section reflects time to case closure with a shelter-placement outcome, not time physically spent in shelter.
+Every percentage in this table is a share of the `r scales::comma(tbc_placed_cases)` requests that resulted in a placement, not of all `r scales::comma(tbc_total_cases)` shelter requests in the period. The `r scales::comma(tbc_placed_under1)` placements completed within a day are `r scales::percent(tbc_placed_under1 / tbc_placed_cases, accuracy = 0.1)` of placements and `r scales::percent(tbc_placed_under1 / tbc_total_cases, accuracy = 0.1)` of shelter requests received. The mean time from Created Date to End Date for placed cases was `r round(mean(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days, while the median was `r round(median(shelter_placement_placed$elapsed_days, na.rm = TRUE), 2)` days. Elapsed time runs from the Created Date timestamp to the End Date timestamp. Cases still open when the data was pulled are not represented, so the longest intervals in this period are under-counted and the figures above are best read as a floor. This section reflects time to case closure with a shelter-placement outcome, not time physically spent in shelter.
 
 ```{r shelter-placement-module-distribution-end, echo=FALSE, results='asis'}
 render_guided_module_end()
