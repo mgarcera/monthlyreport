@@ -117,6 +117,21 @@ reports unless explicitly stated otherwise.** (Apr 29)
   mislabeled export shows up there and nowhere else. (Sep 4: the first three
   exports were labeled Q1/Q2/Q3 but Q1 held Jul 1–Aug 25.)
 - **Compliance is measured on closed cases; open cases are named, never scored.** (Sep 10)
+- **A summariser returns the same columns and types whether or not it found
+  anything.** (Oct 6) September 2026 was the first month with no large open-bed
+  changes, and `summarize_bed_open_bed_anomalies` answered that with a bare
+  `data.table()` — no rows and no columns. The report chunk reads `site_label`
+  off whatever comes back and does not check first, so the render died on a
+  result that was arithmetically correct. Three of that function's four returns
+  had the same hole. Types matter as much as names: the first fix made every
+  column `character(0)`, which got past `site_label` and then failed one line
+  later on `format(prior_date, "%b %d, %Y")`. Read the shape off a period that
+  does have rows rather than guessing it — `monthly_2026_02` was the one used
+  here. The empty case is the one nobody renders until the month it happens.
+- **Quarterly ship copies carry the year**, matching the monthlies:
+  `Qn YYYY Report (Interactive).html` / `(Static).pdf`. Q1 and Q2 2026 were
+  renamed on Oct 6; without the year, next October's Q3 lands on this year's
+  filename. (Oct 6)
   An in-progress request has no closure to measure. Scoring its age so far
   counted every open request as non-compliant and put the August 2026 book at
   86.8% non-compliant for shelter when, among *closed* shelter requests, 78.4%

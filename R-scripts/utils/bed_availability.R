@@ -356,18 +356,38 @@ infer_bed_site_exceptions <- function(filtered_dt) {
   )]
 }
 
+# The columns every return of this function carries, empty or not. Hoisted above the early
+# return (Oct 6 2026) because the early return used to be a bare data.table() — no rows AND no
+# columns — and the report chunk reads `site_label` off whatever comes back. September 2026 was
+# the first month with no open-bed anomalies at all, so the render died on a table that was
+# correct and shapeless. An empty result still has to answer `names()`.
+# Types, not just names. The first attempt made every column character(0), which satisfied
+# `site_label` and then failed one line later on format(prior_date, "%b %d, %Y") — format()
+# on a character vector with a format string is an error. These types were read off
+# monthly_2026_02, a month that does have anomalies, rather than guessed.
+BED_ANOMALY_TYPES <- list(
+  site_id = character(0), agency = character(0), site_name = character(0),
+  population_group = character(0), site_label = character(0),
+  prior_date = as.Date(character(0)), date = as.Date(character(0)),
+  prior_available_beds = numeric(0), available_beds = numeric(0),
+  open_bed_change = numeric(0), open_bed_change_abs = numeric(0),
+  open_bed_change_pct = numeric(0),
+  anomaly_type = character(0), metric_label = character(0),
+  occupied_calc_valid = logical(0),
+  special_condition_type = character(0), review_note = character(0)
+)
+BED_ANOMALY_COLS <- names(BED_ANOMALY_TYPES)
+
+empty_bed_anomalies <- function() {
+  data.table::as.data.table(BED_ANOMALY_TYPES)
+}
+
 summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
   if (is.null(site_daily_dt) || nrow(site_daily_dt) == 0) {
-    return(data.table::data.table())
+    return(empty_bed_anomalies())
   }
 
-  anomaly_cols <- c(
-    "site_id", "agency", "site_name", "population_group", "site_label",
-    "prior_date", "date", "prior_available_beds", "available_beds",
-    "open_bed_change", "open_bed_change_abs", "open_bed_change_pct",
-    "anomaly_type", "metric_label", "occupied_calc_valid",
-    "special_condition_type", "review_note"
-  )
+  anomaly_cols <- BED_ANOMALY_COLS
 
   open_bed_anomalies <- data.table::copy(site_daily_dt)
   data.table::setorder(open_bed_anomalies, site_id, population_group, date)
@@ -419,7 +439,7 @@ summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
 
     open_bed_anomalies <- open_bed_anomalies[, ..anomaly_cols]
   } else {
-    open_bed_anomalies <- data.table::data.table()
+    open_bed_anomalies <- empty_bed_anomalies()
   }
 
   date_span <- seq(min(site_daily_dt$date, na.rm = TRUE), max(site_daily_dt$date, na.rm = TRUE), by = "day")
@@ -505,7 +525,7 @@ summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
     site_transition_anomalies[, transition_event_count := NULL]
     site_transition_anomalies <- site_transition_anomalies[, ..anomaly_cols]
   } else {
-    site_transition_anomalies <- data.table::data.table()
+    site_transition_anomalies <- empty_bed_anomalies()
   }
 
   anomalies <- data.table::rbindlist(
@@ -515,7 +535,10 @@ summarize_bed_open_bed_anomalies <- function(site_daily_dt) {
   )
 
   if (nrow(anomalies) == 0) {
-    return(data.table::data.table())
+    # Four returns leave this function and every one of them is read for `site_label` by the
+    # report. This is the one that fires in a month with no anomalies of either kind, which
+    # September 2026 was; the other three are the degenerate inputs above.
+    return(empty_bed_anomalies())
   }
 
   data.table::setorder(anomalies, -open_bed_change_abs, date, site_name)

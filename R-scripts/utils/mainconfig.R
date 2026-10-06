@@ -28,8 +28,8 @@ REPORT_YEAR <- 2026
 # Quarterly:  1-4  (quarter number)
 # Weekly:     1-53 (ISO week number)
 # Yearly:     NULL (uses REPORT_YEAR only)
-REPORT_PERIOD_MONTHLY   <- 8
-REPORT_PERIOD_QUARTERLY <- 2
+REPORT_PERIOD_MONTHLY   <- 9
+REPORT_PERIOD_QUARTERLY <- 3
 REPORT_PERIOD_WEEKLY    <- 10
 
 
@@ -40,7 +40,7 @@ REPORT_PERIOD_WEEKLY    <- 10
 RAW_CSV_PATHS <- c(
   here("current csvs", "Q1.csv"),   # 2026-01-01 .. 2026-03-31
   here("current csvs", "Q2.csv"),   # 2026-04-01 .. 2026-06-30
-  here("current csvs", "Q3.csv")    # 2026-07-01 .. 2026-09-11 (quarter in progress; household + mobility questions added Sep 11)
+  here("current csvs", "Q3.csv")    # 2026-07-01 .. 2026-10-01 (quarter closed; 41 question types, up from 25 in Q2 — household + mobility added Sep 11, all 41 present in fq_col_map.csv)
 )
 
 # Legacy alias. reshape_flex_data() and readr::read_csv() both accept a vector,
@@ -48,7 +48,7 @@ RAW_CSV_PATHS <- c(
 RAW_CSV_PATH <- RAW_CSV_PATHS
 
 # Raw DFSS shelter bed availability export used for bed-pressure summaries.
-BED_AVAILABILITY_CSV_PATH <- here("current csvs", "DFSS_Shelter_Bed_Availability_20260901.csv")
+BED_AVAILABILITY_CSV_PATH <- here("current csvs", "DFSS_Shelter_Bed_Availability_20261006.csv")
 
 # Mapping files (inside the project)
 COL_MAP_PATH <- here("data", "mapping", "fq_col_map.csv")
