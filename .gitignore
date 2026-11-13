@@ -54,6 +54,11 @@ outputs/
 _book/
 _bookdown_files/
 *_files/
+# _book_stakeholder/ holds the rendered stakeholder books. Untracked 2026-11-13: ten of
+# them were committed (21MB) while fifteen more sat uncommitted, so the repo carried some
+# months' books and not others. Source-only is the rule now; render with the monthly-report
+# flow. The ten that were tracked stay recoverable from history before this commit.
+_book_stakeholder/
 
 # OS files
 .DS_Store
