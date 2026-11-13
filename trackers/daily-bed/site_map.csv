@@ -1,0 +1,73 @@
+sheet_row,sheet_agency,sheet_program,sheet_population,sheet_capacity,site_id,export_site_name,export_population,export_capacity,score,runner_up,confidence
+7,A Safe Haven Foundation,Roosevelt,Families,73,68,Roosevelt - Families,Families,73,12,8,high
+8,A Safe Haven Foundation,West,Families,90,34,West,Families,90,12,7,high
+9,A Safe Haven Foundation,Roosevelt,Men,27,71,Roosevelt - Men,Men,27,12,8,high
+10,A Safe Haven Foundation,Youth Shelter,Youth,25,18,Youth Shelter,Youth,25,12,6,high
+11,Breakthrough Urban Ministries,Men's Program,Men,30,32,Men's Program,Men,30,12,7,high
+12,Breakthrough Urban Ministries,Women's Program,Women,30,7,Women's Program,Women,30,12,7,high
+13,Brightstar,YWLA,Men,212,24,YWLA - Men,Men,212,12,8,high
+14,Brightstar,YWLA,Women,48,223,YWLA - Women,Women,48,12,8,high
+15,Casa Central Social Services ,La Posada I - 1322 N. Kedzie,Families,72,10,La Posada I - 1322 N. Kedzie,Families,72,12,7,high
+16,Casa Central Social Services ,La Posada II - 3221 W. Evergreen,Families,44,59,La Posada II - 3221 W. Evergreen,Families,44,12,9,high
+17,Casa Central Social Services ,La Posada III - 2744 W. Evergreen,Families,14,29,La Posada III - 2744 W. Evergreen,Families,14,12,9,high
+18,Christian Community Health Center,Amani House,Families,54,22,Amani House - Families,Families,54,12,8,high
+19,Christian Community Health Center,Amani House,Women,6,224,Amani House - Women,Women,6,12,8,high
+20,Connections for Abused Women and Children ,Greenhouse,DV,40,57,Greenhouse,Domestic Violence (DV),42,9,7,"reviewed: same site name, capacity 42 vs 40"
+21,Connections for Abused Women and Children ,Temporary Hotel/Motel,DV,10,45,Hotel/Motel Beds,Domestic Violence (DV),10,8,7,reviewed: hotel/motel beds
+22,Cornerstone Community Outreach,Sylvia,Families,130,35,Sylvia,Families,130,12,7,high
+23,Cornerstone Community Outreach,Hannah,Families,55,1,Hannah,Families,55,12,7,high
+24,Cornerstone Community Outreach,Naomi - Men,Men,28,6,Naomi - Men,Men,28,10,6,high
+25,Cornerstone Community Outreach,Naomi - Women,Women,44,40,Naomi - Women,Women,44,12,8,high
+26,Covenant House,Youth Shelter,Youth,35,225,Youth Shelter,Youth,35,12,5,high
+27,Deborah's Place,Teresa,Women,10,33,Teresa,Women,10,12,3,high
+28,Family Rescue,Rosenthal Family Lodge,DV,36,58,Rosenthal Family Lodge,Domestic Violence (DV),36,10,3,high
+29,Featherfist,Hope Village,Families,60,2,Hope Village,Families,60,12,3,high
+30,Franciscan Outreach Association,Annex,Men,70,38,Annex,Men,70,12,7,high
+31,Franciscan Outreach Association,House of Mary & Joseph,Men,194,41,House of Mary & Joseph - Men,Men,194,12,8,high
+32,Franciscan Outreach Association,SPARC,Men,160,56,Shelter Placement and Resource Center - Men,Men,160,10,7,high
+33,Franciscan Outreach Association,Pilsen,Men or women,40,50,Pilsen,Low Barrier,40,9,5,reviewed: population renamed Low Barrier
+34,Franciscan Outreach Association,House of Mary & Joseph,Women,41,227,House of Mary & Joseph - Women,Women,41,12,8,high
+35,Franciscan Outreach Association,SPARC,Women,40,221,Shelter Placement and Resource Center - Women,Women,40,10,7,high
+36,Good News Partners,New Life Interim Housing,Families,48,16,New Life Interim Housing - Families,Families,36,11,6,high
+37,Good News Partners,New Life Interim Housing,Women,4,229,New Life Interim Housing - Women,Women,4,10,8,high
+38,Ignite,Bronzeville Youth Shelter,Youth,4,281,Bronzeville Youth Shelter,Youth,4,12,5,high
+39,KLEO,AIC,Families,1300,23,MWRD,Families,550,7,4,reviewed: site last reported 2026-06-17
+40,KLEO,MWRD,Families,550,3,MWRD,Families,550,12,4,reviewed
+41,La Casa Norte,Casa Corazon Emergency Beds Programs - 47th St,Youth,30,19,Casa Corazon Emergency Beds - 47th St,Youth,30,12,9,high
+42,La Casa Norte,Casa Corazon Emergency Beds Programs - 1940 Calif,Youth,10,20,Casa Corazon Emergency Beds - 1940 Calif,Youth,10,12,9,high
+43,La Casa Norte,Casa Corazon Emergency Beds Programs - 1942 Calif,Youth,5,8,Casa Corazon Emergency Beds - 1942 Calif,Youth,5,12,9,high
+44,La Casa Norte,Non-Congregate North Side Shelter,Youth,41,301,Non-Congregate North Side,Youth,39,11,7,high
+45,Lincoln Park Community Services,Sedgwick,Men,24,25,Sedgwick - Men,Men,24,12,9,high
+46,Lincoln Park Community Services,Fullerton,Men,24,62,Fullerton - Men,Men,24,12,8,high
+47,Lincoln Park Community Services,Sedgwick,Women,24,230,Sedgwick - Women,Women,24,12,9,high
+48,Lincoln Park Community Services,Fullerton,Women,11,226,Fullerton - Women,Women,11,12,8,high
+49,Margaret's Village,Maria,Families,38,4,Maria - Families,Families,38,12,8,high
+50,Margaret's Village,Believe,Families,50,60,Believe,Families,50,12,7,high
+51,Margaret's Village,Maria,Women,12,228,Maria - Women,Women,12,12,8,high
+52,Neopolitan Lighthouse,Women & Children Domestic Violence Shelter,DV,25,9,Women & Children Domestic Violence Shelter,Domestic Violence (DV),25,10,3,high
+53,Northside Housing,Rogers Park Emergency Shelter,Men,70,13,Rogers Park Emergency Shelter,Men,70,12,4,high
+54,Olive Branch Mission,Lamplight Family I,Families,48,30,Lamplight Family I,Families,58,11,11,reviewed
+55,Olive Branch Mission,Lamplight Family II,Families,32,11,Lamplight Family II,Families,32,12,11,high
+56,Olive Branch Mission,Lamplight Family III,Families,46,66,Lamplight Family I,Families,58,11,11,reviewed: capacity 66 vs 46
+57,Olive Branch Mission,Lamplight Singles - Men,Men,110,49,Lamplight Singles - Men,Men,110,12,6,high
+58,Olive Branch Mission,Lamplight Singles - Women,Women,50,70,Lamplight Singles - Women,Women,50,12,6,high
+59,Phoenix Foundation,Phoenix Rising (State-Funded),Men or women,85,27,Phoenix Rising (State-Funded),Men or women,85,12,0,high
+60,Primo Center for Women and Children,Madison,Families,209,61,Madison,Families,209,12,7,high
+61,Primo Center for Women and Children,Sangamon,Families,121,67,Sangamon,Families,121,12,7,high
+62,Primo Center for Women and Children,Diversion and Triage (State-Funded),Women,40,47,Primo Diversion and Triage (State-Funded),Women,40,12,6,high
+63,Sarah's Circle,Women Shelter,Women,50,17,Women Shelter,Women,50,12,4,high
+64,SGA Youth & Family,Hotel/Motel DV Beds,DV,12,282,Hotel DV Beds,Domestic Violence (DV),12,4,3,reviewed: agency renamed
+65,St. Leonard's Ministries,St. Leonard's (Men),Men,36,69,St. Leonard's (Men),Men,36,12,4,high
+66,St. Leonard's Ministries,Grace House (Women),Women,16,43,Grace House (Women),Women,16,12,4,high
+67,The Boulevard,The Road to Health and Home,Men,46,39,The Road to Health and Home - Men,Men,46,12,8,high
+68,The Boulevard,The Road to Health and Home,Women,18,232,The Road to Health and Home - Women,Women,18,12,8,high
+69,The InnerVoice,Pioneer House Transitional Housing Program,Men,13,14,Pioneer House Transitional Housing Program,Men,13,12,7,high
+70,The Night Ministry,Open Door Youth Shelter,Youth,16,44,Open Door Youth Shelter,Youth,16,12,7,high
+71,The Night Ministry,The Crib,Youth,21,28,The Crib,Youth,21,12,7,high
+72,The Salvation Army,Evangeline Booth Lodge,Families,220,37,Evangeline Booth Lodge,Families,220,12,7,high
+73,The Salvation Army,EHARC,Families,75,73,EHARC,Families,75,12,7,high
+74,Unity,Ujima Village Low Threshold Shelter,Youth,24,72,Ujima Village Low Threshold Shelter,Youth,24,12,3,high
+75,Wholistic Alliance,Wholistic Haven,Men,20,344,Wholistic Haven Respite - Men,Men,20,12,9,high
+76,Wholistic Alliance,Wholistic Haven,Women,20,343,Wholistic Haven Respite - Women,Women,20,12,9,high
+77,Wholistic Alliance,Wholistic House Shelter (State-Funded),Men,50,26,Wholistic House Shelter (State-Funded),Men,50,10,7,high
+78,Wings Metro Initiatives,The Safe House,DV,45,46,The Safe House,Domestic Violence (DV),45,10,3,high
